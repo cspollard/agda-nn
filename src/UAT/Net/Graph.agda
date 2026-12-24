@@ -23,7 +23,8 @@
 --                      nodes (UAT.Graph.Base.Invariant), by construction:
 --                      each deep set is symmetric (⟦⟧ˢᵉᵗᵈ-symmetric)
 --
--- Wide rounds (PLAN.md §4, "Set, graph and attention models", step 5):
+-- Wide rounds (agda-mlir's PLAN.md §4, "Set, graph and attention models",
+-- step 5):
 -- a round has one deep set per output coordinate, each with its own K
 -- and ρ; NN.Graph has one φ and one ρ for the whole round.
 --

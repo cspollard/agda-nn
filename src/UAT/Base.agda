@@ -33,9 +33,9 @@
 --   IsPerm N σ              σ permutes [N]: an inverse on [N]
 --   Symmetricᵀ N f          f (x ∘ σ) ≈ f x for every permutation σ of [N]
 --
--- Imports only the standard library and agda-reals, so that UAT can
--- leave this repository (UAT.md, "Spinning off"); UAT.Link.* is the
--- only part that sees the compiler.
+-- Imports only the standard library and agda-reals, as all of this
+-- library does (UAT.md §2); UAT.Link.*, which relates it to the
+-- compiler, is in agda-mlir.
 ------------------------------------------------------------------------
 
 open import Algebra.Core using (Op₁; Op₂)

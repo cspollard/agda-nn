@@ -1,0 +1,55 @@
+# agda-nn build.
+#
+# Libraries: agda-reals is the submodule lib/agda-reals (pinned), found
+# through a project-local libraries file, not ~/.agda/libraries; the
+# stdlib and agda-categories entries are copied from there.  Nothing here
+# imports agda-categories, but agda-reals.agda-lib depends on it, and Agda
+# refuses to load a library with an unregistered dependency.
+LIBS := $(CURDIR)/build/libraries
+REALS := lib/agda-reals/agda-reals.agda-lib
+
+# Type-checking must fit in 4GB of heap; each module should check in
+# under a minute (see `make profile`).
+AGDA := agda --library-file=$(LIBS) +RTS -M4G -RTS
+# One Agda process per module: a single process checking the tree from
+# cold keeps every module's memory and can exceed the cap.
+CHECK := python3 scripts/check-each.py
+
+$(LIBS): $(HOME)/.agda/libraries $(REALS)
+	@mkdir -p $(dir $@)
+	@grep -E '(standard-library|agda-categories)\.agda-lib' $(HOME)/.agda/libraries > $@
+	@echo $(CURDIR)/$(REALS) >> $@
+
+$(REALS):
+	git submodule update --init lib/agda-reals
+
+.PHONY: check profile layout upstream docs-check test-harness clean
+
+check: $(LIBS)
+	$(CHECK) src/AgdaNN/Everything.agda -- $(AGDA)
+
+# Per-module type-checking times, this library from scratch.
+profile: $(LIBS)
+	rm -rf _build
+	$(CHECK) src/AgdaNN/Everything.agda -- $(AGDA)
+
+# What the modules may import, and that AgdaNN.Everything has them all.
+layout: $(REALS)
+	python3 -I test/layout.py
+
+# The agda-reals upstream ledger (UPSTREAM.md) against src/Upstream.
+upstream: $(REALS)
+	python3 test/upstream.py
+
+# The documents' links, module names and make targets, the layout and the
+# upstream ledger.  Seconds, no Agda; .githooks/pre-commit runs it.
+docs-check: layout upstream
+	python3 -I test/docs_check.py
+
+# The checks reject what they should.
+test-harness:
+	python3 -I test/docs_check_test.py
+	python3 -I test/layout_test.py
+
+clean:
+	rm -rf build _build

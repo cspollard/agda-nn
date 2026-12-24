@@ -3,7 +3,11 @@
 The ledger of what this repository could contribute to agda-reals (the
 pinned submodule `lib/agda-reals`), and of what it has dropped because
 agda-reals already had it. `make upstream` checks the ledger against
-the code. Factorization.md §2 and UAT.md §6 point here.
+the code. The staging folder came here from
+[agda-mlir](https://github.com/cspollard/agda-mlir) with the split
+(2026-12-24, [UAT.md](UAT.md) §6), and serves both repositories: some of
+the names under "Used by" and "Proposals" are modules of agda-mlir
+(`AD.*`, `Linear.*`, `NN.*`, `Semantics.*`), which are not here.
 
 ## How it works
 
@@ -21,18 +25,18 @@ the code. Factorization.md §2 and UAT.md §6 point here.
 - **The ledger.** Every staged lemma is one row of "Staged" below:
   name, staging module, target module, users, notes. Code that is a
   candidate but not yet separable goes under "Proposals" instead.
-- **The check** (`make upstream`, `test/upstream.py`; on the STYLE.md
-  checklist): the dependency rule; every staged name is in the ledger
-  and every ledger row is in the code; every target module exists; and
-  no staged name is already defined in its target. The last catches
+- **The check** (`make upstream`, `test/upstream.py`; on the
+  [STYLE.md](docs/STYLE.md) checklist): the dependency rule; every
+  staged name is in the ledger and every ledger row is in the code; every
+  target module exists; and no staged name is already defined in its target. The last catches
   agda-reals gaining a lemma, for example after a submodule bump: then
   use agda-reals' lemma, delete ours, and move the row to "Already in
   agda-reals".
 - **Upstreaming.** Never edit `lib/agda-reals` from this repository
-  (CLAUDE.md). Ask the user first; agda-reals is a separate project
-  with its own maintainer. Offer a batch per target module, then bump
+  ([CLAUDE.md](CLAUDE.md)). Ask the user first; agda-reals is a separate
+  project with its own maintainer. Offer a batch per target module, then bump
   the submodule, delete the staged copies, switch the imports to the
-  target module, and move the rows to "Upstreamed".
+  target module (in agda-mlir too), and move the rows to "Upstreamed".
 
 ## Staged
 
@@ -124,7 +128,7 @@ Not staged: each needs a decision, or more than moving code.
   for `Data.Real.Abstract.Continuity`.
 - **Piecewise-linear interpolation and Bernstein polynomials**
   (`UAT.PL`, `UAT.Poly`): a possible `Data.Real.Abstract.Approximation`
-  (UAT.md §6), decided when UAT is spun off.
+  (UAT.md §6).
 - **Derivative rules** (`AD.Body.Deriv.Prim`): add, mul, quotient, sqrt,
   sin, cos and max away from ties as `IsDerivative` facts. Separate the
   calculus from the AD path conditions (`Apart`, `Pos`, `NoTie`) first.
@@ -137,7 +141,8 @@ Not staged: each needs a decision, or more than moving code.
 
 ## Already in agda-reals
 
-Local copies dropped in favour of agda-reals' own.
+Local copies dropped in favour of agda-reals' own, all in agda-mlir before
+the split.
 
 | Ours (deleted) | agda-reals | Dropped |
 |---|---|---|

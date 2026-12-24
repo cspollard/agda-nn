@@ -1,12 +1,21 @@
 # UAT plan: universal approximation theorems
 
 Proposed 2026-12-19. This is the plan for proving universal
-approximation theorems (UATs) for the architectures this project
-builds: MLPs, deep sets, graph networks and transformers. The proofs
-live in this repository under `src/UAT/` for now. The goal is to spin
-them off as their own library once the first theorems stand
-(§6, "Spinning off"). PLAN.md §4 points here and records progress in
-its status section.
+approximation theorems (UATs) for MLPs, deep sets, graph networks and
+transformers, the architectures that
+[agda-mlir](https://github.com/cspollard/agda-mlir) compiles, and the record
+of how it was carried out. The proofs are in `src/UAT/`.
+
+**What is not here.** This work was done inside agda-mlir and split off
+on 2026-12-24 (§6). `UAT.Link.*`, which relates the networks to the
+compiled ones, stays in agda-mlir. This document still describes it, so:
+- "the compiler" is agda-mlir, and the modules `UAT.Link.*`, `NN.*`,
+  `Semantics.*`, `Surface.*`, `Syntax.*` and `Linear.*` are there
+  ([source](https://github.com/cspollard/agda-mlir/tree/main/src));
+- "agda-mlir's PLAN.md" is [this file](https://github.com/cspollard/agda-mlir/blob/main/PLAN.md);
+- the dated entries in §4 record what was run then, in that repository.
+  Their `make test-*` and MNIST targets do not exist here, and their
+  `make profile` totals cover all of agda-mlir.
 
 Before any change read [CLAUDE.md](CLAUDE.md) and
 [docs/STYLE.md](docs/STYLE.md). They are binding:
@@ -17,8 +26,9 @@ Before any change read [CLAUDE.md](CLAUDE.md) and
 
 ## 0. Where we are (2026-12-21)
 
-Every phase, 0–8, is done, each with its link to the compiled networks
-(`UAT.Link.*`). What remains open is listed under "Next steps" below.
+Every phase, 0–8, is done, with links to the compiled networks for
+phases 2–7 (`UAT.Link.*`, in agda-mlir). What remains open is listed
+under "Next steps" below.
 
 **Phase 0 is done.** It provides the setting, the network model and
 the first statement, all type-checked:
@@ -40,7 +50,7 @@ the first statement, all type-checked:
   2 + 2K·(1 + ω n), where u − l ≤ K and ω is f's modulus. No hypothesis
   l < u is needed.
 
-**Phase 2 is done.** The theorem is about the networks we compile:
+**Phase 2 is done.** The theorem is about the networks agda-mlir compiles:
 - `UAT.Link.MLP.mlp-link`: a `Shallow` network N gives parameters for
   `NN.MLP`'s `mlp₂` (batch 1, one output), whose reference semantics
   at the point p equals `⟦ N ⟧ˢ d relu p`, in any model with
@@ -222,7 +232,7 @@ settled and type-checked in `UAT.Graph.Converse`; the necessity half
 4. *Transformers with small width*: contextual mappings (Yun et al.,
    Kajitsuka and Sato) instead of mean pooling, and blocks with layer
    norm or masked attention (§4, phase 6).
-5. *The spin-off* (§6).
+5. *Parts of this library in agda-reals* (§6).
 
 **Phase 7 is done (planned 2026-12-19; steps 1–10 done 2026-12-20): general
 activations** (§4). The full theorem of Leshno, Lin, Pinkus and Schocken, constructively: a
@@ -372,7 +382,7 @@ UAT
 │   ├── Equivariant      relu-transformer-equivariant (marked deep sets)   (done)
 │   ├── Positional       relu-transformer-pos (one-hot positions)          (done)
 │   └── Width            feed-forward nets padded to one hidden width      (done)
-└── Link                 the only part that imports the compiler
+└── Link                 in agda-mlir, not here: the part that imports the compiler
     ├── ActMLP           shallow σ-networks as NN.MLP with any program activation (done)
     ├── ActDeep          deep σ-networks as NN.Layer stacks, any program activation (done)
     ├── MLP              UAT.Net.Shallow as NN.MLP: relu, the instance of ActMLP (done)
@@ -385,22 +395,23 @@ UAT
     └── Transformer      TNets as NN.Transformer blocks, W_Q = W_K = 0 (done)
 ```
 
-The dependency rule is the spin-off boundary:
-- `UAT.*` except `UAT.Link.*` imports only the standard library,
-  agda-reals, and `Upstream.*` (lemmas staged for agda-reals, which
-  obey the same rule; [UPSTREAM.md](UPSTREAM.md)).
-- `UAT.Link.*` may import anything.
+The dependency rule:
+- `UAT.*` imports only the standard library, agda-reals' `Data.Real.*`,
+  and `Upstream.*` (lemmas staged for agda-reals, which import only the
+  first two and each other; [UPSTREAM.md](UPSTREAM.md)).
+- `UAT.Link.*` may import anything, and so is in agda-mlir.
 - A lemma that is only about agda-reals' structures goes in
-  `Upstream.*` with a ledger row, not in a `UAT` module (STYLE.md).
+  `Upstream.*` with a ledger row, not in a `UAT` module
+  ([docs/STYLE.md](docs/STYLE.md)).
   Phase 1's order, lattice and `∣_∣` lemmas moved there on 2026-12-19.
 
-Check the rule with a grep of the `UAT/` imports, outside `UAT/Link/`,
-for every module of this repository (`Syntax.`, `Semantics.`, `NN.`, …);
-`make upstream` checks `Upstream.*`.
+`make layout` checks the rule, and that `AgdaNN.Everything` imports every
+module; `make upstream` checks the ledger of `Upstream.*`.
 
 ## 3. Theorems to state
 
 Each target is a `Set`, in the module named. Phase 0 has the first.
+The rows about `NN` models are proved in agda-mlir.
 
 | Statement | Module | Phase |
 |---|---|---|
@@ -436,7 +447,7 @@ Each target is a `Set`, in the module named. Phase 0 has the first.
 ## 4. Phases
 
 Each phase ends with every module type-checked under the binding
-limits, and with PLAN.md's status section updated.
+limits, and with §0 updated.
 
 **Phase 1: one dimension, ReLU.** *Done 2026-12-19.* The exit was that
 `ReLU-UAT 1 l u` is proved. The plan changed in two ways while
@@ -464,7 +475,7 @@ The modules:
 
 **Phase 2: the link to the compiler (done).** Do this early: it
 checks the spin-off boundary, and it makes the theorem about networks
-we run.
+that are run.
 - `UAT.Link.MLP`: a `Shallow` network of width h on Aᵈ gives
   parameters for `NN.MLP` (`dense ⊳ relu ▹ dense`, batch 1), and the
   reference semantics of that `mlp`, in a model with
@@ -729,7 +740,7 @@ The steps:
      algebra, `Π-fiber`, `Π-∣∣≤`, `Π-lip`, and `δ-refl`, `δ-≢`,
      `Σ-single≤` (`Upstream.Series.Base`). Ryser's formula is pure
      algebra over a commutative ring, a proposal rather than staged.
-6. *`UAT.Link.Set` (done 2026-12-20, with `NN.Set`; PLAN.md §4,
+6. *`UAT.Link.Set` (done 2026-12-20, with `NN.Set`; agda-mlir's PLAN.md §4,
    "Set, graph and attention models", steps 1–3).* NN's deep-sets
    model is the φ stack on a batch of N elements, a sum over the batch
    axis, then the ρ stack. φ runs on N rows, so the link needs phase 3's
@@ -789,7 +800,7 @@ As built:
 Staged: `∣x-clamp∣≤`, `∣-∣-tri`, `Within-all⇒≈` (47 in all). Slowest
 new module `UAT.Graph.MPNN`, 2.2 s.
 
-5. *`UAT.Link.Graph` (done 2026-12-20, with `NN.Graph`; PLAN.md §4,
+5. *`UAT.Link.Graph` (done 2026-12-20, with `NN.Graph`; agda-mlir's PLAN.md §4,
    "Set, graph and attention models", steps 4–5).* NN's round takes
    edge features E over n × n and states over n. φ runs on the batch
    of n × n messages; its first layer is split as W_E·E + W_h·h, so it
@@ -878,7 +889,7 @@ Steps, in order:
    `out-entry` and `UAT.Link.ActRows` for the feed-forward part. Gives
    `transformer-equivariant-nn` and `transformer-pos-nn` for the compiled
    models (with fixed padding and projection, as `padᵈ` in UAT.Link.Graph).
-6. Docs: §0, §2, §3, the README rows; PLAN.md's work log (done 2026-12-21).
+6. Docs: §0, §2, §3, the README rows; agda-mlir's PLAN.md work log (done 2026-12-21).
 
 *As built (2026-12-20).* Modules: `UAT.Net.Transformer` (`Block`, `TNet`,
 `⟦_⟧ᵗ`, `Mean`, `padᵗ`/`projᵗ`, `⟦⟧ᵗ-equivariant`), `UAT.Transformer.{Layout,
@@ -1229,7 +1240,7 @@ modules `Upstream.Derivative.Primitive` 3.9 s, `UAT.Act.SmoothApprox` 2.9 s,
    state them by hypothesis until agda-reals has them.
 10. *`UAT.Link`.* Per activation the compiler offers (sigmoid and
    softplus from its exp and log), a lawful link as in phase 3, with
-   the activation's float deviations in PLAN.md §1.8.
+   the activation's float deviations in agda-mlir's PLAN.md §1.8.
 
 As built, step 9 (*done 2026-12-20*). Corollaries are stated for module
 parameters F, L and the structure named; "arch" is `IsArchimedean`:
@@ -1346,7 +1357,8 @@ where max appears.
   logistic, clamp, leaky 1/100, SiLU, ELU 1/1, softplus on −5 … 5; all but
   softplus again on −100 … 100), against the oracle (relative 1e-5 at f32,
   1e-12 at f64). Checked that it can fail: changing one expected value by 0.1%
-  makes the comparison report it. The float deviations are in PLAN.md §1.8.
+  makes the comparison report it. The float deviations are in
+  agda-mlir's PLAN.md §1.8.
 - Not done: GELU and Mish programs (no erf, and Mish's gate is not proved);
   deep versions at d + 1 hidden layers for the new activations (only the
   log-depth ones, by `deep-log`; the same call with `Transfer.deep-transfer` and
@@ -1515,7 +1527,8 @@ since the distances already separate.
   ties. `LawfulTies` now asks that `max` is an upper bound of its
   arguments, which with `⊔-lub` makes it the lattice join. IEEE
   `maximumf` returns one of its arguments (−0 and +0 are equal in a
-  model), so it satisfies the law away from NaN (PLAN.md §1.8).
+  model), so it satisfies the law away from NaN (agda-mlir's
+  PLAN.md §1.8).
 - **The WL converse (phase 8: done, `wl-converse`).** Azizian
   and Lelarge prove that MPNNs are dense in the continuous functions
   constant on 1-WL classes by a Stone–Weierstrass theorem for separating
@@ -1551,25 +1564,25 @@ since the distances already separate.
   (`leshno-⇐`) still hold. The forward direction also asks σ uniformly
   continuous on every interval, as a hypothesis. Still open: a polynomial σ of
   degree k gives no universal networks at any fixed depth.
-- **Floats.** The theorems are about abstract reals. For emitted f32
-  code, they hold only up to the rounding of PLAN.md §1.8.
+- **Floats.** The theorems are about abstract reals. For the f32
+  code that agda-mlir emits, they hold only up to the rounding of its
+  PLAN.md §1.8.
 
 ## 6. Spinning off
 
-When phases 1 and 2 stand, decide where UAT goes:
-- *Its own library* (e.g. `agda-uat`), depending on the standard
-  library and agda-reals, with `UAT.Link.*` staying here. This is the
-  default.
+Done 2026-12-24: this library, `agda-nn`, depends on the standard library
+and agda-reals. The history of the moved files was kept, `src/Upstream/`
+and its ledger came with them, and `UAT.Link.*` stayed in agda-mlir. No
+module was renamed. Next, agda-mlir is to use this library as a pinned
+submodule and delete its own copies.
+
+Possible later, for parts of it:
 - *Upstream into agda-reals,* as `Data.Real.Abstract.Approximation`.
   This suits `PL`, `Poly` and the box continuity, and less so the
   network models. Ask the maintainer first.
 
-Before moving:
-- check the dependency rule (§2);
-- give the library its own `Everything.agda`;
-- move the docs (this file) with it.
-
-[Factorization.md](Factorization.md) lists UAT among the candidates.
+[Factorization.md](https://github.com/cspollard/agda-mlir/blob/main/Factorization.md) in agda-mlir
+lists what else might leave that repository.
 
 ## 7. Literature and proof routes
 
@@ -1607,7 +1620,7 @@ starting a phase.
   triangulated grid. Every continuous piecewise-linear function is a
   ReLU net of depth ⌈log₂(n+1)⌉+1 (Arora, Basu, Mianjy and Mukherjee,
   2018), via max/min lattice formulas. This gives a deep-ReLU UAT
-  with explicit size, and our `NN.MLP` (dense layers and ReLU) is the
+  with explicit size, and agda-mlir's `NN.MLP` (dense layers and ReLU) is the
   architecture. Other activations are phase 7: ReLU-like and sigmoidal
   ones by approximating the ReLU, then Leshno's theorem, made
   constructive (§4).
@@ -1639,7 +1652,7 @@ permutation):
   in the pₖ. Then approximate φ = (x ↦ xᵏ)ₖ and the outer polynomial
   ρ by MLPs, using the MLP theorem twice. For d > 1, multisymmetric
   power sums take the place of the pₖ, with a larger latent dimension.
-  The architecture needs a sum over a set axis: our `sum`/reduction
+  The architecture needs a sum over a set axis: agda-mlir's `sum`/reduction
   over a Naperian index, with permutation invariance a lemma over the
   index's automorphisms.
 
@@ -1701,4 +1714,5 @@ nodes):
   hardmax uniformly away from ties, so ties must be excluded by the
   quantisation. This step needs care with the modulus. Needed
   architecture: attention, layer norm (optional for the theorem),
-  positional encodings (PLAN.md, "Reach and impact" item 4, builds these).
+  positional encodings (agda-mlir's PLAN.md, "Reach and impact" item 4,
+  builds these).

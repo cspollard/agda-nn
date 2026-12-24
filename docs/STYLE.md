@@ -1,0 +1,123 @@
+# Style and engineering guidelines
+
+These rules apply to every change, by people or by agents. They are
+binding: a change that breaks one is not finished. They are agda-mlir's
+rules, cut down to what applies to this library.
+
+## Design
+
+- **Networks are mathematical objects.** A network here is a function
+  over an abstract field, given by its weights. The programs of the same
+  shape, and the proofs that they compute the same function
+  (`UAT.Link.*`), are in
+  [agda-mlir](https://github.com/cspollard/agda-mlir).
+- **Scalars are abstract.** Proofs are over agda-reals' ordered Heyting
+  fields and pseudo-ordered lattices. Never use Agda floats for reals.
+- **Laws are hypotheses, never postulates.** What a theorem needs beyond
+  the field and the lattice is an argument, preferably one of
+  agda-reals' abstract structures (`IsArchimedean`, `IsCauchyComplete`,
+  `IsNaturalExp`, `IsLog`, `IsTrig`, …). Ask for one only when a proof
+  uses it, so that each theorem assumes only what it needs.
+- **Statements before proofs.** A theorem's statement is a definition of
+  type `Set`, type-checked before its proof. The other conventions
+  (precisions, families, boxes, case splits on the order) are in
+  [UAT.md §1](../UAT.md#1-conventions).
+
+## Agda rules
+
+- `{-# OPTIONS --without-K --safe #-}` on every module. (Not
+  `--cubical-compatible`: agda-mlir, which imports these modules, is
+  `--without-K`.)
+- **No `with` clauses and no `rewrite`.** Use helper functions,
+  `let` on records, and explicit `trans`/`cong`/`subst` proofs.
+- **No instance arguments**: no `instance` blocks and no `⦃ … ⦄`,
+  including the stdlib's (`NonZero` for `_/_` and `_%_`: use
+  `UAT.Graph.Digits`). Pass evidence explicitly.
+- **No postulates, and no holes in committed code.**
+- **Ring solving:** the reflective `RingSolver` fails on abstract rings.
+  Use agda-reals' non-reflective `Data.Real.Abstract.Solver.Ring`.
+- **Names and fixity:** declare fixity for every new operator. Rename
+  imports that clash (for example, `refl` of a setoid as `≈refl`)
+  instead of qualifying everywhere.
+
+## Resource limits
+
+- Type-checking must fit in **4 GB of heap**. The Makefile passes
+  `+RTS -M4G`. The make targets check one module per Agda process
+  (`scripts/check-each.py`), because one process keeps the memory of
+  every module it has checked; do the same rather than checking
+  `AgdaNN.Everything` from cold.
+- **Every module must type-check in under 60 s.** Check with
+  `make profile`, which builds this library from scratch. Each time it
+  prints includes loading the module's dependencies.
+  On 2026-12-24 a cold check, agda-reals included, took 9 min and at most
+  2.0 GB; the slowest module was `UAT.SetD` (15 s).
+  Split a module that approaches the limit.
+- **Measure small first.** Before a large run, measure time and peak
+  memory on a small input with `/usr/bin/time -l`. Run large jobs one at
+  a time, not in parallel. The machine is shared.
+- **Disk:** scratch output goes in `build/scratch/`, which is not
+  tracked. `make clean` removes `build/` and `_build/`.
+
+## Libraries and environment
+
+- **What may be imported:** the standard library, agda-reals'
+  `Data.Real.*`, and this library. `make layout` checks it. In
+  particular nothing from agda-categories or agda-mlir.
+- **A new module** goes under `src/UAT/` or `src/Upstream/`, with an
+  import in `src/AgdaNN/Everything.agda`; `make layout` reports one that
+  is missing.
+- The versions are stdlib 2.3 and agda-reals as the pinned submodule
+  `lib/agda-reals`. agda-categories must also be registered, because
+  agda-reals' library file names it. They are found through the generated
+  `build/libraries`. **Never edit `~/.agda/libraries`**, and never change
+  the submodule's contents.
+- **Moving the pin of agda-reals.** Do it deliberately, in a commit of
+  its own that says what it brings. Run `make upstream` afterwards: it
+  reports the staged lemmas that agda-reals now has. agda-mlir must use
+  the same commit of agda-reals, so move the pin here first.
+- **Lemmas for agda-reals.** A lemma that is only about agda-reals'
+  structures (ordered Heyting fields, pseudo-orders and lattices,
+  `∣_∣`, `Σ[<]`) goes in `src/Upstream/`, in the module that mirrors its
+  agda-reals target, with a row in [UPSTREAM.md](../UPSTREAM.md); not in
+  the module that first needs it. Lemmas that agda-mlir needs are staged
+  here too. Before writing one, search agda-reals for it (including under
+  another name). `Upstream.*` imports only the standard library,
+  agda-reals and `Upstream.*`.
+- **No downloads without explicit permission.**
+
+## Documentation
+
+- [UAT.md](../UAT.md) records the work as it happens: what was done, how
+  it was measured, and what comes next. Update §0 when a phase moves.
+- New make targets go in README.md.
+- Comments in Agda explain *why*. A module's header comment states
+  what it proves or provides.
+
+## Tests
+
+- **A check must be able to fail.** When a script guards against a
+  specific problem, give it a case that breaks it on purpose
+  (`make test-harness`).
+
+## Before committing
+
+Enable the hook once per clone; it runs `make docs-check` on every
+commit:
+
+```
+git config core.hooksPath .githooks
+```
+
+All of these must pass, and the results go in the commit message or
+in UAT.md:
+
+```
+make check
+make docs-check              # links, module names, make targets, layout, upstream
+make test-harness            # the checks can fail
+make profile                 # every module < 60 s
+```
+
+Then grep the changed Agda files for `with`, `rewrite`, `instance`,
+`postulate` and holes (`{!`, `?`).

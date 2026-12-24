@@ -1,0 +1,80 @@
+# agda-nn
+
+Neural networks as functions over an abstract ordered field, and proofs
+in Agda that they are universal approximators.
+
+- **The networks** are mathematical objects, given by their weights:
+  one hidden layer, deep, deep sets, message passing on graphs, and
+  transformers with mean-pooling attention (`src/UAT/Net/`).
+- **The theorems** say that a uniformly continuous target is
+  approximated uniformly on a box, to every precision 1/(n + 1), by a
+  network computed from the target's modulus of continuity.
+- **The proofs are constructive** and hold in every Archimedean ordered
+  Heyting field with a pseudo-ordered lattice
+  ([agda-reals](https://github.com/cspollard/agda-reals)'
+  `Data.Real.Abstract`). Every module is `--without-K --safe`, with no
+  postulates. What else a theorem needs, such as Cauchy completeness, is
+  one of its arguments.
+
+| Theorem | Module | What it says |
+|---|---|---|
+| `relu-uat-all` | `UAT.Act.Shallow` | ReLU networks with one hidden layer are universal in every dimension |
+| `relu-uat-box-log` | `UAT.ReLU.Box` | Deep ReLU networks with ⌈log₂(d + 1)⌉ + 1 hidden layers are universal in dimension d |
+| `leshno` | `UAT.Act.Leshno` | For an activation that is uniformly continuous on every interval: universal if and only if it is not a polynomial (Leshno, Lin, Pinkus and Schocken; needs Cauchy completeness) |
+| `relu-deep-setsᵈ` | `UAT.SetD` | Deep sets are universal for symmetric targets |
+| `relu-mpnn` | `UAT.Graph.MPNN` | Message-passing networks are universal for message-passing targets |
+| `wl-converse` | `UAT.Graph.GridNet` | A target with a modulus for colour refinement (1-WL) is approximated by message-passing targets |
+| `relu-transformer-equivariant` | `UAT.Transformer.Equivariant` | Transformers are universal for equivariant targets |
+| `relu-transformer-pos` | `UAT.Transformer.Positional` | With one-hot positions, for all targets on sequences of fixed length |
+
+[UAT.md](UAT.md) gives the statements in full, the hypotheses, the
+proof routes and what is open.
+
+The library was split off from
+[agda-mlir](https://github.com/cspollard/agda-mlir) on 2026-12-24, with
+its history. The proofs that agda-mlir's compiled networks compute these
+functions (`UAT.Link.*`) stay there. Comments and documents here
+still mention agda-mlir's modules (`NN.*`, `Semantics.*`, …).
+
+## Requirements
+
+- Agda 2.7.0.1, with standard-library 2.3 and agda-categories registered
+  in `~/.agda/libraries`. Nothing here imports agda-categories, but
+  agda-reals' library file depends on it. The build copies the two
+  entries into a project-local `build/libraries` and never modifies
+  `~/.agda/libraries`.
+- agda-reals, as the pinned submodule `lib/agda-reals`, fetched
+  automatically (`git submodule update --init`).
+- Python 3, for the check scripts.
+
+To use the library from another one, put `agda-nn` on the `depend` line
+of its `.agda-lib`, and register `agda-nn.agda-lib` and the libraries
+above. Register agda-reals once, at the commit pinned here.
+
+## Make targets
+
+| Target | What it does |
+|---|---|
+| `make check` | Type-check everything (`src/AgdaNN/Everything.agda`), one Agda process per module ([scripts/check-each.py](scripts/check-each.py)), each capped at 4 GB of heap; modules unchanged since they last checked are skipped. From cold, with agda-reals, it takes about 9 minutes |
+| `make profile` | Type-check this library from scratch with per-module times (each must be under 60 s) |
+| `make layout` | Check what the modules import (only the standard library, `Data.Real.*` and each other), and that `AgdaNN.Everything` has them all |
+| `make upstream` | Check UPSTREAM.md against `src/Upstream/`: the import rule, every staged lemma listed and every row defined, none already in agda-reals |
+| `make docs-check` | Links, module names and `make` targets in the documents, then `layout` and `upstream`; seconds, no Agda |
+| `make test-harness` | `layout` and `docs-check` reject what they are there to find |
+| `make clean` | Remove `build/` and `_build/` |
+
+Before every commit the checklist in
+[docs/STYLE.md](docs/STYLE.md#before-committing) must pass.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/UAT/` | The setting (`Base`, `Family`, `Series`), network models (`Net/`), piecewise-linear and polynomial approximation (`PL/`, `Poly/`), and the theorems for ReLU (`ReLU/`), general activations (`Act/`), deep sets (`Set`, `SetD`), graphs (`Graph/`) and transformers (`Transformer/`) |
+| `src/Upstream/` | Lemmas staged for agda-reals ([UPSTREAM.md](UPSTREAM.md)), in modules mirroring their targets |
+| `src/AgdaNN/Everything.agda` | Imports every module |
+| `lib/agda-reals/` | Submodule: constructive reals and abstract real structures |
+| `test/`, `scripts/` | The checks behind the make targets |
+
+[docs/STYLE.md](docs/STYLE.md) holds the rules for changes. The license
+is [MIT](LICENSE).

@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Check what the modules of src may import, and that the library's list
+of modules is complete (`make layout`; seconds, no Agda).
+
+  1. Every module is `UAT.*`, `Upstream.*` or `AgdaNN.*`, and none is
+     `UAT.Link` or below it: those relate the networks to the compiler and
+     live in agda-mlir.
+  2. `UAT.*` imports only the standard library, agda-reals' `Data.Real.*`,
+     `Upstream.*` and `UAT.*`; `Upstream.*` the same, but not `UAT.*`.
+     Whatever starts like a standard library module is taken for one,
+     unless agda-reals has it: Agda reports the names that do not exist.
+  3. `AgdaNN.Everything` imports every other module.
+
+Usage: test/layout.py   (exit 1 on failure)
+"""
+
+import pathlib
+import re
+import sys
+
+# First components of the standard library's modules.  Data.Real is not
+# one of its modules but agda-reals'.
+STDLIB = {"Algebra", "Axiom", "Codata", "Data", "Effect", "Function",
+          "Induction", "Level", "Reflection", "Relation", "Size", "Strict",
+          "Tactic"}
+# What the modules under each prefix may import from this repository.
+OWN = {"UAT": {"UAT", "Upstream"}, "Upstream": {"Upstream"}}
+EVERYTHING = "AgdaNN.Everything"
+
+IMPORT = re.compile(r"(?<![^\s;(){}])import\s+([^\s;(){}]+)")
+
+
+def strip_comments(text):
+    """The text without line comments and (nested) block comments."""
+    out, depth, i = [], 0, 0
+    while i < len(text):
+        pair = text[i:i + 2]
+        if pair == "{-":
+            depth, i = depth + 1, i + 2
+        elif depth and pair == "-}":
+            depth, i = depth - 1, i + 2
+            out.append(" ")
+        elif depth:
+            i += 1
+        elif pair == "--" and (i == 0 or text[i - 1] in " \t\n;(){}"):
+            end = text.find("\n", i)
+            i = len(text) if end < 0 else end
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def modules(src):
+    """Module name to file."""
+    return {".".join(p.relative_to(src).with_suffix("").parts): p
+            for p in sorted(src.rglob("*.agda"))}
+
+
+def under(name, prefix):
+    return name == prefix or name.startswith(prefix + ".")
+
+
+def verdict(mod, target, own, reals):
+    """Why mod may not import target, or None."""
+    allowed = OWN[mod.split(".")[0]]
+    first = target.split(".")[0]
+    if target in own:
+        return None if first in allowed else "not allowed there"
+    if under(target, "Data.Real"):
+        return None if target in reals else "not in lib/agda-reals"
+    if target in reals:
+        return "of agda-reals, only Data.Real.* is allowed"
+    if first not in STDLIB:
+        return "not in this library, the standard library or Data.Real.*"
+    return None
+
+
+def check(root):
+    own = modules(root / "src")
+    reals = modules(root / "lib/agda-reals/src")
+    if not reals:
+        return ["lib/agda-reals is empty: git submodule update --init"]
+    errors = []
+    imports = {m: IMPORT.findall(strip_comments(p.read_text()))
+               for m, p in own.items()}
+    for mod, targets in imports.items():
+        first = mod.split(".")[0]
+        if under(mod, "UAT.Link"):
+            errors.append(f"{mod}: UAT.Link.* belongs in agda-mlir")
+        elif first in OWN:
+            for t in targets:
+                why = verdict(mod, t, own, reals)
+                if why:
+                    errors.append(f"{mod} imports {t}: {why}")
+        elif first != "AgdaNN":
+            errors.append(f"{mod}: not under UAT, Upstream or AgdaNN")
+    listed = set(imports.get(EVERYTHING, []))
+    for mod in own:
+        if mod != EVERYTHING and mod not in listed:
+            errors.append(f"{EVERYTHING} does not import {mod}")
+    for t in sorted(listed - set(own)):
+        errors.append(f"{EVERYTHING} imports {t}, which is not in src")
+    return errors
+
+
+def main():
+    root = pathlib.Path(__file__).resolve().parent.parent
+    errors = check(root)
+    for e in errors:
+        print("FAIL:", e)
+    if errors:
+        sys.exit(1)
+    print(f"ok: the imports of {len(modules(root / 'src'))} modules, "
+          f"all of them in {EVERYTHING}")
+
+
+if __name__ == "__main__":
+    main()

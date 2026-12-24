@@ -1,0 +1,3 @@
+name: agda-nn
+depend: standard-library-2.3 agda-reals
+include: src
