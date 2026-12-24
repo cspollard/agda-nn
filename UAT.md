@@ -217,22 +217,28 @@ settled and type-checked in `UAT.Graph.Converse`; the necessity half
 (§4, phase 8).
 
 **Next steps** (all open; details in §4 and §5):
-1. *WL converse, sharpenings* (the converse itself is done: §4, phase 8,
+1. *Any non-polynomial activation, for every architecture* (§4, phase 9).
+   It is proved for one hidden layer (`leshno`). Deep networks have the
+   transfer but not the corollary; deep sets, graph networks and
+   transformers are proved for ReLU only.
+2. *WL converse, sharpenings* (the converse itself is done: §4, phase 8,
    `wl-converse`): a target within the MPNN class, not only `MP`, and
    the quantitative size of the target (§5).
-2. *Open from phase 7* (§4): that a polynomial σ of degree k gives no
+3. *Open from phase 7* (§4): that a polynomial σ of degree k gives no
    universal networks at any fixed depth (step 8); Mish and the Gaussian
    (step 9); deep links at the other depths (d + 1 hidden layers) for the
    concrete activations, and GELU's program once the compiler has an erf
    (step 10).
-3. *Deep sets with latent dimension N* (`UAT.Poly.Symmetric`: power sums,
+4. *Deep sets with latent dimension N* (`UAT.Poly.Symmetric`: power sums,
    Newton's identities), and vector-valued outputs for the scalar
    theorems (§1, "Scalar outputs"; graph rounds and transformers already
    have them).
-4. *Transformers with small width*: contextual mappings (Yun et al.,
+5. *Transformers with small width*: contextual mappings (Yun et al.,
    Kajitsuka and Sato) instead of mean pooling, and blocks with layer
    norm or masked attention (§4, phase 6).
-5. *Parts of this library in agda-reals* (§6).
+6. *Parts of this library in agda-reals* (§6).
+7. *Long term: generative models*, that is normalizing flows, flow
+   matching and diffusion (§4, "Later").
 
 **Phase 7 is done (planned 2026-12-19; steps 1–10 done 2026-12-20): general
 activations** (§4). The full theorem of Leshno, Lin, Pinkus and Schocken, constructively: a
@@ -1379,6 +1385,27 @@ converse in step 8 is for fixed depth); deep sets with latent dimension
 N (`UAT.Poly.Symmetric`: power sums p₁, …, p_N, Newton's identities,
 coefficients by phase 7's finite differences).
 
+**Later: generative models** (added 2026-12-24; nothing is started). Each
+splits into a part about functions, which fits this library as it is, and
+a part about distributions, which needs `qbs` and so belongs in the planned
+statistical part.
+- *Normalizing flows.* Networks that are invertible by construction
+  (coupling or autoregressive layers). Functions: they approximate
+  sufficiently smooth invertible maps on a box. Distributions: the image of
+  a fixed base measure approximates a target.
+- *Flow matching.* The network is a velocity field v(t, x). Approximating a
+  uniformly continuous field on a box is today's theorem in dimension d + 1,
+  once outputs may be vectors. New: solutions of x′ = v(t, x), and a
+  Grönwall estimate that turns closeness of the fields into closeness of the
+  flows. agda-reals has no theorem on differential equations yet.
+- *Diffusion.* The network is the score. The deterministic (probability
+  flow) sampler reduces to the case of flow matching; the stochastic one
+  needs stochastic differential equations, which none of the libraries has.
+
+Flow matching looks like the best first target, since most of it is about
+functions. Start with a survey of the published theorems and their
+hypotheses (§7 has none for these models).
+
 **Phase 8: the WL converse.** *Statement settled and proved for every R, 2026-12-21.*
 Phase 5 proved that targets with R rounds are constant on R-round
 refinement classes (`mp-wl`). The converse needs a hypothesis that is
@@ -1510,6 +1537,46 @@ the refinement map and approximate the factor: needs a continuous
 inverse of the multiset encoding with a modulus (power sums and
 Newton's identities, phase 4 "later"); more analysis, and no gain,
 since the distances already separate.
+
+**Phase 9: any non-polynomial activation, for every architecture** (planned
+2026-12-24). The goal: the theorems of phases 3–6 with relu replaced by any
+σ that `leshno-⇒` accepts (uniformly continuous on every interval,
+`NonPoly σ`, over a Cauchy complete field).
+
+"Any nonlinear σ" would be false: a polynomial such as x² is not linear, and
+its one-hidden-layer networks are polynomials of bounded degree
+(`leshno-⇐`). "Not a polynomial" is the exact condition for one hidden
+layer, and here it is only shown to be sufficient.
+
+| Architecture | relu | General σ |
+|---|---|---|
+| One hidden layer, `Shallow` | done | done: `leshno`, if and only if |
+| Deep, `Deep`, ⌈log₂ (d + 1)⌉ + 1 hidden layers | done | `deep-uat-log`, given `ApproxReLU σ`; the corollary for every `NonPoly σ` is not stated |
+| Deep sets, `SetNet`, `SetNetᵈ` | done | open |
+| Graph networks, `MPNN` | done | open |
+| Transformers | done | open |
+
+Route: do not prove the theorems again; transfer the finished ReLU networks,
+as `UAT.Act.Transfer` does for `Deep`.
+1. *Deep.* `leshno-⇒` in dimension 1, then `approxReLU`, then
+   `deep-uat-log`. This should be a few lines in a new module.
+2. *Semantics.* The networks of `UAT.Net.{Set,Graph,Transformer}` use
+   `⟦_⟧ᵈ`, which fixes relu. Give each a version over `⟦_⟧ᵈ⟨ σ ⟩`, with the
+   present one as its instance at relu, so that no existing statement changes.
+3. *Vector outputs.* φ and the rounds have several outputs. The error bound
+   `err` already covers them all; `deep-transfer` states it for one. Add the
+   version for n outputs.
+4. *Deep sets.* The error of φ is summed over N elements and passes through
+   ρ, which is Lipschitz (`Lip`); then ρ's own error is added. The inputs of
+   ρ leave their range by at most that error, so its range is enlarged
+   first.
+5. *Graph networks*, by induction on the rounds with step 4. *Transformers*
+   the same way through the blocks; attention does not change (mean pooling).
+6. *The compiler.* Links in agda-mlir for each, as `UAT.Link.ActDeep`, if
+   wanted there.
+
+Steps 1–3 come first: they show whether the transfer composes. Steps 4 and 5
+are a route on paper, not checked.
 
 ## 5. Risks and open questions
 
