@@ -1573,8 +1573,8 @@ since the distances already separate.
 Done 2026-12-24: this library, `agda-nn`, depends on the standard library
 and agda-reals. The history of the moved files was kept, `src/Upstream/`
 and its ledger came with them, and `UAT.Link.*` stayed in agda-mlir. No
-module was renamed. Next, agda-mlir is to use this library as a pinned
-submodule and delete its own copies.
+module was renamed. Since the same day agda-mlir uses this library as the
+pinned submodule `lib/agda-nn`, and its own copies are deleted.
 
 Possible later, for parts of it:
 - *Upstream into agda-reals,* as `Data.Real.Abstract.Approximation`.
