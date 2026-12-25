@@ -67,14 +67,12 @@ open import Data.Real.Abstract.Complete F using (1/[1+_]; Within; mkWithin)
 open import Data.Real.Abstract.Field.Modulus F
   using (_⊗_; 0≤1/[1+]; 1/[1+]-half; shrink-ˡ; shrink-ʳ)
 open import Data.Real.Abstract.Field.Abs F L
-  using (∣_∣; ∣∣≤-resp-≈; ∣∣≤-lower; ∣x-y∣≈∣y-x∣)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤; ∣-∣-tri)
+  using (∣_∣; ∣∣≤-resp-≈; ∣∣≤-lower; ∣x-y∣≈∣y-x∣; ≈0⇒∣∣≤; ∣-∣-tri)
 open import Upstream.Complete F using (Within-all⇒≈)
 
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
 open IsPseudoOrderedLattice L using (x≤x⊔y; y≤x⊔y; x⊓y≤y; ⊓-cong)
-open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb)
-open import Upstream.Lattice.Properties L using (x≤y⇒x⊓y≈x; y≤x⇒x⊔y≈x)
+open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb; x≤y⇒x⊓y≈x; y≤x⇒x⊔y≈x)
 
 open import UAT.Base F L
   using (Point; Close; Tuple; _∈ᵀ[_,_]; Closeᵀ; IsPerm; IsUniformlyContinuousᵀ; Symmetricᵀ)

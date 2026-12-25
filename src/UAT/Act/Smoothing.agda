@@ -51,11 +51,12 @@ open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≡_)
 
 open IsOrderedHeytingField F
 open import Data.Real.Abstract.Field.Properties F
-  using (+-mono-≤-≤; +-mono-≤ˡ; *-mono-≤-nonneg; -‿anti-≤; _⁻¹[_]; ⁻¹-#0; 0<⇒#0; 0≤+0≤; 0<+0<; x<y⇔0<y-x)
+  using (+-mono-≤-≤; +-mono-≤ˡ; *-mono-≤-nonneg; -‿anti-≤; _⁻¹[_]; ⁻¹-#0; 0<⇒#0; 0≤+0≤; 0<+0<;
+         x<y⇔0<y-x; 0<+0≤)
 open import Data.Real.Abstract.Field.Abs F L
-  using (∣_∣; ∣*∣≤; ∣∣≤-resp-≈; ∣∣≤-intro; ∣∣≤-lower; ∣∣≤-upper; ∣∣≤⇔; ∣∣≤-nonneg; 0≤∣x∣; 0≤*0≤;
-         *-mono-≤ˡ; ∣x*y∣≈∣x∣*∣y∣; 0<∣x∣⇒#0; ∣∣≤-mono)
-open import Upstream.Field.Abs F L using (0≤⇒∣x∣≈x; #0⇒0<∣x∣; ≈0⇒∣∣≤)
+  using (∣_∣; ∣*∣≤; ∣∣≤-resp-≈; ∣∣≤-intro; ∣∣≤-lower; ∣∣≤-upper; ∣∣≤⇔; ∣∣≤-nonneg; 0≤∣x∣;
+         0≤*0≤; *-mono-≤ˡ; ∣x*y∣≈∣x∣*∣y∣; 0<∣x∣⇒#0; ∣∣≤-mono; 0≤⇒∣x∣≈x; #0⇒0<∣x∣; ≈0⇒∣∣≤;
+         ∣-∣-tri)
 open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ; 0≤fromℕ; fromℕ-mono-≤)
 open import Data.Real.Abstract.Complete F
@@ -182,8 +183,6 @@ module _ (arch : IsArchimedean) (σ : Op₁ A) (cσ : Cong σ)
 ------------------------------------------------------------------------
 -- The theorem
 
-open import Upstream.Field.Properties F using (0<+0≤)
-open import Upstream.Field.Abs F L using (∣-∣-tri)
 
 module _ (arch : IsArchimedean) (CC : IsCauchyComplete) (σ : Op₁ A) (cσ : Cong σ)
          (ucσ : ∀ l u → IsUniformlyContinuous l u σ) where

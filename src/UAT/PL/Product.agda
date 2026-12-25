@@ -47,14 +47,13 @@ open import Relation.Nullary.Negation.Core using (¬_)
 
 open IsOrderedHeytingField F
 open import Data.Real.Abstract.Lattice.Properties L using (⊔-lub)
-open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣≤-resp-≈; nonneg-*∣∣; 0≤*0≤; *-mono-≤ˡ)
+open import Data.Real.Abstract.Field.Abs F L
+  using (∣_∣; ∣∣≤-resp-≈; nonneg-*∣∣; 0≤*0≤; *-mono-≤ˡ; ∣x-t⊓u∣≤)
 open import Data.Real.Abstract.Field.Properties F using (+-mono-≤; *-mono-≤-nonneg; -‿anti-≤)
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_])
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_)
-open import Upstream.Series.Base F L
-  using (δ; δ-refl; δ-≢; Π[<_]_; Π-cong<; Π-1; Π-nonneg; Π-zero; Π-δ; Π-fiber)
-open import Upstream.Field.Abs F L using (∣x-t⊓u∣≤)
-open import Upstream.Order.Properties isPseudoOrder using (≤⊎>-¬¬; ¬¬-≤)
+open import Data.Real.Abstract.Series.Base F L
+  using (Σ[<_]_; δ; δ-refl; δ-≢; Π[<_]_; Π-cong<; Π-1; Π-nonneg; Π-zero; Π-δ; Π-fiber)
+open import Data.Real.Abstract.Order.Properties using (≤⊎>-¬¬; ¬¬-≤)
 
 open import UAT.Base F L using (Point; Tuple; _∈ᴮ[_,_]; _∈ᵀ[_,_]; Close; IsPerm)
 open import UAT.Series F L using (IsSum; isSumΣ; Σᶠ; isSumᶠ; Σ-Π; Σᵛ≈Σᶠ; δ-perm)
@@ -189,7 +188,7 @@ module Product (d : ℕ) (l u : Point) (M N′ : ℕ) where
 
     term : ∀ V → ∣ φ V * (Fx - val V) ∣ ≤ (ε * φ V)
     term V = ≤-respˡ-≈ (nonneg-*∣∣ (W-nonneg g N V x) Δ)
-               (¬¬-≤ (¬¬-all N (λ i _ → ≤⊎>-¬¬ (c V i) 0#)) (λ all → case (some-or-all N all)))
+               (¬¬-≤ isPseudoOrder (¬¬-all N (λ i _ → ≤⊎>-¬¬ isPseudoOrder (c V i) 0#)) (λ all → case (some-or-all N all)))
       where
       Δ = Fx - val V
 

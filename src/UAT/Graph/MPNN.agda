@@ -59,9 +59,9 @@ open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean)
 open import Data.Real.Abstract.Complete F using (1/[1+_])
 open import Data.Real.Abstract.Field.Modulus F using (_⊗_; 0≤1/[1+]; 1/[1+]-half)
-open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣-cong; ∣∣≤-resp-≈; ∣∣≤-mono)
+open import Data.Real.Abstract.Field.Abs F L
+  using (∣_∣; ∣∣-cong; ∣∣≤-resp-≈; ∣∣≤-mono; ≈0⇒∣∣≤; ∣x-clamp∣≤; ∣-∣-tri)
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤; ∣x-clamp∣≤; ∣-∣-tri)
 
 open import UAT.Base F L
   using (Point; _∈ᴮ[_,_]; Close; Tuple; _∈ᵀ[_,_]; Closeᵀ; IsUniformlyContinuousᵀ; Symmetricᵀ)

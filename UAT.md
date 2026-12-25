@@ -305,7 +305,7 @@ Modules and what each holds. *Done* marks what exists.
 
 ```
 UAT
-├── Base                 setting, boxes, continuity, Within, Universal   (done)
+├── Base                 setting, boxes, continuity, Within (agda-reals'), Universal (done)
 ├── Family               ℕ-indexed families side by side (pick)        (done)
 ├── Net
 │   ├── Shallow          one hidden layer, ⟦_⟧ˢ, relu, ReLU-UAT            (done)
@@ -324,7 +324,8 @@ UAT
 │   ├── Interval         interpolation by ramps on a grid of step 1/[1+ M ];
 │   │                    the error bound                                   (done)
 │   ├── Lattice          Freudenthal hat functions on a grid in a box:
-│   │                    support, partition of unity, the error bound    (done)
+│   │                    support, partition of unity, the error bound
+│   │                    (agda-reals' Approximation.Grid)               (done)
 │   ├── Histogram        symmetric f ≈ ρ (Σᵢ φ xᵢ): soft counts φ, order
 │   │                    statistics decoded from them (no polynomials)  (done)
 │   └── Product          product hats Πᵢ hat (V (g i)) (xᵢ) on N-tuples:
@@ -335,7 +336,8 @@ UAT
 │                        and ⌈log₂(d+1)⌉ + 1                               (done)
 ├── Poly
 │   ├── Bernstein        Weierstrass via Bernstein polynomials on [0, 1]ᵈ,
-│   │                    with the degree from the modulus             (done)
+│   │                    with the degree from the modulus
+│   │                    (agda-reals' Approximation.Bernstein)         (done)
 │   ├── Ryser            Ryser's formula for the permanent; surjections
 │   │                    of [N] are permutations (pigeonhole)            (done)
 │   └── Symmetric        power sums, Newton's identities (later: latent N)
@@ -1584,9 +1586,9 @@ are a route on paper, not checked.
   inside a ≤ goal, or go through cotransitivity (§1). If a proof
   needs it elsewhere, restate the lemma as a bound.
 - **Gaps in agda-reals.** The analysis there is mostly one-dimensional
-  (`IsUniformlyContinuous` on [l, u]). The box versions live in
-  `UAT.Base`. At d = 1 they should agree with agda-reals'; prove that
-  as a lemma, and upstream the box versions if they prove useful.
+  (`IsUniformlyContinuous` on [l, u]). The box versions, once
+  in `UAT.Base`, are agda-reals' `Continuity.Box` since 712c155, with
+  agreement at d = 1 (`uc⇒ucᴮ`, `ucᴮ⇒uc`).
 - **Checking cost.** Ring-solver proofs are heavy. Keep lemmas small,
   and measure with `make profile` after each module (60 s limit).
 - **The link (resolved in phase 2).** `NN.MLP`'s `relu` is the
@@ -1643,9 +1645,16 @@ and its ledger came with them, and `UAT.Link.*` stayed in agda-mlir. No
 module was renamed. Since the same day agda-mlir uses this library as the
 pinned submodule `lib/agda-nn`, and its own copies are deleted.
 
+Done 2026-12-25, in agda-reals 712c155: the box continuity of
+`UAT.Base` is `Data.Real.Abstract.Continuity.Box`, and `UAT.Family`'s
+`_∷ᶠ_`, `UAT.PL.Lattice` and `UAT.Poly.Bernstein` are in
+`Data.Real.Abstract.Approximation`. The modules here re-export them under
+the same names. 63 staged lemmas went with them, and their six
+`Upstream.*` modules are deleted ([UPSTREAM.md](UPSTREAM.md),
+"Upstreamed"). Earlier entries of §4 name the modules as they were then.
+
 Possible later, for parts of it:
-- *Upstream into agda-reals,* as `Data.Real.Abstract.Approximation`.
-  This suits `PL`, `Poly` and the box continuity, and less so the
+- *Upstream into agda-reals* the rest of `PL` and `Poly`, less so the
   network models. Ask the maintainer first.
 
 [Factorization.md](https://github.com/cspollard/agda-mlir/blob/main/Factorization.md) in agda-mlir

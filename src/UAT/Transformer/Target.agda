@@ -41,8 +41,8 @@ open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≡_)
 open IsOrderedHeytingField F
 open import Data.Real.Abstract.Field.Properties F using (+-mono-≤; +-mono-≤-≤; *-mono-≤-nonneg)
 open import Data.Real.Abstract.Field.Abs F L
-  using (∣_∣; ∣+∣≤; ∣*∣≤; ∣∣≤-resp-≈; ∣∣-cong; ∣∣≤-nonneg; ∣∣≤-intro; ∣x-y∣≈∣y-x∣; ∣∣≤-lower; ∣∣≤-upper; *-mono-≤ˡ)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤)
+  using (∣_∣; ∣+∣≤; ∣*∣≤; ∣∣≤-resp-≈; ∣∣-cong; ∣∣≤-nonneg; ∣∣≤-intro; ∣x-y∣≈∣y-x∣; ∣∣≤-lower;
+         ∣∣≤-upper; *-mono-≤ˡ; ≈0⇒∣∣≤)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ; fromℕ-mono-≤; 0≤fromℕ)
 open import Data.Real.Abstract.Complete F using (1/[1+_])
 open import Data.Real.Abstract.Field.Modulus F

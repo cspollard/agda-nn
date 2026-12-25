@@ -54,7 +54,7 @@ open import Data.Real.Abstract.Field.Abs F L
 open import Data.Real.Abstract.Field.Modulus F
 open import Data.Real.Abstract.Derivative.Base F L
 open import Upstream.Field.Modulus F using (*1/[1+]-⊗≤)
-open import Upstream.Order.Properties isPseudoOrder using (≤⊎>-¬¬; ¬¬-≤)
+open import Data.Real.Abstract.Order.Properties using (≤⊎>-¬¬; ¬¬-≤)
 
 private
   CR : CommutativeRing a ℓ
@@ -257,7 +257,7 @@ module Aux (arch : IsArchimedean) {l u : A} {g g′ : A → A} (D : IsDerivative
               (+-mono-<ˡ (M * d) s<gap)
 
   mvi-abs′ : ∀ x y → x ∈[ l , u ] → y ∈[ l , u ] → ∣ g y - g x ∣ ≤ (M * ∣ y - x ∣)
-  mvi-abs′ x y x∈ y∈ = ¬¬-≤ (≤⊎>-¬¬ x y) split
+  mvi-abs′ x y x∈ y∈ = ¬¬-≤ isPseudoOrder (≤⊎>-¬¬ isPseudoOrder x y) split
     where
     split : (x ≤ y ⊎ y < x) → ∣ g y - g x ∣ ≤ (M * ∣ y - x ∣)
     split (inj₁ x≤y) = ≤-respʳ-≈ (*-cong refl (sym (abs-≈ (≤⇒0≤- x≤y)))) (mvi′ x y x∈ y∈ x≤y)

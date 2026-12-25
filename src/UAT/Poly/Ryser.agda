@@ -46,9 +46,8 @@ open import Relation.Nullary.Decidable.Core using (Dec; yes; no)
 open import Relation.Nullary.Negation.Core using (¬_)
 
 open IsOrderedHeytingField F
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_)
-open import Upstream.Series.Base F L
-  using (δ; δ-refl; δ-≢; Π[<_]_; Π-cong<; Π-cong; Π-1; Π-*; Π-zero; Π-fiber)
+open import Data.Real.Abstract.Series.Base F L
+  using (Σ[<_]_; δ; δ-refl; δ-≢; Π[<_]_; Π-cong<; Π-cong; Π-1; Π-*; Π-zero; Π-fiber)
 
 open import UAT.Base F L using (IsPerm)
 open import UAT.Series F L using (IsSum; Swap; Swap-sym; isSumΣ; swapΣ; Σᶠ; Domᶠ; isSumᶠ; Σ-Π; Σᶠ-swap)

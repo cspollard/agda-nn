@@ -30,11 +30,10 @@ open import Data.Integer.Base using (+_)
 open IsOrderedHeytingField F
 open IsNaturalExp N
 open IsPseudoOrderedLattice L using (⊔-cong; ⊓-cong; x⊓y≤y)
-open import Data.Real.Abstract.Field.Properties F using (+-mono-≤ˡ)
+open import Data.Real.Abstract.Field.Properties F using (+-mono-≤ˡ; ≤⇒-≤0)
 open import Data.Real.Abstract.Exp.Properties isExp using (exp-pos; exp-mono-≤)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean)
 open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣≤-intro; ∣∣≤-resp-≈; *-mono-≤ˡ)
-open import Upstream.Field.Properties F using (≤⇒-≤0)
 
 open import UAT.Net.Shallow F L using (relu)
 open import UAT.Act.Base F L using (Cong; Shallow-UAT)

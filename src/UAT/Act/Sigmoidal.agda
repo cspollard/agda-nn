@@ -58,17 +58,13 @@ open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse)
 open import Data.Real.Abstract.Field.Modulus F using (_⊗_; 0≤1/[1+]; fromℕ≤suc; bound-ℕ; fromℕ-*)
 open import Data.Real.Abstract.Field.Abs F L
 open IsPseudoOrderedLattice L using (x⊓y≤y)
-open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb)
+open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb; x≤y⇒x⊓y≈x)
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
 open import Data.Real.Abstract.Series.Base F L
-  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-split; Σ-telescope; Σ-≡; Σ--)
+  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-split; Σ-telescope; Σ-≡; Σ--; Σ-bound-const)
 
-open import Upstream.Field.Abs F L using (∣x⊓u-y⊓u∣≤)
-open import Upstream.Field.Properties F using (≤⇒-≤0)
 open import Upstream.Field.Modulus F using (*1/[1+]-⊗≤)
-open import Upstream.Lattice.Properties L using (x≤y⇒x⊓y≈x)
-open import Upstream.Order.Properties isPseudoOrder using (¬¬-≤)
-open import Upstream.Series.Base F L using (Σ-bound-const)
+open import Data.Real.Abstract.Order.Properties using (¬¬-≤)
 
 open import UAT.Base F L
 open import UAT.Net.Shallow F L using (Shallow; ⟦_⟧ˢ)
@@ -206,7 +202,7 @@ module _ (arch : IsArchimedean) (σ : Op₁ A) (S : Sigmoidal σ) where
 
     within : Within 1 n l u f (λ x → ⟦ net ⟧ˢ 1 σ x)
     within x x∈ =
-      ¬¬-≤ (locate N′ l≤y (≤-trans y≤u u≤tN))
+      ¬¬-≤ isPseudoOrder (locate N′ l≤y (≤-trans y≤u u≤tN))
            (λ { (j , j≤N′ , tj≤y , y≤tj1) → seg j≤N′ tj≤y y≤tj1 })
       where
       y : A

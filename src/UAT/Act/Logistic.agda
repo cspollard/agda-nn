@@ -17,7 +17,7 @@
 --
 -- The tails come from 1 + y ≤ exp y: for x ≤ − n, exp (− x) ≥ 1 + n, so the
 -- denominator is at least 1 + n and the inverse at most 1/[1+ n ]
--- (Upstream.Field.Properties.⁻¹-anti-≤).  The upper tail is the lower tail
+-- (Field.Properties.⁻¹-anti-≤).  The upper tail is the lower tail
 -- of − x, by the symmetry.
 ------------------------------------------------------------------------
 
@@ -42,13 +42,13 @@ open import Data.Product.Base using (_,_)
 open IsOrderedHeytingField F
 open IsNaturalExp N
 open import Data.Real.Abstract.Field.Properties F
-  using (0<⇒#0; -‿involutive; 0<⇒0<⁻¹; ⁻¹-inverse; ⁻¹-cong; _⁻¹[_]; 0<+0<; -‿anti-≤; *-mono-≤-nonneg; +-mono-≤ˡ; +-mono-≤)
+  using (0<⇒#0; -‿involutive; 0<⇒0<⁻¹; ⁻¹-inverse; ⁻¹-cong; _⁻¹[_]; 0<+0<; -‿anti-≤;
+         *-mono-≤-nonneg; +-mono-≤ˡ; +-mono-≤; ⁻¹-anti-≤)
 open import Data.Real.Abstract.Exp.Properties isExp using (exp-pos; exp-neg-inverse)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ; fromℕ-suc; 0<fromℕ-suc)
 open import Data.Real.Abstract.Complete F using (1/[1+_])
 open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣≤-nonneg; ∣∣≤-resp-≈; ∣-x∣≈∣x∣; *-mono-≤ˡ)
 
-open import Upstream.Field.Properties F using (⁻¹-anti-≤)
 
 open import UAT.Act.Base F L using (Cong; Shallow-UAT)
 open import UAT.Act.Sigmoidal F L using (Sigmoidal)

@@ -66,9 +66,8 @@ open IsOrderedHeytingField F
 open IsPseudoOrderedLattice L using (x≤x⊔y; y≤x⊔y; x⊓y≤x; x⊓y≤y)
 open import Data.Real.Abstract.Lattice.Properties L using (⊔-lub; ⊓-glb)
 open import Data.Real.Abstract.Series.Base F L
-  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-split; Σ-zero; Σ-+; Σ-*ˡ; Σ-*ʳ; Σ-neg)
-open import Upstream.Series.Base F L using (Σ-swap; Σ-0*; δ; Σ-δ)
-open import Upstream.Field.Lattice F L using (x⊔0-[-x]⊔0; x+[y-x]⊔0; x-[x-y]⊔0)
+  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-split; Σ-zero; Σ-+; Σ-*ˡ; Σ-*ʳ; Σ-neg; Σ-swap; Σ-0*; δ; Σ-δ)
+open import Data.Real.Abstract.Field.Lattice F L using (x⊔0-[-x]⊔0; x+[y-x]⊔0; x-[x-y]⊔0)
 
 open import UAT.Base F L using (Point; Universal; IsUniformlyContinuousᴮ)
 open import UAT.Family using (pick; pick-<; pick-+; pick-map)

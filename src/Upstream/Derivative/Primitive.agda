@@ -57,7 +57,8 @@ import Relation.Binary.PropositionalEquality.Core as ≡
 
 open IsOrderedHeytingField F
 open IsPseudoOrderedLattice L using (⊔-cong; ⊓-cong; x≤x⊔y; y≤x⊔y; x⊓y≤x; x⊓y≤y)
-open import Data.Real.Abstract.Lattice.Properties L using (⊔-lub; ⊓-glb)
+open import Data.Real.Abstract.Lattice.Properties L
+  using (⊔-lub; ⊓-glb; x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x; y≤x⇒x⊓y≈y; x≤y⇒x⊓y≈x)
 open import Data.Real.Abstract.Field.Properties F
 open import Data.Real.Abstract.Field.Abs F L
 open import Data.Real.Abstract.Archimedean F using (fromℕ; IsArchimedean; 0≤fromℕ; fromℕ-mono-≤; fromℕ-suc)
@@ -69,12 +70,9 @@ open import Data.Real.Abstract.Derivative.Base F L using (IsDerivative; _∈[_,_
 open import Data.Real.Abstract.Continuity F L using (IsUniformlyContinuous)
 open import Data.Real.Abstract.Series.Base F L
   using (Σ[<_]_; Σ-cong; Σ-cong<; Σ-zero; Σ-+; Σ--; Σ-*ˡ; Σ-mono<; Σ-∣∣≤; Σ-telescope; abs)
-open import Upstream.Lattice.Properties L using (x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x; y≤x⇒x⊓y≈y; x≤y⇒x⊓y≈x)
-open import Upstream.Field.Properties F using (≤⇒-≤0)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤)
-open import Upstream.Field.Lattice F L using (x-[x-y]⊔0; [x⊔0-c]⊔0)
+open import Data.Real.Abstract.Field.Lattice F L using (x-[x-y]⊔0; [x⊔0-c]⊔0)
 open import Upstream.Field.Modulus F using (*1/[1+]-⊗≤)
-open import Upstream.Order.Properties isPseudoOrder using (≤⊎>-¬¬; ¬¬-≤)
+open import Data.Real.Abstract.Order.Properties using (≤⊎>-¬¬; ¬¬-≤)
 open import Upstream.Derivative.MeanValue F L using (module Local)
 
 private
@@ -264,11 +262,11 @@ module Riem (f : A → A) (l h : A) (0≤h : 0# ≤ h) where
       fb = H (pt i) p pi∈ p∈ (∣∣≤-intro up dn)
 
     cell-bd : ∀ i → ∣ (f (pt i) - f p) * w i ∣ ≤ (ε * w i)
-    cell-bd i = ¬¬-≤ (≤⊎>-¬¬ (pt i) b) split₁
+    cell-bd i = ¬¬-≤ isPseudoOrder (≤⊎>-¬¬ isPseudoOrder (pt i) b) split₁
       where
       split₁ : (pt i ≤ b ⊎ b < pt i) → ∣ (f (pt i) - f p) * w i ∣ ≤ (ε * w i)
       split₁ (inj₂ b<pi) = cell-0 i (wt-≈0 i (inj₁ (<⇒≤ b<pi)) a≤b)
-      split₁ (inj₁ pi≤b) = ¬¬-≤ (≤⊎>-¬¬ a (pt i + h)) split₂
+      split₁ (inj₁ pi≤b) = ¬¬-≤ isPseudoOrder (≤⊎>-¬¬ isPseudoOrder a (pt i + h)) split₂
         where
         split₂ : (a ≤ (pt i + h) ⊎ (pt i + h) < a) → ∣ (f (pt i) - f p) * w i ∣ ≤ (ε * w i)
         split₂ (inj₁ a≤) = cell-near i pi≤b a≤
@@ -484,7 +482,7 @@ module Main (arch : IsArchimedean) (CC : IsCauchyComplete) {l u : A} {f : A → 
     where
     est : ∀ n x y → x ∈[ l , u ] → y ∈[ l , u ] → ∣ x - y ∣ ≤ 1/[1+ ωf n ⊗ 1 ] →
           ∣ (G y - G x) - (f x * (y - x)) ∣ ≤ (1/[1+ n ] * ∣ y - x ∣)
-    est n x y x∈ y∈ close = ¬¬-≤ (≤⊎>-¬¬ x y) split
+    est n x y x∈ y∈ close = ¬¬-≤ isPseudoOrder (≤⊎>-¬¬ isPseudoOrder x y) split
       where
       split : (x ≤ y ⊎ y < x) → ∣ (G y - G x) - (f x * (y - x)) ∣ ≤ (1/[1+ n ] * ∣ y - x ∣)
       split (inj₁ x≤y) =

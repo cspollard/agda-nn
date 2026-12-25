@@ -38,9 +38,9 @@ open IsOrderedHeytingField F
 open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣≤-resp-≈; ∣-x∣≈∣x∣; ∣∣-cong)
 open import Data.Real.Abstract.Archimedean F using (fromℕ)
 open import Data.Real.Abstract.Complete F using (1/[1+_])
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; Σ-cong; Σ--; Σ-*ˡ; Σ-telescope)
+open import Data.Real.Abstract.Series.Base F L
+  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ--; Σ-*ˡ; Σ-telescope; Σ-bound-const)
 open import Data.Real.Abstract.Derivative.Base F L using (IsDerivative; _∈[_,_])
-open import Upstream.Series.Base F L using (Σ-bound-const)
 
 private
   CR : CommutativeRing a ℓ

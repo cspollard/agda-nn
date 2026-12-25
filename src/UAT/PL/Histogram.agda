@@ -62,24 +62,21 @@ open import Relation.Binary.Bundles using (Setoid)
 
 open IsOrderedHeytingField F
 open IsPseudoOrderedLattice L using (⊔-cong; ⊓-cong; y≤x⊔y; x⊓y≤y)
-open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb)
+open import Data.Real.Abstract.Lattice.Properties L
+  using (⊓-glb; x≤y⇒x⊓y≈x; y≤x⇒x⊓y≈y; x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x)
 open import Data.Real.Abstract.Field.Properties F
-  using (+-mono-≤; +-mono-≤ˡ; *-mono-≤-nonneg; 0≤+0≤; -‿anti-≤)
+  using (+-mono-≤; +-mono-≤ˡ; *-mono-≤-nonneg; 0≤+0≤; -‿anti-≤; ≤⇒-≤0)
 open import Data.Real.Abstract.Field.Abs F L
   using (∣_∣; ∣+∣≤; ∣*∣≤; ∣∣≤-nonneg; ∣∣≤-intro; 0≤bound; ∣x-y∣≈∣y-x∣; 0≤*0≤; ∣∣≤-resp-≈;
-         ≤⇒0≤-; 0≤-⇒≤)
-open import Upstream.Field.Properties F using (≤⇒-≤0)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤; ∣x-t⊓u∣≤; ∣x⊓u-y⊓u∣≤; ∣x⊔u-y⊔u∣≤)
-open import Upstream.Lattice.Properties L using (x≤y⇒x⊓y≈x; y≤x⇒x⊓y≈y; x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x)
-open import Upstream.Order.Properties isPseudoOrder using (≤⊎>-¬¬; ¬¬-≤)
-open import Upstream.Series.Base F L using (Σ-swap; δ; Σ-δ)
+         ≤⇒0≤-; 0≤-⇒≤; ≈0⇒∣∣≤; ∣x-t⊓u∣≤; ∣x⊓u-y⊓u∣≤; ∣x⊔u-y⊔u∣≤)
+open import Data.Real.Abstract.Order.Properties using (≤⊎>-¬¬; ¬¬-≤)
+open import Data.Real.Abstract.Series.Base F L
+  using (Σ[<_]_; Σ-cong; Σ-split; Σ-zero; Σ--; Σ-nonneg; Σ-mono<; Σ-∣∣≤; Σ-swap; δ; Σ-δ)
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ; 0≤fromℕ; fromℕ-mono-≤)
 open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse)
 open import Data.Real.Abstract.Field.Modulus F
   using (_⊗_; fromℕ-*; bound-ℕ; 0≤1/[1+]; 1/[1+]-⊗; 1/[1+]-half)
-open import Data.Real.Abstract.Series.Base F L
-  using (Σ[<_]_; Σ-cong; Σ-split; Σ-zero; Σ--; Σ-nonneg; Σ-mono<; Σ-∣∣≤)
 
 open import UAT.Base F L using (Point; _∈ᴮ[_,_]; Close; Within; IsUniformlyContinuousᴮ; listPt; Symmetric)
 open import UAT.Family using (_∷ᶠ_)
@@ -273,7 +270,7 @@ Cell K v x = (x ℕ.≤ K) × (fromℕ x ≤ v) × (v ≤ fromℕ (suc x))
 
 cell : ∀ K {v} → 0# ≤ v → v ≤ fromℕ (suc K) → ¬ ¬ (Σ[ x ∈ ℕ ] Cell K v x)
 cell zero    0≤v v≤1 ¬c = ¬c (0 , z≤n , 0≤v , v≤1)
-cell (suc K) {v} 0≤v v≤ ¬c = ≤⊎>-¬¬ v (fromℕ (suc K)) go
+cell (suc K) {v} 0≤v v≤ ¬c = ≤⊎>-¬¬ isPseudoOrder v (fromℕ (suc K)) go
   where
   go : v ≤ fromℕ (suc K) ⊎ fromℕ (suc K) < v → ⊥
   go (inj₁ le) = cell K 0≤v le (λ { (x , x≤ , lo , hi) → ¬c (x , ℕP.m≤n⇒m≤1+n x≤ , lo , hi) })
@@ -376,7 +373,7 @@ histogram arch N l u f uc symm n = S′ , K , within
                         (solve 2 (λ l y → l :+ ((y :- l) :* con (+ 1)) := y) refl l y))
 
   within : Within N n (λ _ → l) (λ _ → u) f (λ x → f (decodeᴴ l u S′ Kf (histᴴ l S′ N x)))
-  within x x∈ = ¬¬-≤ (cells K N (λ i → z (x i)) zb) (λ { (m , mc) → bound m mc })
+  within x x∈ = ¬¬-≤ isPseudoOrder (cells K N (λ i → z (x i)) zb) (λ { (m , mc) → bound m mc })
     where
     lo : ∀ i → i ℕ.< N → l ≤ x i
     lo i i<N = _∈[_,_].lo (x∈ i i<N)

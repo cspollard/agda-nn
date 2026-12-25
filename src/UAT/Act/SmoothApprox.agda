@@ -47,11 +47,10 @@ open import Data.Real.Abstract.Field.Properties F
   using (+-mono-≤-≤; +-mono-≤ˡ; *-mono-≤-nonneg; -‿anti-≤; _⁻¹[_]; ⁻¹-inverse; ⁻¹-inverseˡ)
 open import Function.Bundles using (module Equivalence)
 open import Data.Real.Abstract.Field.Abs F L
-  using (∣_∣; ∣*∣≤; ∣+∣≤; ∣-∣≤; ∣∣≤-resp-≈; ∣∣≤-intro; ∣∣≤-lower; ∣∣≤-upper; ∣∣-cong; 0≤∣x∣; 0≤*0≤;
-         *-mono-≤ˡ; ∣x*y∣≈∣x∣*∣y∣; ∣-x∣≈∣x∣; ∣∣≤-nonneg; ∣∣≤⇔)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤; 0≤⇒∣x∣≈x)
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong; Σ-cong<; Σ-*ˡ; Σ-+; Σ--)
-open import Upstream.Series.Base F L using (Σ-bound-const)
+  using (∣_∣; ∣*∣≤; ∣+∣≤; ∣-∣≤; ∣∣≤-resp-≈; ∣∣≤-intro; ∣∣≤-lower; ∣∣≤-upper; ∣∣-cong; 0≤∣x∣;
+         0≤*0≤; *-mono-≤ˡ; ∣x*y∣≈∣x∣*∣y∣; ∣-x∣≈∣x∣; ∣∣≤-nonneg; ∣∣≤⇔; ≈0⇒∣∣≤; 0≤⇒∣x∣≈x)
+open import Data.Real.Abstract.Series.Base F L
+  using (Σ[<_]_; Σ-cong; Σ-cong<; Σ-*ˡ; Σ-+; Σ--; Σ-bound-const)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ; 0≤fromℕ; fromℕ-mono-≤)
 open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse)
 open import Data.Real.Abstract.Field.Modulus F using (_⊗_; bound-ℕ; 0≤1/[1+]; 1/[1+]-half)

@@ -44,13 +44,14 @@ open IsPseudoOrderedLattice L using (x≤x⊔y; y≤x⊔y; x⊓y≤x)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ; 0≤fromℕ; fromℕ-+)
 open import Data.Real.Abstract.Complete F using (1/[1+_]; 0<1/[1+]; 1/[1+]-inverse)
 open import Data.Real.Abstract.Field.Modulus F
-open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣x-y∣≈∣y-x∣; ∣∣≤-lower; ∣∣≤-upper; ∣∣≤-intro; ∣+∣≤; ∣∣≤-resp-≈; ∣∣≤⇔)
-open import Upstream.Order.Properties isPseudoOrder using (¬¬-≤)
+open import Data.Real.Abstract.Field.Abs F L
+  using (∣_∣; ∣x-y∣≈∣y-x∣; ∣∣≤-lower; ∣∣≤-upper; ∣∣≤-intro; ∣+∣≤; ∣∣≤-resp-≈; ∣∣≤⇔; ≤-shift;
+         ≤-shift⁻¹; ∣x-y∣≤⇐)
+open import Data.Real.Abstract.Order.Properties using (¬¬-≤)
 
-open import Data.Real.Abstract.Field.Properties F using (+-mono-≤; +-mono-≤ˡ; x-y+y≈x; +-mono-≤-≤; +-mono-<ˡ)
+open import Data.Real.Abstract.Field.Properties F
+  using (+-mono-≤; +-mono-≤ˡ; x-y+y≈x; +-mono-≤-≤; +-mono-<ˡ; ≤⇒-≤0; x≤x+y; x-y≤x; x-y≤x-z+c)
 open import Data.Real.Abstract.Field.Abs F L using (*-mono-≤ˡ; 0≤*0≤)
-open import Upstream.Field.Properties F using (≤⇒-≤0; x≤x+y; x-y≤x; x-y≤x-z+c)
-open import Upstream.Field.Abs F L using (≤-shift; ≤-shift⁻¹; ∣x-y∣≤⇐)
 open import UAT.Base F L using (Point; Close; Tuple; _∈ᵀ[_,_]; Closeᵀ; IsPerm; Symmetricᵀ; IsUniformlyContinuousᵀ)
 open import UAT.Graph.Base F L using (Edges; _∈ᴱ[_,_])
 open import UAT.Graph.Match F L
@@ -205,7 +206,7 @@ module _ (c n d : ℕ) (lE uE : Point) (l u : Point) where
   bounded {R′} nt Φ ω δ≤ hyp =
     maxᵗ N (λ a → ∣ Φ (Ea a) (xa a) ∣) ,
     (λ a a< → maxᵗ-≥ N _ a a<) ,
-    λ E x E∈ x∈ → ¬¬-≤ (cover E x E∈ x∈) (λ { (a , a< , nr) →
+    λ E x E∈ x∈ → ¬¬-≤ isPseudoOrder (cover E x E∈ x∈) (λ { (a , a< , nr) →
       let wl = near⇒WL~ᴳ c n d lE uE l u (suc R′) (Near-mono c n d lE uE l u δ≤ nr)
           d1 = hyp (Ea a) E (xa a) x (Ea∈ a a<) E∈ (xa∈ a a<) x∈ wl
           dx = ≤-respˡ-≈ (∣x-y∣≈∣y-x∣ _ _) d1
@@ -318,7 +319,7 @@ module _ (c n d : ℕ) (lE uE : Point) (l u : Point) where
 
     Lo : ∀ E x → _∈ᴱ[_,_] {n} {c} E lE uE → _∈ᵀ[_,_] {n} {d} x l u →
         Φ E x ≤ (Ro.ρ (st c n d Ly Ea xa R′ E x) + εm)
-    Lo E x E∈ x∈ = ¬¬-≤ (cover E x E∈ x∈) (λ { (a , a< , nr) →
+    Lo E x E∈ x∈ = ¬¬-≤ isPseudoOrder (cover E x E∈ x∈) (λ { (a , a< , nr) →
       let s    = st c n d Ly Ea xa R′ E x
           δc≤δw = shrink-ʳ (h ⊗ q) wm {δc} ≤-refl
           δc≤δq = shrink-ˡ (h ⊗ q) wm {δc} ≤-refl

@@ -52,11 +52,11 @@ open import Function.Bundles using (module Equivalence; _⇔_; mk⇔)
 
 open IsOrderedHeytingField F
 open import Data.Real.Abstract.Field.Properties F
-  using (+-mono-≤; +-mono-≤ˡ; *-mono-≤-nonneg; -‿anti-≤; +-reflects-≤; 0<*⇒#0ʳ; 0≤∧#0⇒0<; 0<⇒#0)
+  using (+-mono-≤; +-mono-≤ˡ; *-mono-≤-nonneg; -‿anti-≤; +-reflects-≤; 0<*⇒#0ʳ; 0≤∧#0⇒0<;
+         0<⇒#0; 0<*0<)
 open import Data.Real.Abstract.Field.Abs F L
   using (∣_∣; ∣∣≤-resp-≈; ∣∣≤-intro; ∣∣≤-lower; ∣∣≤-upper; 0≤∣x∣; 0≤*0≤; *-mono-≤ˡ; ∣∣≤-mono; 0≤bound)
-open import Upstream.Field.Properties F using (0<*0<)
-open import Upstream.Series.Base F L using (0<Σ⇒0<)
+open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; 0<Σ⇒0<)
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ; 0≤fromℕ; fromℕ-mono-≤; 0<fromℕ-suc)
 open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse; 0<1/[1+]; IsCauchyComplete)
@@ -64,7 +64,6 @@ open import Data.Real.Abstract.Continuity F L using (IsUniformlyContinuous)
 open import Data.Real.Abstract.Field.Modulus F
   using (_⊗_; bound-ℕ; small-ℕ; 0≤1/[1+]; 1/[1+]-half)
 open import Upstream.Field.Modulus F using (*1/[1+]-⊗≤)
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<)
 
 open import UAT.Base F L
 open import UAT.Net.Shallow F L using (Shallow; ⟦_⟧ˢ)

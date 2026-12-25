@@ -42,7 +42,7 @@ open import Data.Sum.Base using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≡_; _≢_)
 
 open IsOrderedHeytingField F
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; Σ-cong)
+open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; Σ-cong; δ)
 
 open import UAT.Base F L using (Point; Tuple)
 open import UAT.Family using (pick; pick-<; pick-+)
@@ -53,7 +53,6 @@ open import UAT.Net.Transformer F L
 open import UAT.Transformer.Layout F L
 open import UAT.Transformer.Embed F L
 open import UAT.Transformer.Mark F L
-open import Upstream.Series.Base F L using (δ)
 
 private
   CR : CommutativeRing a ℓ

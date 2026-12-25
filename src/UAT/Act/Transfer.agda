@@ -54,10 +54,7 @@ open import Data.Real.Abstract.Field.Abs F L
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
 open import Data.Real.Abstract.Lattice.Properties L using (⊔-lub)
 open import Data.Real.Abstract.Series.Base F L
-  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-nonneg; Σ-mono<; Σ-∣∣≤; Σ-*ʳ; Σ--)
-open import Upstream.Series.Base F L using (Σ-single≤; δ; Σ-δ)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤; ∣-∣-tri; ∣x⊔u-y⊔u∣≤)
-open import Upstream.Field.Properties F using (≤⇒-≤0)
+  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-nonneg; Σ-mono<; Σ-∣∣≤; Σ-*ʳ; Σ--; Σ-single≤; δ; Σ-δ)
 open import Upstream.Field.Modulus F using (*1/[1+]-⊗≤)
 
 open import UAT.Base F L
@@ -164,9 +161,6 @@ Cst (hid A′ N) = Lip N + Cst N
 0≤pre (out A′)   0≤S = ≤-refl
 0≤pre (hid A′ N) 0≤S =
   0≤+0≤ (0≤P A′ 0≤S) (0≤pre N (0≤+0≤ (0≤P A′ 0≤S) 0≤1))
-
-x≤x+y : ∀ {x y} → 0# ≤ y → x ≤ (x + y)
-x≤x+y {x} 0≤y = ≤-respˡ-≈ (+-identityʳ x) (+-mono-≤ˡ x 0≤y)
 
 y≤x+y : ∀ {x y} → 0# ≤ x → y ≤ (x + y)
 y≤x+y {x} {y} 0≤x = ≤-respˡ-≈ (+-identityˡ y) (+-mono-≤ y 0≤x)

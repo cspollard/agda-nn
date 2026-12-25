@@ -75,10 +75,4 @@ import Upstream.Complete
 import Upstream.Derivative.MeanValue
 import Upstream.Derivative.Primitive
 import Upstream.Derivative.Riemann
-import Upstream.Field.Abs
-import Upstream.Field.Lattice
 import Upstream.Field.Modulus
-import Upstream.Field.Properties
-import Upstream.Lattice.Properties
-import Upstream.Order.Properties
-import Upstream.Series.Base

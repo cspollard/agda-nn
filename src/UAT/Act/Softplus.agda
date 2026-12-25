@@ -46,7 +46,7 @@ open IsOrderedHeytingField F
 open IsNaturalExp N
 open IsPseudoOrderedLattice L using (⊔-cong)
 open import Data.Real.Abstract.Field.Properties F
-  using (0<+0<; -‿anti-≤; +-mono-≤; +-mono-≤ˡ; 0<⇒#0)
+  using (0<+0<; -‿anti-≤; +-mono-≤; +-mono-≤ˡ; 0<⇒#0; ≤⇒-≤0)
 open import Data.Real.Abstract.Exp.Properties isExp
   using (exp-pos; exp-mono-≤; exp-reflects-≤; exp-minus; exp-neg-inverse)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean)
@@ -54,9 +54,8 @@ open import Data.Real.Abstract.Complete F using (IsCauchyComplete)
 open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣≤-intro; ∣∣≤-resp-≈; ≤⇒0≤-)
 import Data.Real.Abstract.Exp.Log F L N as Log
 
-open import Upstream.Field.Properties F using (≤⇒-≤0)
-open import Upstream.Lattice.Properties L using (x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x)
-open import Upstream.Order.Properties isPseudoOrder using (≤⊎>-¬¬; ¬¬-≤)
+open import Data.Real.Abstract.Lattice.Properties L using (x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x)
+open import Data.Real.Abstract.Order.Properties using (≤⊎>-¬¬; ¬¬-≤)
 
 open import UAT.Net.Shallow F L using (relu)
 open import UAT.Act.Base F L using (Cong; Shallow-UAT)
@@ -122,7 +121,7 @@ private
     bnd = +-mono-≤ 1# (≤-respʳ-≈ exp-0 (exp-mono-≤ -x≤0))
 
 softplus-relu-like : ReLULike 1# softplus
-softplus-relu-like x = ¬¬-≤ (≤⊎>-¬¬ x 0#) split
+softplus-relu-like x = ¬¬-≤ isPseudoOrder (≤⊎>-¬¬ isPseudoOrder x 0#) split
   where
   t : A
   t = softplus x

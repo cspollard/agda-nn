@@ -46,9 +46,8 @@ open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ; 0≤
 open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse)
 open import Data.Real.Abstract.Field.Modulus F using (_⊗_; 0≤1/[1+]; bound-ℕ)
 open import Data.Real.Abstract.Field.Abs F L
-  using (∣_∣; ∣∣≤-nonneg; ∣*∣≤; ∣x-y∣≈∣y-x∣; ∣∣≤-resp-≈)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤)
-open import Upstream.Field.Lattice F L using ([c*x]⊔0; [-x]⊔0)
+  using (∣_∣; ∣∣≤-nonneg; ∣*∣≤; ∣x-y∣≈∣y-x∣; ∣∣≤-resp-≈; ≈0⇒∣∣≤)
+open import Data.Real.Abstract.Field.Lattice F L using ([c*x]⊔0; [-x]⊔0)
 open import Upstream.Field.Modulus F using (*1/[1+]-⊗≤)
 
 open import UAT.Base F L

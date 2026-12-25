@@ -61,9 +61,8 @@ open IsOrderedHeytingField F
 open import Data.Real.Abstract.Field.Properties F
   using (+-mono-≤-≤; +-mono-≤ˡ; *-mono-≤-nonneg; _⁻¹[_]; ⁻¹-inverse; ⁻¹-inverseˡ)
 open import Data.Real.Abstract.Field.Abs F L
-  using (∣_∣; ∣*∣≤; ∣∣≤-resp-≈; ∣∣≤-nonneg; 0≤∣x∣; 0≤*0≤; *-mono-≤ˡ; ∣x*y∣≈∣x∣*∣y∣; ∣x-y∣≈∣y-x∣; ∣∣-cong;
-         ≤⇒0≤-; 0≤-⇒≤)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤; 0≤⇒∣x∣≈x; #0⇒0<∣x∣)
+  using (∣_∣; ∣*∣≤; ∣∣≤-resp-≈; ∣∣≤-nonneg; 0≤∣x∣; 0≤*0≤; *-mono-≤ˡ; ∣x*y∣≈∣x∣*∣y∣;
+         ∣x-y∣≈∣y-x∣; ∣∣-cong; ≤⇒0≤-; 0≤-⇒≤; ≈0⇒∣∣≤; 0≤⇒∣x∣≈x; #0⇒0<∣x∣)
 open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong; Σ-*ˡ; Σ-nonneg)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ; 0≤fromℕ; fromℕ-mono-≤)
 open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse; 0<1/[1+])

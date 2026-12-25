@@ -45,15 +45,12 @@ open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≡_; _≢
 open IsOrderedHeytingField F
 open IsPseudoOrderedLattice L using ()
 open import Data.Real.Abstract.Field.Abs F L
-  using (∣_∣; ∣+∣≤; ∣∣≤-resp-≈; ∣∣-cong; ∣x-y∣≈∣y-x∣)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤)
+  using (∣_∣; ∣+∣≤; ∣∣≤-resp-≈; ∣∣-cong; ∣x-y∣≈∣y-x∣; ≈0⇒∣∣≤)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean)
 open import Data.Real.Abstract.Complete F using (1/[1+_])
 open import Data.Real.Abstract.Field.Modulus F using (_⊗_; 0≤1/[1+]; 1/[1+]-half)
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-*ʳ)
-open import Upstream.Series.Base F L using (δ; Σ-δ)
-import Upstream.Series.Base F L as USB
+open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-*ʳ; δ; Σ-δ)
 
 open import UAT.Base F L using (Point; Tuple; _∈ᵀ[_,_]; Closeᵀ; IsUniformlyContinuousᵀ; Symmetricᵀ)
 open import UAT.Family using (pick; pick-<; pick-+)

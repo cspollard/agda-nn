@@ -45,8 +45,7 @@ open IsOrderedHeytingField F
 open import Data.Real.Abstract.Archimedean F using (fromℕ)
 open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse)
 open import Data.Real.Abstract.Series.Base F L
-  using (Σ[<_]_; Σ-cong; Σ-cong<; Σ-+; Σ-*ˡ; Σ-zero)
-open import Upstream.Series.Base F L using (δ; Σ-δ)
+  using (Σ[<_]_; Σ-cong; Σ-cong<; Σ-+; Σ-*ˡ; Σ-zero; δ; Σ-δ)
 
 open import UAT.Base F L using (Point)
 open import UAT.Family using (_∷ᶠ_)

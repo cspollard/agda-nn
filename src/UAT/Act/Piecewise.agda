@@ -40,15 +40,14 @@ open IsOrderedHeytingField F
 open IsPseudoOrderedLattice L using (⊔-cong; ⊓-cong; y≤x⊔y; x⊓y≤y)
 open import Data.Real.Abstract.Field.Properties F
   using (0<⇒#0; -‿anti-≤; x<y⇔0<y-x; *-mono-≤-nonneg; +-mono-≤)
-open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb)
+open import Data.Real.Abstract.Lattice.Properties L
+  using (⊓-glb; x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x; x≤y⇒x⊓y≈x; y≤x⇒x⊓y≈y)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ)
 open import Data.Real.Abstract.Complete F using (1/[1+_])
 open import Data.Real.Abstract.Field.Modulus F using (0≤1/[1+])
-open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣≤-nonneg; ∣∣≤-resp-≈; *-mono-≤ˡ)
+open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣≤-nonneg; ∣∣≤-resp-≈; *-mono-≤ˡ; ≈0⇒∣∣≤)
 
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤)
-open import Upstream.Field.Lattice F L using (x+[y-x]⊔0; [c*x]⊔0)
-open import Upstream.Lattice.Properties L using (x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x; x≤y⇒x⊓y≈x; y≤x⇒x⊓y≈y)
+open import Data.Real.Abstract.Field.Lattice F L using (x+[y-x]⊔0; [c*x]⊔0)
 
 open import UAT.Net.Shallow F L using (relu)
 open import UAT.Act.Base F L using (Cong; Shallow-UAT)

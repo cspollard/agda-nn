@@ -45,14 +45,14 @@ open IsOrderedHeytingField F
 open IsPseudoOrderedLattice L using (⊔-cong; x⊓y≤y)
 open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb)
 open import Data.Real.Abstract.Field.Properties F using (+-mono-≤ˡ; *-mono-≤-nonneg)
-open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣+∣≤; ∣*∣≤; ∣∣≤-nonneg; ∣∣≤-resp-≈; 0≤*0≤)
+open import Data.Real.Abstract.Field.Abs F L
+  using (∣_∣; ∣+∣≤; ∣*∣≤; ∣∣≤-nonneg; ∣∣≤-resp-≈; 0≤*0≤; ∣x⊓u-y⊓u∣≤)
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ)
 open import Data.Real.Abstract.Complete F using (1/[1+_])
 open import Data.Real.Abstract.Field.Modulus F using (_⊗_; 0≤1/[1+]; 1/[1+]≤1; 1/[1+]-⊗; 1/[1+]-half)
 open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong; Σ--; Σ-nonneg; Σ-mono<; Σ-∣∣≤; Σ-*ʳ)
-open import Upstream.Field.Lattice F L using (x-[x-y]⊔0; [x⊔0-c]⊔0)
-open import Upstream.Field.Abs F L using (∣x⊓u-y⊓u∣≤)
+open import Data.Real.Abstract.Field.Lattice F L using (x-[x-y]⊔0; [x⊔0-c]⊔0)
 
 open import UAT.Base F L using (Point; _∈ᴮ[_,_]; Close; IsUniformlyContinuousᴮ)
 open import UAT.Family using (_∷ᶠ_)

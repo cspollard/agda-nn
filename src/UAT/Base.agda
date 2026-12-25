@@ -33,6 +33,10 @@
 --   IsPerm N σ              σ permutes [N]: an inverse on [N]
 --   Symmetricᵀ N f          f (x ∘ σ) ≈ f x for every permutation σ of [N]
 --
+-- The box part (Point, _∈ᴮ[_,_], Close, IsUniformlyContinuousᴮ, Within)
+-- is agda-reals' Data.Real.Abstract.Continuity.Box, which was moved
+-- there from this module, re-exported under the same names.
+--
 -- Imports only the standard library and agda-reals, as all of this
 -- library does (UAT.md §2); UAT.Link.*, which relates it to the
 -- compiler, is in agda-mlir.
@@ -59,36 +63,15 @@ open import Level using () renaming (_⊔_ to _⊔ˡ_)
 open IsOrderedHeytingField F using (_≤_; _-_)
 open import Data.Real.Abstract.Complete F using (1/[1+_])
 open import Data.Real.Abstract.Field.Abs F L using (∣_∣)
-open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_])
 
 ------------------------------------------------------------------------
--- Points, boxes, distances
+-- Points, boxes, distances, targets and approximation
 
-Point : Set a
-Point = ℕ → A
-
--- x lies in the box Πᵢ<d [ l i , u i ].
-infix 4 _∈ᴮ[_,_]
-_∈ᴮ[_,_] : {d : ℕ} → Point → Point → Point → Set ℓ₃
-_∈ᴮ[_,_] {d} x l u = ∀ i → i <ℕ d → x i ∈[ l i , u i ]
-
-Close : (d : ℕ) → A → Point → Point → Set _
-Close d δ x y = ∀ i → i <ℕ d → ∣ x i - y i ∣ ≤ δ
+open import Data.Real.Abstract.Continuity.Box F L public
+  using (Point; _∈ᴮ[_,_]; Close; IsUniformlyContinuousᴮ; module IsUniformlyContinuousᴮ; Within)
 
 ------------------------------------------------------------------------
--- Targets
-
-record IsUniformlyContinuousᴮ (d : ℕ) (l u : Point) (f : Point → A) : Set (a ⊔ˡ ℓ₃) where
-  field
-    ω   : ℕ → ℕ
-    est : ∀ n x y → _∈ᴮ[_,_] {d} x l u → _∈ᴮ[_,_] {d} y l u →
-          Close d 1/[1+ ω n ] x y → ∣ f x - f y ∣ ≤ 1/[1+ n ]
-
-------------------------------------------------------------------------
--- Approximation
-
-Within : (d n : ℕ) (l u : Point) → (Point → A) → (Point → A) → Set _
-Within d n l u f g = ∀ x → _∈ᴮ[_,_] {d} x l u → ∣ f x - g x ∣ ≤ 1/[1+ n ]
+-- Universality
 
 -- A class of networks, given by their semantics, is universal for a
 -- class of targets on the box when it approximates each target to

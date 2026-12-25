@@ -43,17 +43,14 @@ open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≡_)
 
 open IsOrderedHeytingField F
 open import Data.Real.Abstract.Field.Abs F L
-  using (∣_∣; ∣∣≤-resp-≈; ∣∣≤-nonneg)
-open import Upstream.Field.Abs F L using (∣x⊓u-y⊓u∣≤; ∣x⊔u-y⊔u∣≤)
+  using (∣_∣; ∣∣≤-resp-≈; ∣∣≤-nonneg; ∣x⊓u-y⊓u∣≤; ∣x⊔u-y⊔u∣≤)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ)
 open import Data.Real.Abstract.Complete F using (1/[1+_])
 open import Data.Real.Abstract.Field.Modulus F using (_⊗_)
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<)
-open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb)
-open import Upstream.Lattice.Properties L using (x≤y⇒x⊓y≈x; y≤x⇒x⊔y≈x)
+open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; δ; Σ-δ)
+open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb; x≤y⇒x⊓y≈x; y≤x⇒x⊔y≈x)
 open IsPseudoOrderedLattice L using (y≤x⊔y; x⊓y≤y; ⊓-cong; ⊔-cong)
-open import Upstream.Series.Base F L using (δ; Σ-δ)
 
 open import UAT.Base F L using (Point; Tuple; _∈ᵀ[_,_]; Closeᵀ; IsPerm)
 open import UAT.Family using (pick; pick-<; pick-+)

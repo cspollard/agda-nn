@@ -56,9 +56,8 @@ open IsOrderedHeytingField F
 open import Data.Real.Abstract.Field.Properties F
   using (+-mono-≤-≤; +-mono-≤ˡ; *-mono-≤-nonneg; -‿anti-≤; 0≤+0≤; -‿involutive)
 open import Data.Real.Abstract.Field.Abs F L
-  using (∣_∣; ∣+∣≤; ∣-∣≤; ∣*∣≤; ∣∣≤-resp-≈; ∣∣≤-intro; ∣∣≤-lower; ∣∣≤-upper; ∣∣-cong; 0≤∣x∣; 0≤*0≤;
-         *-mono-≤ˡ; ∣x-y∣≈∣y-x∣; ∣-x∣≈∣x∣; ∣∣≤-nonneg; 0≤-⇒≤; ≤⇒0≤-)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤)
+  using (∣_∣; ∣+∣≤; ∣-∣≤; ∣*∣≤; ∣∣≤-resp-≈; ∣∣≤-intro; ∣∣≤-lower; ∣∣≤-upper; ∣∣-cong; 0≤∣x∣;
+         0≤*0≤; *-mono-≤ˡ; ∣x-y∣≈∣y-x∣; ∣-x∣≈∣x∣; ∣∣≤-nonneg; 0≤-⇒≤; ≤⇒0≤-; ≈0⇒∣∣≤)
 open import Data.Real.Abstract.Derivative.Base F L using (IsDerivative; _∈[_,_]; mk∈)
 open import Data.Real.Abstract.Derivative.Rules F L using (derivative-+; derivative-neg; derivative-const-*)
 open import Data.Real.Abstract.Derivative.Theorems F L using (derivative-mono)

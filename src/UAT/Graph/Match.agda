@@ -40,12 +40,11 @@ open import Relation.Nullary.Decidable.Core using (Dec; yes; no)
 
 open IsOrderedHeytingField F hiding (zero)
 open IsPseudoOrderedLattice L using (x≤x⊔y; y≤x⊔y; x⊓y≤x; x⊓y≤y; ⊔-<-split; ⊓-<-split; ⊔-cong)
-open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb; ⊔-lub; ⊔-lub-<)
+open import Data.Real.Abstract.Lattice.Properties L
+  using (⊓-glb; ⊔-lub; ⊔-lub-<; ⊓-mono-≤; ⊔-mono-≤)
 open import Data.Real.Abstract.Field.Lattice F L using (⊓-+-distribʳ)
-open import Data.Real.Abstract.Field.Properties F using (+-mono-≤; +-mono-≤-≤)
+open import Data.Real.Abstract.Field.Properties F using (+-mono-≤; +-mono-≤-≤; x≤x+y)
 
-open import Upstream.Lattice.Properties L using (⊓-mono-≤; ⊔-mono-≤)
-open import Upstream.Field.Properties F using (x≤x+y)
 
 open import UAT.Base F L using (Point; Tuple; IsPerm)
 open import UAT.Graph.Perm F L

@@ -69,8 +69,8 @@ open import Data.Real.Abstract.Field.Abs F L
   using (∣_∣; ∣∣-cong; ∣∣≤-resp-≈; ∣∣≤-intro; ∣∣≤-nonneg; ∣+∣≤; ∣x*y∣≈∣x∣*∣y∣; nonneg-*∣∣;
          0≤∣x∣; *-mono-≤ˡ; 0≤*0≤; -0≈0)
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong; Σ-*ʳ; Σ-zero; Σ-mono<)
-open import Upstream.Series.Base F L using (Π[<_]_; Π-lip)
+open import Data.Real.Abstract.Series.Base F L
+  using (Σ[<_]_; Σ-cong; Σ-*ʳ; Σ-zero; Σ-mono<; Π[<_]_; Π-lip)
 
 open import UAT.Base F L
   using (Point; _∈ᴮ[_,_]; _∈ᵀ[_,_]; Close; IsUniformlyContinuousᴮ; IsUniformlyContinuousᵀ;

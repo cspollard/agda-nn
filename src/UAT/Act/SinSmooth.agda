@@ -41,7 +41,8 @@ open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≡_)
 open IsOrderedHeytingField F
 open IsTrig T using (sin-cong; cos-cong; sin-small; cos-small)
 open import Data.Real.Abstract.Field.Properties F
-  using (0<+0<; 0<⇒#0; 0<⇒0<⁻¹; ⁻¹-inverse; _⁻¹[_]; +-mono-<ˡ; *-mono-<-pos; -‿involutive; x<y⇔0<y-x)
+  using (0<+0<; 0<⇒#0; 0<⇒0<⁻¹; ⁻¹-inverse; _⁻¹[_]; +-mono-<ˡ; *-mono-<-pos; -‿involutive;
+         x<y⇔0<y-x; 0<*0<)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean)
 open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣≤-nonneg; ∣∣≤-upper; ≤⇒0≤-; 0≤-⇒≤)
 open import Data.Real.Abstract.Derivative.Base F L using (IsDerivative)
@@ -49,7 +50,6 @@ open import Data.Real.Abstract.Derivative.Rules F L using (derivative-neg; deriv
 open import Data.Real.Abstract.Derivative.Trig T using (sin-derivative; cos-derivative)
 
 open import Function.Bundles using (module Equivalence)
-open import Upstream.Field.Properties F using (0<*0<)
 
 open import UAT.Act.Base F L using (Fun; Cong; Shallow-UAT)
 open import UAT.Act.Smooth F L using (SmoothNonPoly; smooth-nonpoly-∞; smooth-uat)

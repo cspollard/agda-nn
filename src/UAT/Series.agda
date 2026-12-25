@@ -43,8 +43,8 @@ import Data.Nat.Properties as ℕP
 open IsOrderedHeytingField F
 open import Data.Real.Abstract.Field.Abs F L using (∣_∣)
 open import Data.Real.Abstract.Series.Base F L
-  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-*ˡ; Σ-*ʳ; Σ-+; Σ-mono<; Σ-∣∣≤)
-open import Upstream.Series.Base F L using (Σ-swap; Σ-single≤; Π[<_]_; δ; δ-refl; δ-≢; Σ-δ)
+  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-*ˡ; Σ-*ʳ; Σ-+; Σ-mono<; Σ-∣∣≤; Σ-swap; Σ-single≤; Π[<_]_;
+         δ; δ-refl; δ-≢; Σ-δ)
 
 open import UAT.Base F L using (IsPerm)
 

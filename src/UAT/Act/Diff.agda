@@ -69,9 +69,8 @@ open import Data.Real.Abstract.Archimedean F using (fromℕ; 0≤fromℕ)
 open import Data.Real.Abstract.Field.Modulus F using (fromℕ-*)
 open import Data.Real.Abstract.Field.Properties F using (+-mono-≤-≤; *-mono-≤-nonneg; +-mono-≤ˡ)
 open import Data.Real.Abstract.Field.Abs F L
-  using (∣_∣; ∣-∣≤; ∣*∣≤; ∣+∣≤; ∣∣≤-resp-≈; ∣∣-cong; ∣∣≤-mono; ∣-x∣≈∣x∣; 0≤∣x∣; ∣∣≤-nonneg; 0≤bound;
-         0≤*0≤; ≤⇒0≤-)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤)
+  using (∣_∣; ∣-∣≤; ∣*∣≤; ∣+∣≤; ∣∣≤-resp-≈; ∣∣-cong; ∣∣≤-mono; ∣-x∣≈∣x∣; 0≤∣x∣; ∣∣≤-nonneg;
+         0≤bound; 0≤*0≤; ≤⇒0≤-; ≈0⇒∣∣≤)
 open import Data.Real.Abstract.Series.Base F L
   using (Σ[<_]_; Σ-cong; Σ-cong<; Σ-+; Σ--; Σ-*ˡ; Σ-*ʳ; Σ-zero; Σ-mono<; Σ-∣∣≤; abs)
 open import UAT.Act.Base F L

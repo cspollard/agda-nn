@@ -57,14 +57,11 @@ open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse)
 open import Data.Real.Abstract.Field.Modulus F using (0≤1/[1+])
 open import Data.Real.Abstract.Field.Abs F L
 open IsPseudoOrderedLattice L using (x⊓y≤x)
-open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb)
+open import Data.Real.Abstract.Lattice.Properties L using (⊓-glb; x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x; x≤y⇒x⊓y≈x)
 open import Data.Real.Abstract.Series.Base F L
   using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-zero; Σ-split; Σ-telescope; Σ-≡)
 
-open import Upstream.Field.Properties F using (≤⇒-≤0)
-open import Upstream.Field.Abs F L using (convex)
-open import Upstream.Lattice.Properties L using (x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x; x≤y⇒x⊓y≈x)
-open import Upstream.Order.Properties isPseudoOrder using (≤⊎>-¬¬; ¬¬-≤)
+open import Data.Real.Abstract.Order.Properties using (≤⊎>-¬¬; ¬¬-≤)
 open import Relation.Nullary.Negation using (DoubleNegation)
 open import UAT.Net.Shallow F L using (relu)
 
@@ -84,7 +81,7 @@ relu-neg : ∀ {y} → y ≤ 0# → relu y ≈ 0#
 relu-neg = x≤y⇒x⊔y≈y
 
 ------------------------------------------------------------------------
--- Double negation, for ≤ goals (the order facts: Upstream.Order)
+-- Double negation, for ≤ goals (the order facts: Order.Properties)
 
 ¬¬_ : ∀ {p} → Set p → Set p
 ¬¬ P = DoubleNegation P
@@ -182,7 +179,7 @@ module Grid (l u : A) (M N′ : ℕ) (v : ℕ → A) where
            ¬¬ (Σ[ j ∈ ℕ ] (j ℕ.≤ m ∧ (t j ≤ x ∧ x ≤ t (suc j))))
   locate zero    l≤x x≤t1 = ¬¬-return (0 , z≤n , ≤-respˡ-≈ (sym t-0) l≤x , x≤t1)
   locate {x} (suc m) l≤x x≤t =
-    ¬¬-bind (≤⊎>-¬¬ x (t (suc m))) step
+    ¬¬-bind (≤⊎>-¬¬ isPseudoOrder x (t (suc m))) step
     where
     step : x ≤ t (suc m) ⊎ t (suc m) < x →
            ¬¬ (Σ[ j ∈ ℕ ] (j ℕ.≤ suc m ∧ (t j ≤ x ∧ x ≤ t (suc j))))
@@ -250,7 +247,7 @@ module Grid (l u : A) (M N′ : ℕ) (v : ℕ → A) where
           (∀ k → ∣ x - (t k ⊓ u) ∣ ≤ h → ∣ Fx - v k ∣ ≤ ε) →
           ∣ Fx - interp x ∣ ≤ ε
   bound {x} {Fx} {ε} l≤x x≤u u≤tN near =
-    ¬¬-≤ (locate N′ l≤x (≤-trans x≤u u≤tN)) λ { (j , j≤N′ , tj≤x , x≤tj1) → seg j≤N′ tj≤x x≤tj1 }
+    ¬¬-≤ isPseudoOrder (locate N′ l≤x (≤-trans x≤u u≤tN)) λ { (j , j≤N′ , tj≤x , x≤tj1) → seg j≤N′ tj≤x x≤tj1 }
     where
     seg : ∀ {j} → j ℕ.≤ N′ → t j ≤ x → x ≤ t (suc j) → ∣ Fx - interp x ∣ ≤ ε
     seg {j} j≤N′ tj≤x x≤tj1 =

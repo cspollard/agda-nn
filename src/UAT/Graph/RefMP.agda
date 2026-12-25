@@ -29,7 +29,7 @@ open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≡_)
 open IsOrderedHeytingField F hiding (zero)
 open import Data.Real.Abstract.Complete F using (1/[1+_])
 open import Data.Real.Abstract.Field.Modulus F using (0≤1/[1+])
-open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣x-y∣≈∣y-x∣)
+open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣x-y∣≈∣y-x∣; ∣x-y∣≤⇐)
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
 
 open import UAT.Base F L using (Point; Close; Tuple; _∈ᵀ[_,_]; _∈ᴮ[_,_]; Closeᵀ; IsPerm; Symmetricᵀ)
@@ -38,7 +38,6 @@ import Data.Nat.Properties as ℕP
 open import UAT.Graph.Match F L
 open import UAT.Graph.Perm F L using (IsPerm-inv)
 open import UAT.Graph.Ref F L
-open import Upstream.Field.Abs F L using (∣x-y∣≤⇐)
 
 module Gen (n c dd k : ℕ) (lB uB : Point) (cost : ℕ → ℕ → Point → A)
            (lip : ∀ j → j ℕ.< k → ∀ s → s ℕ.< n → ∀ {y y′ ε} → 0# ≤ ε →

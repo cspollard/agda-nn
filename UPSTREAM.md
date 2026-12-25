@@ -14,8 +14,8 @@ the names under "Used by" and "Proposals" are modules of agda-mlir
 - **Staging.** A lemma that is only about agda-reals' structures (ordered
   Heyting fields, pseudo-orders, pseudo-ordered lattices, `∣_∣`, `Σ[<]`)
   goes in `src/Upstream/`, not in the module that first needs it. The
-  staging modules mirror agda-reals': `Upstream.Lattice.Properties L`
-  is staged for `Data.Real.Abstract.Lattice.Properties L`, with the same
+  staging modules mirror agda-reals': `Upstream.Derivative.MeanValue F L`
+  is staged for `Data.Real.Abstract.Derivative.Theorems F L`, with the same
   parameters. Each module's header names its target.
 - **Dependency rule.** `Upstream.*` imports only the standard library,
   agda-reals and `Upstream.*`, so a module can be pasted into its target
@@ -42,24 +42,7 @@ the names under "Used by" and "Proposals" are modules of agda-mlir
 
 | Name | Staged in | Target in agda-reals | Used by | Notes |
 |---|---|---|---|---|
-| `0<+0≤` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `Linear.Sum.Ordered`, `NN.Loss.Def` | completes agda-reals' `0<+0<`, `0≤+0<`, `0≤+0≤` |
 | `*1/[1+]-⊗≤` | `Upstream.Field.Modulus` | `Data.Real.Abstract.Field.Modulus` | `UAT.Act.Transfer`, `UAT.Act.Sigmoidal`, `UAT.Act.ReLULike` | c ≤ k ⇒ c · 1/[1+ n ⊗ k ] ≤ 1/[1+ n ]: a quantity bounded by a natural number is made small by the modulus n ⊗ k |
-| `*-cancelʳ` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `AD.Body.Lin.Adjoint`, `AD.Body.Deriv.Prim`, `NN.Softmax.Stable` | x·k ≈ y·k, k # 0 ⇒ x ≈ y; from `*-⁻¹-cancelʳ` |
-| `≤⇒-≤0` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.PL.Interval` | x ≤ y ⇒ x − y ≤ 0; the dual of `≤⇒0≤-` (in `Field.Abs`) |
-| `x[1-x]≤1` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Poly.Bernstein` (`Var≤`) | 0 ≤ x ≤ 1 ⇒ x·(1 − x) ≤ 1 |
-| `0<+⇒0<⊎0<` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `Upstream.Series.Base` (`0<Σ⇒0<`) | 0 < x + y ⇒ 0 < x ∨ 0 < y; from cotransitivity and `+-reflects-<` |
-| `0<*0<` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Act.Leshno` | 0 < x ⇒ 0 < y ⇒ 0 < x · y; from `*-mono-<-pos` |
-| `⁻¹-anti-≤` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Act.Logistic` | 0 < x ≤ y ⇒ y⁻¹ ≤ x⁻¹ (agda-reals has only the point-free `inv-antimono-<` in `Categories.Object.OrderedField`) |
-| `convex` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.PL.Interval` | ∣(1−ρ)p + ρq∣ ≤ ε for ρ ∈ [0, 1], ∣p∣, ∣q∣ ≤ ε |
-| `0≤⇒∣x∣≈x` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Poly.Bernstein` | 0 ≤ x ⇒ ∣ x ∣ ≈ x |
-| `≈0⇒∣∣≤` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Poly.Bernstein` (`bounded`) | x ≈ 0, 0 ≤ c ⇒ ∣ x ∣ ≤ c |
-| `[y-x]²≈∣x-y∣²` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Poly.Bernstein` (`term-bound`) | (y − x)² ≈ ∣ x − y ∣² |
-| `∣x-t⊓u∣≤` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.PL.Lattice` (`bound`) | x ≤ u, ∣x − t∣ ≤ c ⇒ ∣x − t ⊓ u∣ ≤ c: clamping into the box keeps a grid point close |
-| `∣x⊓u-y⊓u∣≤` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Poly.Bernstein` (`stretch-close`) | ∣x − y∣ ≤ c ⇒ ∣x ⊓ u − y ⊓ u∣ ≤ c: clamping is nonexpansive |
-| `∣x⊔u-y⊔u∣≤` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.PL.Histogram` (`clamp-lip`) | ∣x − y∣ ≤ c ⇒ ∣x ⊔ u − y ⊔ u∣ ≤ c |
-| `∣x-clamp∣≤` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Graph.MPNN` (`round`) | l ≤ x ≤ u, ∣x − t∣ ≤ c ⇒ ∣x − (t ⊔ l) ⊓ u∣ ≤ c: clamping a node state into its box keeps it close |
-| `∣-∣-tri` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Graph.MPNN` | ∣x − y∣ ≤ a, ∣y − z∣ ≤ b ⇒ ∣x − z∣ ≤ a + b |
-| `#0⇒0<∣x∣` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Act.Smooth` | x # 0 ⇒ 0 < ∣ x ∣; the converse of `0<∣x∣⇒#0` |
 | `mvi-ε` | `Upstream.Derivative.MeanValue` | `Data.Real.Abstract.Derivative.Theorems` | `mvi` | IsDerivative l u g g′, ∣ g′ ∣ ≤ M on [ l , u ], x ≤ y there ⇒ ∣ g y − g x ∣ ≤ (M + 1/[1+ n ]) · (y − x), for every n; by induction on a grid, as in `Derivative.Increasing` |
 | `mvi` | `Upstream.Derivative.MeanValue` | `Data.Real.Abstract.Derivative.Theorems` | `UAT.Act.DiffEst` (through `mvi-abs`) | the mean-value inequality ∣ g y − g x ∣ ≤ M · (y − x): the ε is dropped by the Archimedean property; agda-reals has only the local `derivative⇒lip` |
 | `mvi-abs` | `Upstream.Derivative.MeanValue` | `Data.Real.Abstract.Derivative.Theorems` | `UAT.Act.DiffEst` | ∣ g y − g x ∣ ≤ M · ∣ y − x ∣ for any x, y ∈ [ l , u ] (¬¬ split on the order) |
@@ -67,68 +50,14 @@ the names under "Used by" and "Proposals" are modules of agda-mlir
 | `≤-lim` | `Upstream.Derivative.Primitive` | `Data.Real.Abstract.Archimedean` | `antiderivative` | x ≤ y + (1/[1+ j ] + 1/[1+ j ]) for every j ≥ J ⇒ x ≤ y |
 | `riemann-est` | `Upstream.Derivative.Riemann` | `Data.Real.Abstract.Derivative.Theorems` | `UAT.Act.Smoothing` | `IsDerivative p q Q Q′`, n points x + c τ in [ p , q ] with ∣ τ ∣ ≤ 1/[1+ ω m ] ⇒ ∣ (Q (x + n τ) − Q x) − τ Σ_{c<n} Q′ (x + c τ) ∣ ≤ n · (1/[1+ m ] · ∣ τ ∣): a Riemann sum of the derivative approximates the increment (telescoping the cell estimates) |
 | `Within-all⇒≈` | `Upstream.Complete` | `Data.Real.Abstract.Complete` | `UAT.Graph.WL` (`mp-wl`) | in an Archimedean field, x within every 1/(n+1) of y ⇒ x ≈ y |
-| `x⊔0-[-x]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `UAT.Net.Deep` (`id-layer`, `max-layer`, `min-layer`) | x ⊔ 0 − (−x) ⊔ 0 ≈ x |
-| `[-x]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `UAT.Act.ReLULike` | (− x) ⊔ 0 ≈ x ⊔ 0 − x; from `x⊔0-[-x]⊔0` |
-| `[c*x]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `UAT.Act.ReLULike` | 0 ≤ c ⇒ (c · x) ⊔ 0 ≈ c · (x ⊔ 0); from `⊔-*-distribʳ-nonneg` |
-| `x+[y-x]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `UAT.Net.Deep` (`max-layer`) | x + (y − x) ⊔ 0 ≈ x ⊔ y |
-| `x-[x-y]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `UAT.Net.Deep` (`min-layer`) | x − (x − y) ⊔ 0 ≈ x ⊓ y; by agda-reals' `-‿⊔` |
-| `x-x⊓y` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `cut-⊔0` | x − x ⊓ y ≈ (x − y) ⊔ 0 |
-| `[x⊔0-c]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `cut-⊔0` | ((x ⊔ 0) − c) ⊔ 0 ≈ (x − c) ⊔ 0 for 0 ≤ c |
-| `cut-⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `Σ-cut-length` | t ≤ t′: the length of [a, b) ∩ [t, t′) is that of [a, b) ∩ (−∞, t′) minus that of [a, b) ∩ (−∞, t) (lengths (q − p) ⊔ 0); by distributivity, no case split |
-| `Σ-swap` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Net.Deep` (`aff-∘`) | finite double sums commute |
-| `Σ-cut-length` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.PL.Lattice` (`Σᵛ-cut`) | the cells of a monotone grid covering [a, b] split its length (telescoping `cut-⊔0`) |
-| `Σ-0*` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Net.Deep` (`constᵈ`), `Σ-δ` | Σᵢ 0 · x i ≈ 0 |
-| `δ` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Net.Deep` (`coordᵈ`) | the Kronecker delta on ℕ, as 0# and 1# |
-| `Σ-δ` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Net.Deep` (`coordᵈ`) | Σⱼ<m δ i j · x j ≈ x i for i < m |
-| `δ-refl` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Series` (`δ-perm`), `UAT.Poly.Ryser` | δ i i ≈ 1 |
-| `δ-≢` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Series` (`δ-perm`), `UAT.Poly.Ryser` | i ≢ j ⇒ δ i j ≈ 0 |
-| `Σ-single≤` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Series` (`single-Σ`) | one term of a sum of nonnegative terms is at most the sum |
-| `Σ-const` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Act.Sigmoidal`, `Σ-bound-const` | Σᵢ<m c ≈ m · c, with m as `fromℕ m` |
-| `0<Σ⇒0<` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Act.Leshno` | 0 < Σᵢ<n f i ⇒ some i < n has 0 < f i |
-| `Σ-bound-const` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Act.Sigmoidal` | ∣ Σᵢ<m e i ∣ ≤ m · c when every ∣ e i ∣ ≤ c |
-| `Π[<_]_` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser`, `UAT.PL.Product`, `UAT.SetD` | finite products, first factor first: g 0 · (g 1 · (⋯ · g (n − 1))) |
-| `Π-cong<` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser`, `UAT.PL.Product` | congruence on the first n indices |
-| `Π-cong` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser` | pointwise congruence |
-| `Π-1` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser`, `UAT.PL.Product` | Πᵢ 1 ≈ 1 |
-| `Π-*` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser`, `Π-swap` | Πᵢ f i · g i ≈ Πᵢ f i · Πᵢ g i |
-| `Π-swap` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `Π-fiber` | finite double products commute |
-| `Π-nonneg` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.PL.Product` (`W-nonneg`), `Π-lip` | a product of nonnegative factors is nonnegative |
-| `Π-zero` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser`, `UAT.PL.Product` | one factor ≈ 0 ⇒ the product ≈ 0 |
-| `Π-δ` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.PL.Product`, `Π-fiber` | Πⱼ<n (1 + δ k j · (a j − 1)) ≈ a k for k < n |
-| `Π-fiber` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser` (`sum-s`), `UAT.PL.Product` (`Σᵗ-W`) | Πᵢ<n G i (g i) ≈ Πⱼ<m Πᵢ<n (1 + δ (g i) j · (G i j − 1)) for g into [m]: factors grouped by the value of g |
-| `Π-∣∣≤` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `Π-lip` | ∣ Πᵢ a i ∣ ≤ Bⁿ when every ∣ a i ∣ ≤ B |
-| `Π-lip` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.SetD` (`prod-uc`) | ∣ Πᵢ a i − Πᵢ b i ∣ ≤ n·δ·Bⁿ for ∣ a i ∣, ∣ b i ∣ ≤ B, 1 ≤ B, ∣ a i − b i ∣ ≤ δ |
-| `x≤y⇒x⊔y≈y` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `UAT.PL.Interval` (`relu-neg`) | |
-| `y≤x⇒x⊔y≈x` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `UAT.PL.Interval` (`relu-pos`) | |
-| `x≤y⇒x⊓y≈x` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `UAT.PL.Interval` | |
-| `y≤x⇒x⊓y≈y` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | — | completes the four |
-| `⊔-unique` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `Semantics.Lawful.⊔≈∨` | an upper bound below every strict upper bound is the join |
-| `≤⊎>-¬¬` | `Upstream.Order.Properties` | `Data.Real.Abstract.Order.Properties` | `UAT.PL.Interval` | ¬¬ (x ≤ y ⊎ y < x), for any pseudo-order |
-| `¬¬-≤` | `Upstream.Order.Properties` | `Data.Real.Abstract.Order.Properties` | `UAT.PL.Interval` | a ≤ goal may use a ¬¬ hypothesis |
-| `≤-shift` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Graph.Ref`, `UAT.Graph.ConverseNet` | ∣ x − y ∣ ≤ c ⇒ x ≤ y + c |
-| `≤-shift⁻¹` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Graph.Ref` (`∣x-y∣≤⇐`) | x ≤ y + c ⇒ x − y ≤ c |
-| `∣x-y∣≤⇐` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Graph.RefMP`, `UAT.Graph.ConverseNet` | x ≤ y + c and y ≤ x + c ⇒ ∣ x − y ∣ ≤ c |
-| `x≤x+y` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Graph.Match`, `UAT.Graph.ConverseNet` | 0 ≤ y ⇒ x ≤ x + y |
-| `x-y≤x` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Graph.ConverseNet` | 0 ≤ y ⇒ x − y ≤ x |
-| `x-y≤x-z+c` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Graph.ConverseNet` | z ≤ y + c ⇒ x − y ≤ (x − z) + c |
-| `⊔-mono-≤` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `UAT.Graph.Match` | x ≤ y ⇒ u ≤ v ⇒ x ⊔ u ≤ y ⊔ v (agda-reals has it only for its Bishop reals) |
-| `⊓-mono-≤` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `UAT.Graph.Match` | likewise for ⊓ |
-
-`Upstream.Order.Properties` takes an `IsPseudoOrder`, while agda-reals'
-`Order.Properties` has no module parameter; on the way up its lemmas go
-in a `module _ (P : IsPseudoOrder _≈_ _<_)` there.
 
 ## Proposals
 
 Not staged: each needs a decision, or more than moving code.
 
-- **Box continuity** (`UAT.Base`: boxes, `Close`, `IsUniformlyContinuousᴮ`).
-  agda-reals' continuity is one-dimensional. Prove the box version
-  agrees with agda-reals' at d = 1 first (UAT.md §5), then propose it
-  for `Data.Real.Abstract.Continuity`.
-- **Piecewise-linear interpolation and Bernstein polynomials**
-  (`UAT.PL`, `UAT.Poly`): a possible `Data.Real.Abstract.Approximation`
-  (UAT.md §6).
+- **The rest of the approximation theory** (`UAT.PL.{Interval,Histogram,Product}`,
+  `UAT.Poly.Ryser`): possibly more of
+  `Data.Real.Abstract.Approximation` (UAT.md §6).
 - **Derivative rules** (`AD.Body.Deriv.Prim`): add, mul, quotient, sqrt,
   sin, cos and max away from ties as `IsDerivative` facts. Separate the
   calculus from the AD path conditions (`Apart`, `Pos`, `NoTie`) first.
@@ -155,4 +84,85 @@ two lemmas are staged as `0<+0≤` and `*-cancelʳ`.)
 
 ## Upstreamed
 
-None yet.
+Into agda-reals 712c155 (its M29), pinned here on 2026-12-25; the staged
+copies and their modules are deleted. 63 lemmas, under the same
+names. `Data.Real.Abstract.Order.Properties` has no module parameter, so
+`≤⊎>-¬¬` and `¬¬-≤` now take the `IsPseudoOrder` as their first argument.
+"Used by" is as it was, and names the modules of agda-mlir that must follow
+when it moves its pin.
+
+| Name | Was staged in | Now in | Used by |
+|---|---|---|---|
+| `0<+0≤` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `Linear.Sum.Ordered`, `NN.Loss.Def` |
+| `*-cancelʳ` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `AD.Body.Lin.Adjoint`, `AD.Body.Deriv.Prim`, `NN.Softmax.Stable` |
+| `≤⇒-≤0` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.PL.Interval` |
+| `x[1-x]≤1` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Poly.Bernstein` (`Var≤`) |
+| `0<+⇒0<⊎0<` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `Upstream.Series.Base` (`0<Σ⇒0<`) |
+| `0<*0<` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Act.Leshno` |
+| `⁻¹-anti-≤` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Act.Logistic` |
+| `convex` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.PL.Interval` |
+| `0≤⇒∣x∣≈x` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Poly.Bernstein` |
+| `≈0⇒∣∣≤` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Poly.Bernstein` (`bounded`) |
+| `[y-x]²≈∣x-y∣²` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Poly.Bernstein` (`term-bound`) |
+| `∣x-t⊓u∣≤` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.PL.Lattice` (`bound`) |
+| `∣x⊓u-y⊓u∣≤` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Poly.Bernstein` (`stretch-close`) |
+| `∣x⊔u-y⊔u∣≤` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.PL.Histogram` (`clamp-lip`) |
+| `∣x-clamp∣≤` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Graph.MPNN` (`round`) |
+| `∣-∣-tri` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Graph.MPNN` |
+| `#0⇒0<∣x∣` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Act.Smooth` |
+| `x⊔0-[-x]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `UAT.Net.Deep` (`id-layer`, `max-layer`, `min-layer`) |
+| `[-x]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `UAT.Act.ReLULike` |
+| `[c*x]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `UAT.Act.ReLULike` |
+| `x+[y-x]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `UAT.Net.Deep` (`max-layer`) |
+| `x-[x-y]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `UAT.Net.Deep` (`min-layer`) |
+| `x-x⊓y` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `cut-⊔0` |
+| `[x⊔0-c]⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `cut-⊔0` |
+| `cut-⊔0` | `Upstream.Field.Lattice` | `Data.Real.Abstract.Field.Lattice` | `Σ-cut-length` |
+| `Σ-swap` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Net.Deep` (`aff-∘`) |
+| `Σ-cut-length` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.PL.Lattice` (`Σᵛ-cut`) |
+| `Σ-0*` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Net.Deep` (`constᵈ`), `Σ-δ` |
+| `δ` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Net.Deep` (`coordᵈ`) |
+| `Σ-δ` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Net.Deep` (`coordᵈ`) |
+| `δ-refl` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Series` (`δ-perm`), `UAT.Poly.Ryser` |
+| `δ-≢` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Series` (`δ-perm`), `UAT.Poly.Ryser` |
+| `Σ-single≤` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Series` (`single-Σ`) |
+| `Σ-const` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Act.Sigmoidal`, `Σ-bound-const` |
+| `0<Σ⇒0<` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Act.Leshno` |
+| `Σ-bound-const` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Act.Sigmoidal` |
+| `Π[<_]_` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser`, `UAT.PL.Product`, `UAT.SetD` |
+| `Π-cong<` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser`, `UAT.PL.Product` |
+| `Π-cong` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser` |
+| `Π-1` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser`, `UAT.PL.Product` |
+| `Π-*` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser`, `Π-swap` |
+| `Π-swap` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `Π-fiber` |
+| `Π-nonneg` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.PL.Product` (`W-nonneg`), `Π-lip` |
+| `Π-zero` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser`, `UAT.PL.Product` |
+| `Π-δ` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.PL.Product`, `Π-fiber` |
+| `Π-fiber` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Poly.Ryser` (`sum-s`), `UAT.PL.Product` (`Σᵗ-W`) |
+| `Π-∣∣≤` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `Π-lip` |
+| `Π-lip` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.SetD` (`prod-uc`) |
+| `x≤y⇒x⊔y≈y` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `UAT.PL.Interval` (`relu-neg`) |
+| `y≤x⇒x⊔y≈x` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `UAT.PL.Interval` (`relu-pos`) |
+| `x≤y⇒x⊓y≈x` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `UAT.PL.Interval` |
+| `y≤x⇒x⊓y≈y` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | — |
+| `⊔-unique` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `Semantics.Lawful.⊔≈∨` |
+| `≤⊎>-¬¬` | `Upstream.Order.Properties` | `Data.Real.Abstract.Order.Properties` | `UAT.PL.Interval` |
+| `¬¬-≤` | `Upstream.Order.Properties` | `Data.Real.Abstract.Order.Properties` | `UAT.PL.Interval` |
+| `≤-shift` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Graph.Ref`, `UAT.Graph.ConverseNet` |
+| `≤-shift⁻¹` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Graph.Ref` (`∣x-y∣≤⇐`) |
+| `∣x-y∣≤⇐` | `Upstream.Field.Abs` | `Data.Real.Abstract.Field.Abs` | `UAT.Graph.RefMP`, `UAT.Graph.ConverseNet` |
+| `x≤x+y` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Graph.Match`, `UAT.Graph.ConverseNet` |
+| `x-y≤x` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Graph.ConverseNet` |
+| `x-y≤x-z+c` | `Upstream.Field.Properties` | `Data.Real.Abstract.Field.Properties` | `UAT.Graph.ConverseNet` |
+| `⊔-mono-≤` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `UAT.Graph.Match` |
+| `⊓-mono-≤` | `Upstream.Lattice.Properties` | `Data.Real.Abstract.Lattice.Properties` | `UAT.Graph.Match` |
+
+Whole definitions moved too. Here the old modules re-export agda-reals', so
+their names are unchanged:
+
+| Module here | Now defined in agda-reals |
+|---|---|
+| `UAT.Base` (`Point`, `_∈ᴮ[_,_]`, `Close`, `IsUniformlyContinuousᴮ`, `Within`) | `Data.Real.Abstract.Continuity.Box` |
+| `UAT.Family` (`_∷ᶠ_`) | `Data.Real.Abstract.Approximation.Family` |
+| `UAT.PL.Lattice` | `Data.Real.Abstract.Approximation.Grid` |
+| `UAT.Poly.Bernstein` | `Data.Real.Abstract.Approximation.Bernstein` |

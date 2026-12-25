@@ -51,8 +51,8 @@ open IsOrderedHeytingField F hiding (zero)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean)
 open import Data.Real.Abstract.Complete F using (1/[1+_]; Within; mkWithin)
 open import Data.Real.Abstract.Field.Modulus F using (_⊗_; 1/[1+]-half)
-open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣≤-resp-≈; ∣∣≤-lower; ∣x-y∣≈∣y-x∣)
-open import Upstream.Field.Abs F L using (∣-∣-tri)
+open import Data.Real.Abstract.Field.Abs F L
+  using (∣_∣; ∣∣≤-resp-≈; ∣∣≤-lower; ∣x-y∣≈∣y-x∣; ∣-∣-tri)
 open import Upstream.Complete F using (Within-all⇒≈)
 
 open import UAT.Base F L using (Point; Tuple; _∈ᵀ[_,_]; IsPerm)

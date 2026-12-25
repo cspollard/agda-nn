@@ -56,8 +56,8 @@ open import Data.Real.Abstract.Field.Properties F
   using (+-mono-≤; +-mono-≤ˡ; +-mono-≤-≤; *-mono-≤-nonneg; 0≤+0≤; -‿anti-≤)
 open import Data.Real.Abstract.Field.Abs F L
   using (∣_∣; ∣+∣≤; ∣*∣≤; ∣∣≤-nonneg; 0≤∣x∣; ∣∣≤-resp-≈; ∣∣≤-intro; ∣∣≤-lower; ∣∣≤-upper;
-         x≤∣x∣; ∣∣≤-mono; ≤⇒0≤-; 0≤*0≤; *-mono-≤ˡ; ∣x*y∣≈∣x∣*∣y∣; ∣-∣≤; 0≤bound; ∣∣-cong)
-open import Upstream.Field.Abs F L using (≈0⇒∣∣≤)
+         x≤∣x∣; ∣∣≤-mono; ≤⇒0≤-; 0≤*0≤; *-mono-≤ˡ; ∣x*y∣≈∣x∣*∣y∣; ∣-∣≤; 0≤bound; ∣∣-cong;
+         ≈0⇒∣∣≤)
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ; 0≤fromℕ; fromℕ-mono-≤)
 open import Data.Real.Abstract.Complete F using (1/[1+_])

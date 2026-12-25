@@ -39,8 +39,7 @@ import Data.Nat.Properties as ℕP
 open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≡_; _≢_)
 
 open IsOrderedHeytingField F
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-zero)
-open import Upstream.Series.Base F L using (δ; Σ-δ; δ-≢)
+open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-zero; δ; Σ-δ; δ-≢)
 
 open import UAT.Base F L using (Point; Tuple)
 open import UAT.Net.Deep F L using (Deep; Affine; out; hid; aff; ⟦_⟧ᵈ; ⟦⟧ᵈ-cong; _∘ᵃ_; aff-∘; post; ⟦post⟧; ≡⇒≈)

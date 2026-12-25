@@ -48,8 +48,8 @@ open import Data.Real.Abstract.Archimedean F using (IsArchimedean)
 open import Data.Real.Abstract.Field.Abs F L
   using (∣_∣; ∣∣≤-nonneg; ∣∣≤-resp-≈; ∣-x∣≈∣x∣; ≤⇒0≤-; 0≤*0≤)
 
-open import Upstream.Lattice.Properties L using (x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x)
-open import Upstream.Order.Properties isPseudoOrder using (≤⊎>-¬¬; ¬¬-≤)
+open import Data.Real.Abstract.Lattice.Properties L using (x≤y⇒x⊔y≈y; y≤x⇒x⊔y≈x)
+open import Data.Real.Abstract.Order.Properties using (≤⊎>-¬¬; ¬¬-≤)
 
 open import UAT.Net.Shallow F L using (relu)
 open import UAT.Act.Base F L using (Cong; Shallow-UAT)
@@ -70,7 +70,7 @@ Gated C g = (∀ x → x ≤ 0# → ∣ x * g x ∣ ≤ C) × (∀ x → 0# ≤ 
 
 gated-like : ∀ {C g} → Gated C g → ReLULike C (λ x → x * g x)
 gated-like {C} {g} (lo , hi) x =
-  ¬¬-≤ (≤⊎>-¬¬ x 0#) split
+  ¬¬-≤ isPseudoOrder (≤⊎>-¬¬ isPseudoOrder x 0#) split
   where
   split : (x ≤ 0# ⊎ 0# < x) → ∣ (x * g x) - relu x ∣ ≤ C
   split (inj₁ x≤0) = ∣∣≤-resp-≈ e (lo x x≤0)

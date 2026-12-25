@@ -70,7 +70,7 @@ Before every commit the checklist in
 
 | Path | Contents |
 |---|---|
-| `src/UAT/` | The setting (`Base`, `Family`, `Series`), network models (`Net/`), piecewise-linear and polynomial approximation (`PL/`, `Poly/`), and the theorems for ReLU (`ReLU/`), general activations (`Act/`), deep sets (`Set`, `SetD`), graphs (`Graph/`) and transformers (`Transformer/`) |
+| `src/UAT/` | The setting (`Base`, `Family`, `Series`), network models (`Net/`), piecewise-linear and polynomial approximation (`PL/`, `Poly/`), and the theorems for ReLU (`ReLU/`), general activations (`Act/`), deep sets (`Set`, `SetD`), graphs (`Graph/`) and transformers (`Transformer/`). `Base`, `PL/Lattice` and `Poly/Bernstein` re-export definitions that now live in agda-reals |
 | `src/Upstream/` | Lemmas staged for agda-reals ([UPSTREAM.md](UPSTREAM.md)), in modules mirroring their targets |
 | `src/AgdaNN/Everything.agda` | Imports every module |
 | `lib/agda-reals/` | Submodule: constructive reals and abstract real structures |

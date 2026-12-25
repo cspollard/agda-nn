@@ -37,8 +37,9 @@ open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≡_)
 open IsOrderedHeytingField F hiding (zero)
 open IsPseudoOrderedLattice L using (x≤x⊔y; y≤x⊔y)
 open import Data.Real.Abstract.Lattice.Properties L using (⊔-lub)
-open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣≤-resp-≈; ∣x-y∣≈∣y-x∣; ∣∣≤-nonneg; ∣∣≤-lower; ∣∣≤-intro)
-open import Upstream.Field.Abs F L using (∣-∣-tri; ≤-shift; ≤-shift⁻¹; ∣x-y∣≤⇐)
+open import Data.Real.Abstract.Field.Abs F L
+  using (∣_∣; ∣∣≤-resp-≈; ∣x-y∣≈∣y-x∣; ∣∣≤-nonneg; ∣∣≤-lower; ∣∣≤-intro; ∣-∣-tri; ≤-shift;
+         ≤-shift⁻¹; ∣x-y∣≤⇐)
 open import Data.Real.Abstract.Field.Properties F using (+-mono-≤; x-y+y≈x; +-reflects-≤)
 
 private

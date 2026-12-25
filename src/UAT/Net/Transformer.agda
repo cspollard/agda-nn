@@ -46,8 +46,7 @@ open import Data.List.Base using (List; []; _∷_; _++_)
 open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≡_)
 
 open IsOrderedHeytingField F
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-zero)
-open import Upstream.Series.Base F L using (Σ-0*)
+open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-zero; Σ-0*)
 
 open import UAT.Base F L using (Point; Tuple; IsPerm)
 open import UAT.Family using (pick)
