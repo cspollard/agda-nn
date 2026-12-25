@@ -50,6 +50,7 @@ the names under "Used by" and "Proposals" are modules of agda-mlir
 | `≤-lim` | `Upstream.Derivative.Primitive` | `Data.Real.Abstract.Archimedean` | `antiderivative` | x ≤ y + (1/[1+ j ] + 1/[1+ j ]) for every j ≥ J ⇒ x ≤ y |
 | `riemann-est` | `Upstream.Derivative.Riemann` | `Data.Real.Abstract.Derivative.Theorems` | `UAT.Act.Smoothing` | `IsDerivative p q Q Q′`, n points x + c τ in [ p , q ] with ∣ τ ∣ ≤ 1/[1+ ω m ] ⇒ ∣ (Q (x + n τ) − Q x) − τ Σ_{c<n} Q′ (x + c τ) ∣ ≤ n · (1/[1+ m ] · ∣ τ ∣): a Riemann sum of the derivative approximates the increment (telescoping the cell estimates) |
 | `Within-all⇒≈` | `Upstream.Complete` | `Data.Real.Abstract.Complete` | `UAT.Graph.WL` (`mp-wl`) | in an Archimedean field, x within every 1/(n+1) of y ⇒ x ≈ y |
+| `ucᴮ-resp` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Affine` | Archimedean: a function uniformly continuous on a box takes ≈ values at points of the box that are ≈ on the first d coordinates |
 
 ## Proposals
 

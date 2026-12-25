@@ -23,6 +23,8 @@ in Agda that they are universal approximators.
 | `leshno` | `UAT.Act.Leshno` | For an activation that is uniformly continuous on every interval: universal if and only if it is not a polynomial (Leshno, Lin, Pinkus and Schocken; needs Cauchy completeness) |
 | `relu-deep-setsᵈ` | `UAT.SetD` | Deep sets are universal for symmetric targets |
 | `relu-mpnn` | `UAT.Graph.MPNN` | Message-passing networks are universal for message-passing targets |
+| `pair⇒affine` | `UAT.Pairs.Affine` | A uniformly continuous g on a box, with g(y₁) + g(y₂) depending only on y₁ + y₂, is affine |
+| `embedder-affine` | `UAT.Pairs.Embedder` | An embedder whose image is a box and which is sufficient on sets of size 2 determines an affine statistic (the embedder half of PAIRS; Wehenkel, Kagan, Heinrich and Pollard, 2026) |
 | `wl-converse` | `UAT.Graph.GridNet` | A target with a modulus for colour refinement (1-WL) is approximated by message-passing targets |
 | `relu-transformer-equivariant` | `UAT.Transformer.Equivariant` | Transformers are universal for equivariant targets |
 | `relu-transformer-pos` | `UAT.Transformer.Positional` | With one-hot positions, for all targets on sequences of fixed length |
@@ -70,7 +72,7 @@ Before every commit the checklist in
 
 | Path | Contents |
 |---|---|
-| `src/UAT/` | The setting (`Base`, `Family`, `Series`), network models (`Net/`), piecewise-linear and polynomial approximation (`PL/`, `Poly/`), and the theorems for ReLU (`ReLU/`), general activations (`Act/`), deep sets (`Set`, `SetD`), graphs (`Graph/`) and transformers (`Transformer/`). `Base`, `PL/Lattice` and `Poly/Bernstein` re-export definitions that now live in agda-reals |
+| `src/UAT/` | The setting (`Base`, `Family`, `Series`), network models (`Net/`), piecewise-linear and polynomial approximation (`PL/`, `Poly/`), and the theorems for ReLU (`ReLU/`), general activations (`Act/`), deep sets (`Set`, `SetD`), graphs (`Graph/`), transformers (`Transformer/`) and the PAIRS embedder theorem (`Pairs/`). `Base`, `PL/Lattice` and `Poly/Bernstein` re-export definitions that now live in agda-reals |
 | `src/Upstream/` | Lemmas staged for agda-reals ([UPSTREAM.md](UPSTREAM.md)), in modules mirroring their targets |
 | `src/AgdaNN/Everything.agda` | Imports every module |
 | `lib/agda-reals/` | Submodule: constructive reals and abstract real structures |

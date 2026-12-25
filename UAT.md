@@ -216,6 +216,24 @@ settled and type-checked in `UAT.Graph.Converse`; the necessity half
 (`UAT.Graph.GridNet`) are proved, so `wl-converse` holds for every R
 (§4, phase 8).
 
+**The embedder half of PAIRS (2026-12-25; not a universal approximation
+theorem).** `UAT.Pairs.Affine` (`pair⇒affine`, `pair⇒affineᵛ`): over an
+Archimedean field, a uniformly continuous g on a box Πᵢ<d [lᵢ, uᵢ]
+with lᵢ < uᵢ such that g y₁ + g y₂ depends only on y₁ + y₂ is affine;
+it rescales the box to [−1, 1]ᵈ and applies agda-reals' Cauchy equation
+on a box. `UAT.Pairs.Embedder` (`embedder-affine`): if the image of an
+embedder tω is a box, the statistic tstar is uniformly continuous in tω
+and sums of two embeddings determine sums of two statistics, then tstar
+is affine in tω, so equal sums of embeddings give equal sums of
+statistics at every sample size (`embedder-sum-sufficient`);
+`embedder-affine-on-box` needs the image only to contain a box. The
+theorem is PAIRS (Wehenkel, Kagan, Heinrich and Pollard, 2026); its
+statistical half is `QBS.Inference.PairsTheorem` in qbs, which assumes
+the affine relation. Not done: an instance for the compiled networks.
+On the same day the pin of agda-reals moved to 712c155, which took the
+box continuity, the vertex sums and Bernstein polynomials and 63 staged
+lemmas from here (§6).
+
 **Next steps** (all open; details in §4 and §5):
 1. *Any non-polynomial activation, for every architecture* (§4, phase 9).
    It is proved for one hidden layer (`leshno`). Deep networks have the
@@ -320,6 +338,10 @@ UAT
 │   │                    invariant by construction; clampˢ              (done)
 │   └── Transformer      TNet: residual mean-pooling attention and residual
 │                        token-wise ReLU layers, ⟦_⟧ᵗ, equivariant       (done)
+├── Pairs                the embedder half of PAIRS
+│   ├── Affine           pair condition on a box ⇒ affine                  (done)
+│   └── Embedder         an embedder sufficient on sets of size 2
+│                        determines an affine statistic                    (done)
 ├── PL                   piecewise-linear functions
 │   ├── Interval         interpolation by ramps on a grid of step 1/[1+ M ];
 │   │                    the error bound                                   (done)

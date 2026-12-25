@@ -55,6 +55,8 @@ import UAT.PL.Histogram
 import UAT.PL.Interval
 import UAT.PL.Lattice
 import UAT.PL.Product
+import UAT.Pairs.Affine
+import UAT.Pairs.Embedder
 import UAT.Poly.Bernstein
 import UAT.Poly.Ryser
 import UAT.ReLU.Box
@@ -72,6 +74,7 @@ import UAT.Transformer.Positional
 import UAT.Transformer.Target
 import UAT.Transformer.Width
 import Upstream.Complete
+import Upstream.Continuity.Box
 import Upstream.Derivative.MeanValue
 import Upstream.Derivative.Primitive
 import Upstream.Derivative.Riemann
