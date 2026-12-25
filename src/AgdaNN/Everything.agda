@@ -4,7 +4,6 @@
 -- `make layout` checks that no module is missing.  Not named plain
 -- `Everything`, which agda-reals already has.
 module AgdaNN.Everything where
-
 import UAT.Act.Base
 import UAT.Act.Continuity
 import UAT.Act.Diff
@@ -29,10 +28,12 @@ import UAT.Act.Smooth
 import UAT.Act.SmoothApprox
 import UAT.Act.Smoothing
 import UAT.Act.Softplus
+import UAT.Act.Stack
 import UAT.Act.Substitute
 import UAT.Act.Sum
 import UAT.Act.Tower
 import UAT.Act.Transfer
+import UAT.Act.Vector
 import UAT.Base
 import UAT.Family
 import UAT.Graph.Base
@@ -66,6 +67,7 @@ import UAT.Pairs.Layers
 import UAT.Pairs.Network
 import UAT.Pairs.Newton
 import UAT.Pairs.Onto
+import UAT.Pairs.Pooled
 import UAT.Pairs.Strict
 import UAT.Poly.Bernstein
 import UAT.Poly.Ryser

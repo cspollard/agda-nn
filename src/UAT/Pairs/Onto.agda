@@ -69,6 +69,7 @@ open import Data.Real.Abstract.Series.Base F L
 
 open import UAT.Act.Base F L using (⟦_⟧ᵈ⟨_⟩)
 open import UAT.Act.Continuity F L using (LocallyUC)
+open import UAT.Act.Layer F L using (⟦⟧ᵈ⟨⟩-cong)
 open import UAT.Base F L using (Point; Close)
 open import UAT.Net.Deep F L using (Affine; aff; aff-cong; Deep; out; hid; _≋[_]_)
 open import UAT.Pairs.Bias F L using (SameWeights; out; hid; shifted; NonConstant)
@@ -258,11 +259,6 @@ continuous⇒onto arch CC total {σ} uc (x , h , differ) n = found (0<Σ⇒0< st
 -- The layers
 
 private
-  network-cong : ∀ {σ : Op₁ A} → (∀ {x y} → x ≈ y → σ x ≈ σ y) → ∀ {m D n} (N : Deep m D n) {x y} →
-                 x ≋[ m ] y → ∀ j → ⟦ N ⟧ᵈ⟨ σ ⟩ x j ≈ ⟦ N ⟧ᵈ⟨ σ ⟩ y j
-  network-cong σ-cong (out B)   x≈y j = aff-cong B x≈y j
-  network-cong σ-cong (hid B N) x≈y j = network-cong σ-cong N (λ i _ → σ-cong (aff-cong B x≈y i)) j
-
   -- The bias that puts x at t, undone by the right inverse of the weights:
   -- the pre-activations of x + R (s − t) are s.
   pre-activations : ∀ {m k} (B : Affine m k) {R} → (∀ j l → j <ℕ k → l <ℕ k →
@@ -336,6 +332,6 @@ module _ (arch : IsArchimedean) (CC : IsCauchyComplete)
 
     attains : ∀ y → _ → ∀ j → j <ℕ n → ⟦ hid (shifted t B x) N″ ⟧ᵈ⟨ σ ⟩ (section y) j ≈ y j
     attains y y∈ j j<n = trans
-      (network-cong σ-cong N″
+      (⟦⟧ᵈ⟨⟩-cong σ-cong N″
         (λ i i<k → trans (σ-cong (pre-activations B inverse t x (units y) i i<k)) (proj₂ (units-spec y i i<k))) j)
       (BoxNear.attains box y y∈ j j<n)

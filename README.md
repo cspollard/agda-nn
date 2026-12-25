@@ -21,6 +21,7 @@ in Agda that they are universal approximators.
 | `relu-uat-all` | `UAT.Act.Shallow` | ReLU networks with one hidden layer are universal in every dimension |
 | `relu-uat-box-log` | `UAT.ReLU.Box` | Deep ReLU networks with ⌈log₂(d + 1)⌉ + 1 hidden layers are universal in dimension d |
 | `leshno` | `UAT.Act.Leshno` | For an activation that is uniformly continuous on every interval: universal if and only if it is not a polynomial (Leshno, Lin, Pinkus and Schocken; needs Cauchy completeness) |
+| `continuous-uat` | `UAT.Act.Vector` | For such an activation that is not a polynomial: networks of every hidden depth ≥ 1 are universal, for targets with any number of outputs |
 | `relu-deep-setsᵈ` | `UAT.SetD` | Deep sets are universal for symmetric targets |
 | `relu-mpnn` | `UAT.Graph.MPNN` | Message-passing networks are universal for message-passing targets |
 | `pair⇒affine` | `UAT.Pairs.Affine` | A uniformly continuous g on a box, with g(y₁) + g(y₂) depending only on y₁ + y₂, is affine |
@@ -29,6 +30,7 @@ in Agda that they are universal approximators.
 | `strict⇒box` | `UAT.Pairs.Newton` | A map that is strictly differentiable at a point, with a derivative that has a right inverse, sends every neighbourhood of the point onto a box, with a section (Newton's iteration; needs Cauchy completeness) |
 | `jacobian-affine`, `regular-affine`, `nonpoly-affine` | `UAT.Pairs.Network` | The image of a deep network contains a box, and sufficiency on sets of size 2 determines an affine statistic on the inputs sent into it. For general activations: if the Jacobian has a right inverse at one interior input; if σ′ vanishes nowhere and every weight matrix has a right inverse; or, for suitable biases, if σ is differentiable and no polynomial and the product of the weights has a right inverse |
 | `continuous-affine` | `UAT.Pairs.Network` | The same for a σ that is only continuous and not constant, for example ReLU, for suitable biases, if every weight matrix has a right inverse. Assumes a total order (excluded middle) for the exact intermediate value theorem |
+| `continuous-pooled` | `UAT.Pairs.Pooled` | One such network whose mean over a data set is within ε of the mean of the target, for data sets of every size N at once (the sum within N ε) |
 | `wl-converse` | `UAT.Graph.GridNet` | A target with a modulus for colour refinement (1-WL) is approximated by message-passing targets |
 | `relu-transformer-equivariant` | `UAT.Transformer.Equivariant` | Transformers are universal for equivariant targets |
 | `relu-transformer-pos` | `UAT.Transformer.Positional` | With one-hot positions, for all targets on sequences of fixed length |
@@ -59,7 +61,12 @@ differentiable and no polynomial and the product of the weights has a right
 inverse (`nonpoly-pairs`). If every weight matrix has a right inverse, an
 activation that is only continuous and not constant is enough, again for
 suitable biases (`continuous-pairs`). Concrete cases: the logistic function
-(`Stats.Pairs.Logistic`) and ReLU (`Stats.Pairs.ReLU`). Nothing in `src/` depends on
+(`Stats.Pairs.Logistic`) and ReLU (`Stats.Pairs.ReLU`).
+`Stats.Pairs.Universal` shows that sufficiently large networks are nearly
+sufficient, for any activation that is continuous and no polynomial: if the
+natural parameter is bounded by H in ℓ¹, the posterior from the pooled outputs of
+one network is within KL 2 N H ε of the true one, in both directions, for every N
+and every prior with a finite, positive evidence (`network-posteriors`). Nothing in `src/` depends on
 it, so users of `agda-nn` do not need qbs.
 
 ## Requirements

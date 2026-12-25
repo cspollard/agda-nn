@@ -334,16 +334,20 @@ almost all weights is not stated. (5) An instance for the compiled networks.
 0. *PAIRS for networks, what is left.* The theorems above say when a given
    embedder that is exactly sufficient at size 2 is so at every size. For a
    network that is a strong hypothesis: it makes the statistic affine in the
-   embedding, so for ReLU piecewise linear. Open, in this order:
-   (a) *Large networks are nearly sufficient.* For a uniformly continuous
-   statistic with k coordinates on a box and every ε there is a ReLU network
-   with k outputs within ε of it (`relu-uat-box-log`, one network per
-   coordinate, `stackᵈ`), so the mean of its outputs over a data set is within
-   ε of the mean statistic, for every size N at once. In `stats/`, bound the
-   posteriors: the error of the log-likelihood is at most N ε times the ℓ¹ norm
-   of η, and qbs's `ExpSieve` turns a sup-norm error into KL. No deep-sets
-   theorem is needed; that one is for a fixed N, with a latent dimension that
-   grows with N.
+   embedding, so for ReLU piecewise linear. In this order:
+   (a) *Large networks are nearly sufficient*: done on 2026-12-25, for every
+   activation that is uniformly continuous on every interval and no polynomial.
+   `UAT.Act.Stack` puts such networks side by side; `UAT.Act.Vector` has
+   `continuous-uat`, universality at every hidden depth ≥ 1 for vector targets;
+   `UAT.Pairs.Pooled` has `continuous-pooled`, one network whose sum over a data
+   set is within N ε of that of the statistic, for every N. In `stats/`,
+   `Stats.Pairs.Approximate` turns close sums into close posteriors
+   (`posterior-close`, through qbs's `ExpSieve`; `contrast-close` for the
+   log-likelihood ratios, with no bound on the parameter), and
+   `Stats.Pairs.Universal` has `network-posteriors` (KL at most 2 N H ε, both
+   ways, H the ℓ¹ bound of η), `nearly-sufficient` (4 N H ε) and the cases of ReLU
+   and the logistic function. Not covered: networks of bounded width that only
+   grow in depth, and a bound that does not grow with N.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS: needs a stability version of Cauchy's equation on
    a box (Hyers–Ulam), which agda-reals does not have.
