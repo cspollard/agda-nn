@@ -23,7 +23,9 @@
 --                           uniformly continuous in tω, with a modulus
 --   embedder-affine-on-box  the image need only CONTAIN the box: then
 --                           tstar is affine in tω on the data that tω
---                           sends into it
+--                           sends into it.  UAT.Pairs.Connected carries
+--                           this to all data joined to the box by chains
+--                           of small steps
 --
 -- Route: g y = tstar (s y), for a section s of tω over the box,
 -- satisfies the pair condition of UAT.Pairs.Affine.
@@ -54,6 +56,7 @@ open import Data.Real.Abstract.Field.Abs F L
 open import Data.Real.Abstract.Series.Base F L
   using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-+; Σ--; Σ-*ˡ; Σ-*ʳ; Σ-swap; Σ-∣∣≤; Σ-mono<)
 open import Data.Real.Abstract.Field.Modulus F using (_⊗_; bound-ℕ)
+open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
 
 open import UAT.Base F L using (Point; _∈ᴮ[_,_]; IsUniformlyContinuousᴮ)
 open import Upstream.Field.Modulus F using (*1/[1+]-⊗≤)
@@ -85,10 +88,12 @@ module _ {e} {D : Set e} (d k : ℕ) (tω tstar : D → Point) where
       -- values off the box are never looked at.
       section    : Point → D
       attains    : ∀ y → _∈ᴮ[_,_] {d} y l u → ∀ i → i <ℕ d → tω (section y) i ≈ y i
-      -- tstar is uniformly continuous as a function of tω, with a
-      -- modulus, in the ℓ∞ distance on both sides.
+      -- On the data sent into the box, tstar is uniformly continuous as
+      -- a function of tω, with a modulus, in the ℓ∞ distance on both
+      -- sides.  Nothing is asked of tstar on the other data.
       modulus    : ℕ → ℕ
-      continuous : ∀ n x x′ → (∀ i → i <ℕ d → ∣ tω x i - tω x′ i ∣ ≤ 1/[1+ modulus n ]) →
+      continuous : ∀ n x x′ → _∈ᴮ[_,_] {d} (tω x) l u → _∈ᴮ[_,_] {d} (tω x′) l u →
+                   (∀ i → i <ℕ d → ∣ tω x i - tω x′ i ∣ ≤ 1/[1+ modulus n ]) →
                    ∀ j → j <ℕ k → ∣ tstar x j - tstar x′ j ∣ ≤ 1/[1+ n ]
       -- Sufficiency on sets of size 2.
       sufficient : PairSufficient
@@ -163,6 +168,13 @@ module _ {e} {D : Set e} (d k : ℕ) (tω tstar : D → Point) where
                    refl ½ t)
       (trans (*-cong (1/[1+]-inverse 1) refl) (*-identityˡ t))
 
+  -- The section sends the box into the box.
+  section-in-box : ∀ {l u} (cov : CoversBox l u) y → _∈ᴮ[_,_] {d} y l u →
+                   _∈ᴮ[_,_] {d} (tω (CoversBox.section cov y)) l u
+  section-in-box cov y y∈ i i<d = mk∈ (≤-respʳ-≈ (sym (attains y y∈ i i<d)) (_∈[_,_].lo (y∈ i i<d)))
+                                      (≤-respˡ-≈ (sym (attains y y∈ i i<d)) (_∈[_,_].hi (y∈ i i<d)))
+    where open CoversBox cov
+
   -- Affine in the embedding wherever the embedding is in the box.
   embedder-affine-on-box : IsArchimedean → ∀ l u → (∀ i → i <ℕ d → l i < u i) →
     CoversBox l u → AffineOn (λ x → _∈ᴮ[_,_] {d} (tω x) l u)
@@ -177,7 +189,7 @@ module _ {e} {D : Set e} (d k : ℕ) (tω tstar : D → Point) where
     g-uc j j<k = record
       { ω   = modulus
       ; est = λ n y y′ y∈ y′∈ close →
-          continuous n (section y) (section y′)
+          continuous n (section y) (section y′) (section-in-box cov y y∈) (section-in-box cov y′ y′∈)
             (λ i i<d → ≤-respˡ-≈ (∣∣-cong (+-cong (sym (attains y y∈ i i<d))
                                                     (-‿cong (sym (attains y′ y′∈ i i<d)))))
                                  (close i i<d))

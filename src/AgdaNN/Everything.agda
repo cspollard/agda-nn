@@ -56,6 +56,7 @@ import UAT.PL.Interval
 import UAT.PL.Lattice
 import UAT.PL.Product
 import UAT.Pairs.Affine
+import UAT.Pairs.Connected
 import UAT.Pairs.Embedder
 import UAT.Poly.Bernstein
 import UAT.Poly.Ryser

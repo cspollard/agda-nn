@@ -25,6 +25,7 @@ in Agda that they are universal approximators.
 | `relu-mpnn` | `UAT.Graph.MPNN` | Message-passing networks are universal for message-passing targets |
 | `pair⇒affine` | `UAT.Pairs.Affine` | A uniformly continuous g on a box, with g(y₁) + g(y₂) depending only on y₁ + y₂, is affine |
 | `embedder-affine` | `UAT.Pairs.Embedder` | An embedder whose image is a box and which is sufficient on sets of size 2 determines an affine statistic (the embedder half of PAIRS; Wehenkel, Kagan, Heinrich and Pollard, 2026) |
+| `joined-affine`, `network-affine` | `UAT.Pairs.Connected` | The same if the image only contains a box and the data are joined to it by chains of small steps, for example the data in a box of inputs of a uniformly continuous network |
 | `wl-converse` | `UAT.Graph.GridNet` | A target with a modulus for colour refinement (1-WL) is approximated by message-passing targets |
 | `relu-transformer-equivariant` | `UAT.Transformer.Equivariant` | Transformers are universal for equivariant targets |
 | `relu-transformer-pos` | `UAT.Transformer.Positional` | With one-hot positions, for all targets on sequences of fixed length |
@@ -44,7 +45,10 @@ and statistics, with excluded middle as a hypothesis). It has the whole
 PAIRS theorem (`pairs-theorem` in `Stats.Pairs.Theorem`): for an
 exponential family, an embedder that is sufficient on sets of size 2 is
 sufficient on sets of every size, if its values fill a box and the
-statistic is uniformly continuous in them. Nothing in `src/` depends on
+statistic is uniformly continuous in them. The values need only contain a
+box if the data are connected (`connected-pairs-theorem`), as when they
+are a box of inputs on which the embedder is uniformly continuous
+(`box-data-pairs-theorem`). Nothing in `src/` depends on
 it, so users of `agda-nn` do not need qbs.
 
 ## Requirements
@@ -70,13 +74,13 @@ above. Register agda-reals once, at the commit pinned here.
 | Target | What it does |
 |---|---|
 | `make check` | Type-check everything (`src/AgdaNN/Everything.agda`), one Agda process per module ([scripts/check-each.py](scripts/check-each.py)), each capped at 4 GB of heap; modules unchanged since they last checked are skipped. From cold, with agda-reals, it takes about 9 minutes |
-| `make check-stats` | Type-check the library `stats/` and the modules of qbs that it imports, in the same way. Not part of `make check`. From cold it takes about 20 minutes (223 modules, 194 of them qbs's) |
+| `make check-stats` | Type-check the library `stats/` and the modules of qbs that it imports, in the same way. Not part of `make check`. From cold it takes about 20 minutes (225 modules, 194 of them qbs's) |
 | `make profile` | Type-check this library from scratch with per-module times (each must be under 60 s) |
 | `make layout` | Check what the modules import (only the standard library, `Data.Real.*` and each other; in `stats/` also `QBS.*`), and that `AgdaNN.Everything` has those of `src/` all |
 | `make upstream` | Check UPSTREAM.md against `src/Upstream/`: the import rule, every staged lemma listed and every row defined, none already in agda-reals |
 | `make docs-check` | Links, module names and `make` targets in the documents, then `layout` and `upstream`; seconds, no Agda |
 | `make test-harness` | `layout` and `docs-check` reject what they are there to find |
-| `make clean` | Remove `build/`, `_build/` and `stats/_build/` |
+| `make clean` | Remove `build/`, `_build/` and the `_build/` inside `stats/` |
 
 Before every commit the checklist in
 [docs/STYLE.md](docs/STYLE.md#before-committing) must pass.

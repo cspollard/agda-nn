@@ -226,7 +226,20 @@ embedder tω is a box, the statistic tstar is uniformly continuous in tω
 and sums of two embeddings determine sums of two statistics, then tstar
 is affine in tω, so equal sums of embeddings give equal sums of
 statistics at every sample size (`embedder-sum-sufficient`);
-`embedder-affine-on-box` needs the image only to contain a box. The
+`embedder-affine-on-box` needs the image only to contain a box, and then
+speaks of the data sent into it.
+`UAT.Pairs.Connected` extends this to all data. The hypotheses are that
+the image contains a box (`CoversBox`; tstar continuous in tω on the data
+sent into it), and that every datum is joined to one sent into it by a
+finite chain of steps, each moving the embedding by at most uᵢ − lᵢ in
+coordinate i (`JoinedToBox`). Then tstar is affine in tω everywhere
+(`joined-affine`), and equal sums of embeddings give equal sums of
+statistics (`joined-sum-sufficient`). The chains exist if any two data are
+joined by steps of at most 1/(n+1) for every n (`ChainConnected`), and so if
+the data are parametrised by a box on which tω is uniformly continuous
+(`FromBox`, `box-data-affine`; `network-affine` for a network on a box of
+inputs). Some connectedness is needed: for the data [0, 1] ∪ {10} and
+tω x = x, nothing constrains tstar at 10. The
 theorem is PAIRS (Wehenkel, Kagan, Heinrich and Pollard, 2026); its
 statistical half is `QBS.Inference.PairsTheorem` in qbs, which assumes
 the affine relation. Not done: an instance for the compiled networks.
@@ -245,14 +258,34 @@ uniformly continuous in them. `pairs-theorem₂` needs size 2 only for the
 priors with two atoms. If the family is minimal, the statistic is affine
 in the embedding (`statistic-affine`); the theorem does not need that.
 `Stats.Pairs.Example` meets all the hypotheses for every family.
-It applies `embedder-affine` to ⟨η(θ₀) − η(θ₁), tstar⟩ for each pair of
+The image of a trained network is in general no box, so it may also only
+contain one: `joined-pairs-theorem`, `connected-pairs-theorem`
+and `box-data-pairs-theorem` have the hypotheses of `UAT.Pairs.Connected`
+(`JoinedToBox`, `ChainConnected`, `FromBox`) in place of "the embeddings are
+a box", and `pairs-theorem` is a special case of the first.
+`Stats.Pairs.Shear` applies the last to (x, y) ↦ (x, x + y) on a square,
+whose image is a parallelogram and no box (`shear-no-box`).
+It applies `joined-affine` to ⟨η(θ₀) − η(θ₁), tstar⟩ for each pair of
 parameters, at qbs's signed values, and qbs's `PosteriorContrast` passes
 between posteriors and those products. Excluded middle is a hypothesis
 (`lem₁`), as everywhere in qbs. Open: sufficiency under one fixed prior
-only; embeddings whose image merely contains a box; trained networks as
-the embedder. `make check-stats` is separate from `make check`.
+only; a trained network as the embedder, where that its image contains a
+box remains to be shown. `make check-stats` is separate from `make check`.
 
 **Next steps** (all open; details in §4 and §5):
+0. *The image of a network contains a box, for general activations*, the
+   hypothesis of the PAIRS theorem that is left to show for networks. Some
+   condition on the weights is needed for every activation: with weights 0 a
+   network is constant. (a) If the embedder is strictly approximated near an
+   input x₀ by a linear map J (error at most c·∣x − y∣ for a small c) and J has a
+   right inverse, its image contains a box: solve φ x = y by iteration in a
+   complete field, which also gives the section. For a network J is the product
+   of the weights and the slopes of σ, so this covers all widths and depths and
+   every σ differentiable where it is used, ReLU off its kink included.
+   (b) For a differentiable σ that is not a polynomial (`NonPoly σ`),
+   suitable biases exist for all weights whose product has a right inverse,
+   since σ has a point of nonzero slope. (c) For a σ that is only
+   continuous, layer by layer, if every weight matrix has a right inverse.
 1. *Any non-polynomial activation, for every architecture* (§4, phase 9).
    It is proved for one hidden layer (`leshno`). Deep networks have the
    transfer but not the corollary; deep sets, graph networks and
@@ -358,8 +391,10 @@ UAT
 │                        token-wise ReLU layers, ⟦_⟧ᵗ, equivariant       (done)
 ├── Pairs                the embedder half of PAIRS
 │   ├── Affine           pair condition on a box ⇒ affine                  (done)
-│   └── Embedder         an embedder sufficient on sets of size 2
-│                        determines an affine statistic                    (done)
+│   ├── Embedder         an embedder sufficient on sets of size 2
+│   │                    determines an affine statistic                    (done)
+│   └── Connected        the same if its image only contains a box and the
+│                        data are chain-connected                          (done)
 ├── PL                   piecewise-linear functions
 │   ├── Interval         interpolation by ramps on a grid of step 1/[1+ M ];
 │   │                    the error bound                                   (done)

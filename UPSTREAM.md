@@ -51,6 +51,13 @@ the names under "Used by" and "Proposals" are modules of agda-mlir
 | `riemann-est` | `Upstream.Derivative.Riemann` | `Data.Real.Abstract.Derivative.Theorems` | `UAT.Act.Smoothing` | `IsDerivative p q Q Q′`, n points x + c τ in [ p , q ] with ∣ τ ∣ ≤ 1/[1+ ω m ] ⇒ ∣ (Q (x + n τ) − Q x) − τ Σ_{c<n} Q′ (x + c τ) ∣ ≤ n · (1/[1+ m ] · ∣ τ ∣): a Riemann sum of the derivative approximates the increment (telescoping the cell estimates) |
 | `Within-all⇒≈` | `Upstream.Complete` | `Data.Real.Abstract.Complete` | `UAT.Graph.WL` (`mp-wl`) | in an Archimedean field, x within every 1/(n+1) of y ⇒ x ≈ y |
 | `ucᴮ-resp` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Affine` | Archimedean: a function uniformly continuous on a box takes ≈ values at points of the box that are ≈ on the first d coordinates |
+| `common-ℕ` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected`, `ucᴮ-common`, `gridᴮ-fine` | for finitely many i < d, a natural number serving each i gives one serving all, if a larger one serves too |
+| `ucᴮ-common` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | finitely many functions uniformly continuous on a box have a common modulus |
+| `gridᴮ` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | the points x + j/(1+K) · (y − x) of the segment from x to y |
+| `gridᴮ-start` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | the point j = 0 is ≈ x |
+| `gridᴮ-end` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | the point j = 1+K is ≈ y |
+| `gridᴮ-∈` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | the points with j ≤ 1+K lie in any box containing x and y |
+| `gridᴮ-fine` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | Archimedean: for every m one K makes consecutive points of all such segments in a box 1/[1+ m ]-close |
 
 ## Proposals
 
