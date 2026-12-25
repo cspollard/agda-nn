@@ -5,8 +5,8 @@
 -- statistic.  This is the embedder half of the PAIRS theorem
 -- (Wehenkel, Kagan, Heinrich and Pollard, 2026).  The statistical half,
 -- that tstar ≈ M · tω + b gives equal posteriors at every sample size,
--- is qbs's Inference.PairsTheorem, whose hypothesis (Affine) this is to
--- supply; this library does not depend on qbs.
+-- is qbs's Inference.PairsTheorem.  The two are joined in the library
+-- stats/ (Stats.Pairs.Theorem); this one does not depend on qbs.
 --
 -- D is a type of data, with no structure; tω : D → Aᵈ is the embedder
 -- and tstar : D → Aᵏ the statistic.  The hypotheses (records below) are
@@ -19,6 +19,8 @@
 --   embedder-affine         tstar x j ≈ β j + Σᵢ<d M j i · tω x i
 --   embedder-sum-sufficient equal Σₙ<N tω xₙ gives equal Σₙ<N tstar xₙ,
 --                           for every N
+--   linear-continuous       a linear combination Σⱼ<k eⱼ · tstar x j is again
+--                           uniformly continuous in tω, with a modulus
 --   embedder-affine-on-box  the image need only CONTAIN the box: then
 --                           tstar is affine in tω on the data that tω
 --                           sends into it
@@ -47,10 +49,14 @@ open import Level using () renaming (_⊔_ to _⊔ˡ_)
 open IsOrderedHeytingField F
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean)
 open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse)
-open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣-cong)
-open import Data.Real.Abstract.Series.Base F L using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-+; Σ-*ˡ; Σ-swap)
+open import Data.Real.Abstract.Field.Abs F L
+  using (∣_∣; ∣∣-cong; ∣∣≤-resp-≈; ∣*∣≤)
+open import Data.Real.Abstract.Series.Base F L
+  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-+; Σ--; Σ-*ˡ; Σ-*ʳ; Σ-swap; Σ-∣∣≤; Σ-mono<)
+open import Data.Real.Abstract.Field.Modulus F using (_⊗_; bound-ℕ)
 
 open import UAT.Base F L using (Point; _∈ᴮ[_,_]; IsUniformlyContinuousᴮ)
+open import Upstream.Field.Modulus F using (*1/[1+]-⊗≤)
 open import UAT.Pairs.Affine F L using (PairConditionᵛ; pair⇒affineᵛ)
 
 private
@@ -110,8 +116,35 @@ module _ {e} {D : Set e} (d k : ℕ) (tω tstar : D → Point) where
     (∀ i → i <ℕ d → (Σ[< N ] (λ n → tω (xs n) i)) ≈ (Σ[< N ] (λ n → tω (ys n) i))) →
     ∀ j → j <ℕ k → (Σ[< N ] (λ n → tstar (xs n) j)) ≈ (Σ[< N ] (λ n → tstar (ys n) j))
 
+  -- tstar is uniformly continuous as a function of tω.
+  ContinuousIn : (ℕ → ℕ) → Set (ℓ₃ ⊔ˡ e)
+  ContinuousIn ω = ∀ n x x′ → (∀ i → i <ℕ d → ∣ tω x i - tω x′ i ∣ ≤ 1/[1+ ω n ]) →
+                   ∀ j → j <ℕ k → ∣ tstar x j - tstar x′ j ∣ ≤ 1/[1+ n ]
+
   ----------------------------------------------------------------------
   -- Proofs
+
+  linear-continuous : IsArchimedean → ∀ {ω} → ContinuousIn ω → (c : ℕ → A) → Σ[ ω′ ∈ (ℕ → ℕ) ]
+    (∀ n x x′ → (∀ i → i <ℕ d → ∣ tω x i - tω x′ i ∣ ≤ 1/[1+ ω′ n ]) →
+      ∣ (Σ[< k ] (λ j → c j * tstar x j)) - (Σ[< k ] (λ j → c j * tstar x′ j)) ∣ ≤ 1/[1+ n ])
+  linear-continuous arch {ω} cont c = (λ n → ω (n ⊗ B)) , est
+    where
+    C : A
+    C = Σ[< k ] (λ j → ∣ c j ∣)
+
+    B : ℕ
+    B = proj₁ (bound-ℕ arch C)
+
+    est : ∀ n x x′ → (∀ i → i <ℕ d → ∣ tω x i - tω x′ i ∣ ≤ 1/[1+ ω (n ⊗ B) ]) →
+      ∣ (Σ[< k ] (λ j → c j * tstar x j)) - (Σ[< k ] (λ j → c j * tstar x′ j)) ∣ ≤ 1/[1+ n ]
+    est n x x′ close =
+      ∣∣≤-resp-≈ (trans (Σ-cong k (λ j → solve 3 (λ c p q → c :* (p :- q) := c :* p :- c :* q) refl
+                                             (c j) (tstar x j) (tstar x′ j)))
+                        (Σ-- (λ j → c j * tstar x j) (λ j → c j * tstar x′ j) k))
+      (≤-trans (Σ-∣∣≤ (λ j → c j * (tstar x j - tstar x′ j)) k)
+      (≤-trans (Σ-mono< k (λ j j<k → ∣*∣≤ (≤-refl {∣ c j ∣}) (cont (n ⊗ B) x x′ close j j<k)))
+      (≤-respˡ-≈ (sym (Σ-*ʳ 1/[1+ n ⊗ B ] (λ j → ∣ c j ∣) k))
+        (*1/[1+]-⊗≤ B n (proj₂ (bound-ℕ arch C))))))
 
   -- Sufficiency at size 1.
   single-sufficient : PairSufficient → ∀ x x′ → (∀ i → i <ℕ d → tω x i ≈ tω x′ i) →

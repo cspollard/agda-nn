@@ -234,6 +234,24 @@ On the same day the pin of agda-reals moved to 712c155, which took the
 box continuity, the vertex sums and Bernstein polynomials and 63 staged
 lemmas from here (§6).
 
+**The PAIRS theorem (2026-12-25), in the library `stats/`.**
+`pairs-theorem` (`Stats.Pairs.Theorem`): for an exponential family over
+any parameter space Θ, with η and A finite everywhere, an embedder that
+is sufficient on sets of size 2 is sufficient on sets of every size.
+*Sufficient at N* means that data sets of size N with equal sums of
+embeddings have the same normalised posterior under every prior.
+Hypotheses: the embeddings are a box with lᵢ < uᵢ, and the statistic is
+uniformly continuous in them. `pairs-theorem₂` needs size 2 only for the
+priors with two atoms. If the family is minimal, the statistic is affine
+in the embedding (`statistic-affine`); the theorem does not need that.
+`Stats.Pairs.Example` meets all the hypotheses for every family.
+It applies `embedder-affine` to ⟨η(θ₀) − η(θ₁), tstar⟩ for each pair of
+parameters, at qbs's signed values, and qbs's `PosteriorContrast` passes
+between posteriors and those products. Excluded middle is a hypothesis
+(`lem₁`), as everywhere in qbs. Open: sufficiency under one fixed prior
+only; embeddings whose image merely contains a box; trained networks as
+the embedder. `make check-stats` is separate from `make check`.
+
 **Next steps** (all open; details in §4 and §5):
 1. *Any non-polynomial activation, for every architecture* (§4, phase 9).
    It is proved for one hidden layer (`leshno`). Deep networks have the

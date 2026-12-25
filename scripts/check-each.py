@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Type-check ROOTS and every module of src/ and lib/agda-reals/src/ they
-import, one Agda process per module, in dependency order (after
+"""Type-check ROOTS and every module of src/, lib/agda-reals/src/, stats/
+and lib/qbs they import, one Agda process per module, in dependency order (after
 agda-reals' script of the same name).
 
 A single process keeps memory from every module it has checked, and a
@@ -17,6 +17,10 @@ _build directories restored into a fresh checkout (CI) still count.  The
 roots are never skipped, and Agda rechecks whatever its own hashes show
 to be stale, so a wrong skip costs memory, not soundness.
 
+The modules of stats/ and lib/qbs are checked from inside stats/, where
+Agda finds the library that sees qbs.  The modules of src/ and agda-reals have the same key
+either way, so `make check` and `make check-stats` share them.
+
 Usage: check-each.py ROOT... -- AGDA [AGDA_ARGS...]
 """
 import hashlib
@@ -29,17 +33,26 @@ import time
 from pathlib import Path
 
 TOP = Path(__file__).resolve().parent.parent
-PROJECTS = [TOP, TOP / "lib" / "agda-reals"]
+STATS = TOP / "stats"
+# Each project (a directory with an .agda-lib file) and where its sources
+# are.  The first two are this library and agda-reals, which do not see qbs.
+SOURCES = {TOP: TOP / "src",
+           TOP / "lib" / "agda-reals": TOP / "lib" / "agda-reals" / "src",
+           STATS: STATS,
+           TOP / "lib" / "qbs": TOP / "lib" / "qbs" / "src",
+           TOP / "lib" / "qbs" / "reals": TOP / "lib" / "qbs" / "reals"}
+PROJECTS = list(SOURCES)
+BASE = PROJECTS[:2]
 IMPORT = re.compile(r"^\s*(?:open\s+)?import\s+([^\s;()]+)", re.M)
 
 
 def source_of(mod):
-    rel = Path("src", *mod.split(".")).with_suffix(".agda")
-    return next((p / rel for p in PROJECTS if (p / rel).exists()), None)
+    rel = Path(*mod.split(".")).with_suffix(".agda")
+    return next((d / rel for d in SOURCES.values() if (d / rel).exists()), None)
 
 
 def project_of(src):
-    return next(p for p in PROJECTS if src.is_relative_to(p / "src"))
+    return next(p for p in PROJECTS if src.is_relative_to(SOURCES[p]))
 
 
 def has_interface(src):
@@ -69,13 +82,18 @@ def keys(agda):
     """The key of each module of order, which lists imports first."""
     version = subprocess.run([agda[0], "--version"], capture_output=True,
                              check=True).stdout
-    libs = [f.read_bytes() for p in PROJECTS
-            for f in sorted(p.glob("*.agda-lib"))]
-    common = digest(version, " ".join(agda).encode(), *libs)
+
+    def common(projects):
+        libs = [f.read_bytes() for p in projects
+                for f in sorted(p.glob("*.agda-lib"))]
+        return digest(version, " ".join(agda).encode(), *libs).encode()
+
+    base, everything = common(BASE), common(PROJECTS)
     key = {}
     for src in order:
         # An import cycle leaves a key missing; Agda reports the cycle.
-        key[src] = digest(common.encode(), src.read_bytes(),
+        key[src] = digest(base if project_of(src) in BASE else everything,
+                          src.read_bytes(),
                           *(key.get(q, "").encode() for q in deps[src]))
     return key
 
@@ -113,7 +131,8 @@ def main():
                 and has_interface(src)):
             continue
         start = time.time()
-        code = subprocess.run(agda + [str(src)], capture_output=True, text=True)
+        code = subprocess.run(agda + [str(src)], capture_output=True, text=True,
+                              cwd=TOP if project in BASE else STATS)
         if code.returncode != 0:
             sys.stdout.write(code.stdout + code.stderr)
             print(f"FAILED: {rel}")

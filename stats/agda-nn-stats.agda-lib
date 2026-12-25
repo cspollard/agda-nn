@@ -1,0 +1,4 @@
+name: agda-nn-stats
+depend: standard-library-2.3 agda-categories
+include: . ../src ../lib/agda-reals/src ../lib/qbs/src ../lib/qbs/reals
+flags: --lossy-unification

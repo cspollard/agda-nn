@@ -38,6 +38,15 @@ its history. The proofs that agda-mlir's compiled networks compute these
 functions (`UAT.Link.*`) stay there. Comments and documents here
 still mention agda-mlir's modules (`NN.*`, `Semantics.*`, …).
 
+The directory `stats/` is a second library, `agda-nn-stats`, for what
+needs both this one and [qbs](https://github.com/cspollard/qbs) (measures
+and statistics, with excluded middle as a hypothesis). It has the whole
+PAIRS theorem (`pairs-theorem` in `Stats.Pairs.Theorem`): for an
+exponential family, an embedder that is sufficient on sets of size 2 is
+sufficient on sets of every size, if its values fill a box and the
+statistic is uniformly continuous in them. Nothing in `src/` depends on
+it, so users of `agda-nn` do not need qbs.
+
 ## Requirements
 
 - Agda 2.7.0.1, with standard-library 2.3 and agda-categories registered
@@ -47,6 +56,9 @@ still mention agda-mlir's modules (`NN.*`, `Semantics.*`, …).
   `~/.agda/libraries`.
 - agda-reals, as the pinned submodule `lib/agda-reals`, fetched
   automatically (`git submodule update --init`).
+- For `stats/` only: qbs, as the pinned submodule `lib/qbs`. `git submodule
+  update --init` is enough for both; do not use `--recursive`, since qbs's own
+  submodule agda-reals would be a second copy.
 - Python 3, for the check scripts.
 
 To use the library from another one, put `agda-nn` on the `depend` line
@@ -58,12 +70,13 @@ above. Register agda-reals once, at the commit pinned here.
 | Target | What it does |
 |---|---|
 | `make check` | Type-check everything (`src/AgdaNN/Everything.agda`), one Agda process per module ([scripts/check-each.py](scripts/check-each.py)), each capped at 4 GB of heap; modules unchanged since they last checked are skipped. From cold, with agda-reals, it takes about 9 minutes |
+| `make check-stats` | Type-check the library `stats/` and the modules of qbs that it imports, in the same way. Not part of `make check`. From cold it takes about 20 minutes (223 modules, 194 of them qbs's) |
 | `make profile` | Type-check this library from scratch with per-module times (each must be under 60 s) |
-| `make layout` | Check what the modules import (only the standard library, `Data.Real.*` and each other), and that `AgdaNN.Everything` has them all |
+| `make layout` | Check what the modules import (only the standard library, `Data.Real.*` and each other; in `stats/` also `QBS.*`), and that `AgdaNN.Everything` has those of `src/` all |
 | `make upstream` | Check UPSTREAM.md against `src/Upstream/`: the import rule, every staged lemma listed and every row defined, none already in agda-reals |
 | `make docs-check` | Links, module names and `make` targets in the documents, then `layout` and `upstream`; seconds, no Agda |
 | `make test-harness` | `layout` and `docs-check` reject what they are there to find |
-| `make clean` | Remove `build/` and `_build/` |
+| `make clean` | Remove `build/`, `_build/` and `stats/_build/` |
 
 Before every commit the checklist in
 [docs/STYLE.md](docs/STYLE.md#before-committing) must pass.
@@ -76,6 +89,8 @@ Before every commit the checklist in
 | `src/Upstream/` | Lemmas staged for agda-reals ([UPSTREAM.md](UPSTREAM.md)), in modules mirroring their targets |
 | `src/AgdaNN/Everything.agda` | Imports every module |
 | `lib/agda-reals/` | Submodule: constructive reals and abstract real structures |
+| `stats/Stats/` | The library `agda-nn-stats` (`stats/agda-nn-stats.agda-lib`): the PAIRS theorem (`Pairs/`) |
+| `lib/qbs/` | Submodule for `stats/`: quasi-Borel spaces, measures and statistics |
 | `test/`, `scripts/` | The checks behind the make targets |
 
 [docs/STYLE.md](docs/STYLE.md) holds the rules for changes. The license

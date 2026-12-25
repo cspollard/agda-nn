@@ -17,6 +17,9 @@ GOOD = {
                       "module M where\n  open import Upstream.B F\n",
     "src/Upstream/B.agda": "import Level\nimport Data.Real.Abstract.X as X\n",
     "src/AgdaNN/Everything.agda": "import UAT.A\nimport Upstream.B\n",
+    "stats/Stats/S.agda": "import QBS.Core\nimport UAT.A\n"
+                          "import Data.Real.Abstract.X\nimport Stats.T\n",
+    "stats/Stats/T.agda": "import Level\n",
     "lib/agda-reals/src/Data/Real/Abstract/X.agda": "",
     "lib/agda-reals/src/Everything.agda": "",
     "lib/agda-reals/src/Data/Other.agda": "",
@@ -40,6 +43,11 @@ BAD = [
     ("src/UAT/Link/MLP.agda", "", "belongs in agda-mlir"),
     ("src/NN/MLP.agda", "", "not under UAT, Upstream or AgdaNN"),
     ("src/AgdaNN/Everything.agda", "import UAT.Gone", "not in src"),
+    ("src/UAT/A.agda", "import Stats.S", "Stats.S"),
+    ("stats/Stats/S.agda", "import NN.MLP", "NN.MLP"),
+    ("stats/Stats/S.agda", "import Stats.Gone", "Stats.Gone"),
+    ("stats/Stats/S.agda", "import AgdaNN.Everything", "not allowed there"),
+    ("stats/Other.agda", "", "not under Stats"),
 ]
 
 

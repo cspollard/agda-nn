@@ -63,10 +63,13 @@ rules, cut down to what applies to this library.
 
 - **What may be imported:** the standard library, agda-reals'
   `Data.Real.*`, and this library. `make layout` checks it. In
-  particular nothing from agda-categories or agda-mlir.
+  particular nothing from agda-categories or agda-mlir. Only the modules
+  of `stats/` may import qbs (`QBS.*`), and nothing in `src/` may import
+  them: whoever uses `agda-nn` should not need qbs.
 - **A new module** goes under `src/UAT/` or `src/Upstream/`, with an
   import in `src/AgdaNN/Everything.agda`; `make layout` reports one that
-  is missing.
+  is missing. A statement that needs qbs goes under `stats/Stats/`; put what
+  can be stated without it in `src/`.
 - The versions are stdlib 2.3 and agda-reals as the pinned submodule
   `lib/agda-reals`. agda-categories must also be registered, because
   agda-reals' library file names it. They are found through the generated
@@ -76,6 +79,9 @@ rules, cut down to what applies to this library.
   its own that says what it brings. Run `make upstream` afterwards: it
   reports the staged lemmas that agda-reals now has. agda-mlir must use
   the same commit of agda-reals, so move the pin here first.
+- **Moving the pin of qbs** (`lib/qbs`). Move it with the change that needs
+  it, and run `make check-stats`. qbs has a submodule agda-reals of its own;
+  leave that empty and keep the two pins of agda-reals equal.
 - **Lemmas for agda-reals.** A lemma that is only about agda-reals'
   structures (ordered Heyting fields, pseudo-orders and lattices,
   `∣_∣`, `Σ[<]`) goes in `src/Upstream/`, in the module that mirrors its
@@ -117,6 +123,7 @@ make check
 make docs-check              # links, module names, make targets, layout, upstream
 make test-harness            # the checks can fail
 make profile                 # every module < 60 s
+make check-stats             # if stats/, UAT.Pairs or a pin changed
 ```
 
 Then grep the changed Agda files for `with`, `rewrite`, `instance`,

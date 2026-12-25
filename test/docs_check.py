@@ -19,7 +19,7 @@ import sys
 
 # The documents that describe the repository as it is now.
 CURRENT = ["README.md", "CLAUDE.md", "docs/STYLE.md"]
-PATH_ROOTS = ("src/", "test/", "scripts/", "docs/", "lib/",
+PATH_ROOTS = ("src/", "stats/", "test/", "scripts/", "docs/", "lib/",
               ".github/", ".githooks/")
 
 FENCE = re.compile(r"^\s*(```|~~~)")
@@ -74,9 +74,10 @@ def check_links(root, files):
 
 
 def modules(root):
-    """Module name to file, for this project and agda-reals."""
+    """Module name to file, for this project, agda-reals and qbs."""
     names = {}
-    for top in (root / "lib/agda-reals/src", root / "src"):
+    for top in (root / "lib/agda-reals/src", root / "src",
+                root / "stats", root / "lib/qbs/src"):
         for p in top.rglob("*.agda"):
             parts = p.relative_to(top).with_suffix("").parts
             # A document may drop leading components (`PL.Interval`), or

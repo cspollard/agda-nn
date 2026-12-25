@@ -11,7 +11,8 @@ Key rules (details in STYLE.md):
   (`make profile`). Measure small inputs first, and run large jobs one at a time.
 - Proofs are over abstract scalars; never use Agda floats for reals.
 - Import only the standard library, agda-reals' `Data.Real.*` and this library
-  (`make layout`). What relates the networks to the compiler (`UAT.Link.*`) is in
+  (`make layout`). Only `stats/`, a library of its own, may import qbs (`QBS.*`);
+  check it with `make check-stats`. What relates the networks to the compiler (`UAT.Link.*`) is in
   [agda-mlir](https://github.com/cspollard/agda-mlir).
 - Never edit `~/.agda/libraries` or the contents of `lib/agda-reals`. Lemmas that
   belong in agda-reals are staged in `src/Upstream/` and listed in

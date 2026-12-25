@@ -7,6 +7,9 @@
 # refuses to load a library with an unregistered dependency.
 LIBS := $(CURDIR)/build/libraries
 REALS := lib/agda-reals/agda-reals.agda-lib
+# qbs, for the statistical library stats/ only (agda-nn-stats.agda-lib).
+# Its own submodule lib/agda-reals stays empty: the one above is used.
+QBS := lib/qbs/qbs.agda-lib
 
 # Type-checking must fit in 4GB of heap; each module should check in
 # under a minute (see `make profile`).
@@ -23,10 +26,17 @@ $(LIBS): $(HOME)/.agda/libraries $(REALS)
 $(REALS):
 	git submodule update --init lib/agda-reals
 
-.PHONY: check profile layout upstream docs-check test-harness clean
+$(QBS):
+	git submodule update --init lib/qbs
+
+.PHONY: check check-stats profile layout upstream docs-check test-harness clean
 
 check: $(LIBS)
 	$(CHECK) src/AgdaNN/Everything.agda -- $(AGDA)
+
+# The statistical library, with the part of qbs that it imports.
+check-stats: $(LIBS) $(QBS)
+	$(CHECK) $$(find stats/Stats -name '*.agda' | sort) -- $(AGDA)
 
 # Per-module type-checking times, this library from scratch.
 profile: $(LIBS)
@@ -52,4 +62,4 @@ test-harness:
 	python3 -I test/layout_test.py
 
 clean:
-	rm -rf build _build
+	rm -rf build _build stats/_build

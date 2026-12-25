@@ -10,6 +10,8 @@ of modules is complete (`make layout`; seconds, no Agda).
      Whatever starts like a standard library module is taken for one,
      unless agda-reals has it: Agda reports the names that do not exist.
   3. `AgdaNN.Everything` imports every other module.
+  4. The modules of stats are `Stats.*`; they may also import qbs's
+     `QBS.*` and each other.  Nothing in src may import either.
 
 Usage: test/layout.py   (exit 1 on failure)
 """
@@ -26,6 +28,7 @@ STDLIB = {"Algebra", "Axiom", "Codata", "Data", "Effect", "Function",
 # What the modules under each prefix may import from this repository.
 OWN = {"UAT": {"UAT", "Upstream"}, "Upstream": {"Upstream"}}
 EVERYTHING = "AgdaNN.Everything"
+STATS_OWN = {"Stats", "UAT", "Upstream"}
 
 IMPORT = re.compile(r"(?<![^\s;(){}])import\s+([^\s;(){}]+)")
 
@@ -76,6 +79,18 @@ def verdict(mod, target, own, reals):
     return None
 
 
+def stats_verdict(target, stats, own, reals):
+    """Why a module of stats may not import target, or None."""
+    first = target.split(".")[0]
+    if first == "QBS":
+        return None  # Agda reports the names that do not exist
+    if target in stats:
+        return None
+    if target in own:
+        return None if first in STATS_OWN else "not allowed there"
+    return verdict("UAT", target, {}, reals)
+
+
 def check(root):
     own = modules(root / "src")
     reals = modules(root / "lib/agda-reals/src")
@@ -95,6 +110,14 @@ def check(root):
                     errors.append(f"{mod} imports {t}: {why}")
         elif first != "AgdaNN":
             errors.append(f"{mod}: not under UAT, Upstream or AgdaNN")
+    stats = modules(root / "stats") if (root / "stats").is_dir() else {}
+    for mod, p in stats.items():
+        if not under(mod, "Stats"):
+            errors.append(f"{mod}: in stats, but not under Stats")
+        for t in IMPORT.findall(strip_comments(p.read_text())):
+            why = stats_verdict(t, stats, own, reals)
+            if why:
+                errors.append(f"{mod} imports {t}: {why}")
     listed = set(imports.get(EVERYTHING, []))
     for mod in own:
         if mod != EVERYTHING and mod not in listed:
@@ -112,7 +135,8 @@ def main():
     if errors:
         sys.exit(1)
     print(f"ok: the imports of {len(modules(root / 'src'))} modules, "
-          f"all of them in {EVERYTHING}")
+          f"all of them in {EVERYTHING}, "
+          f"and of {len(modules(root / 'stats'))} in stats")
 
 
 if __name__ == "__main__":
