@@ -24,10 +24,15 @@
 --                      and is not constant, in particular if it is no
 --                      polynomial, and the product of the weights has a right
 --                      inverse: for suitable biases
+--   continuous-pairs, continuous-nonpoly-pairs   σ is only uniformly
+--                      continuous on every interval and not constant (in
+--                      particular no polynomial), and every weight matrix has
+--                      a right inverse: for suitable biases
+--   signed-total       the total order on the signed values that this needs
 --
--- The conclusions of the last three give the box and its corners.  Some
--- hypothesis on the weights is unavoidable: with weights 0 a network
--- is constant.  Completeness of the signed values is Stats.Complete.
+-- The conclusions give the box and its corners.  Some hypothesis on the
+-- weights is unavoidable: with weights 0 a network is constant.
+-- Completeness of the signed values is Stats.Complete.
 ------------------------------------------------------------------------
 
 open import QBS.Classical using (LEM₁; lemOf)
@@ -38,6 +43,7 @@ open import Data.Fin.Base using (Fin; toℕ)
 open import Data.Fin.Properties using (toℕ<n)
 open import Data.Nat.Base using (ℕ) renaming (_<_ to _<ℕ_)
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Data.Sum.Base using (map)
 open import Level using () renaming (suc to lsuc; zero to 0ℓ)
 open import Relation.Binary.PropositionalEquality.Core using (sym; subst; subst₂)
 
@@ -52,7 +58,7 @@ open import QBS.Reals.SignedInstance using (module SignedInstance)
 
 open Bounded (Lebesgue.A (lemOf lem₁)) using (Sg; _≃_; 0S; signedRing; ≃-refl; ≃-trans)
 open SgLinAlg signedRing using (Vec)
-open SignedOrderTotal lem₁ using (_<S_; _#S_)
+open SignedOrderTotal lem₁ using (_<S_; _#S_; ≤S-total; ≤S⇒≯S)
 open SignedTest lem₁ using (SgT; FinT; FinTs)
 open SignedInstance lem₁
   using (isArchimedean) renaming (isOrderedHeytingField to F; isPseudoOrderedLattice to L)
@@ -66,16 +72,22 @@ open import UAT.Net.Deep F L using (Deep)
 open import UAT.Pairs.Bias F L using (weight-product; SameWeights; NonConstant; nonpoly⇒nonconstant)
 open import UAT.Pairs.Jacobian F L using (SlopesAt; jacobian)
 open import UAT.Pairs.Layers F L using (WeightsInvertible)
-open import UAT.Pairs.Network F L using (ImageBox; module ImageBox; Interior; jacobian-image; regular-image; nonconstant-image)
+open import UAT.Pairs.Network F L
+  using (ImageBox; module ImageBox; Interior; jacobian-image; regular-image; nonconstant-image; continuous-image)
 open import UAT.Pairs.Newton F L using (RightInverse)
 open import UAT.Pairs.Strict F L using (Matrix)
 open import Upstream.Continuity.Box F L using (ucᴮ-common; ucᴮ-resp)
+open import Upstream.Continuity.IntermediateValue F L using (TotalOrder)
 
 open import Stats.Complete lem₁ using (signed-complete)
 open import Stats.Pairs.Affine lem₁
   using (InBox; ContainsBox; FromBox; DatumContinuous; ContinuousOn; at; from-diff; res-in; ext-in)
 open import Stats.Pairs.Coordinates lem₁ using (ext; res; ext-toℕ; all-fin)
 open import Stats.Pairs.Theorem lem₁ using (SufficientAt; box-data-pairs-theorem)
+
+-- From lem₁; the continuous case takes it as an argument in src/.
+signed-total : TotalOrder
+signed-total x y = map (≤S⇒≯S {x} {y}) (≤S⇒≯S {y} {x}) (≤S-total x y)
 
 ------------------------------------------------------------------------
 -- Statements
@@ -179,3 +191,14 @@ module _ {p D d : ℕ} (N : Deep p D d) {a b x₀ : Vec p} (inside : ∀ i → (
       nonpoly-pairs : NonPoly σ →
         Σ[ N′ ∈ Deep p D d ] (SameWeights N N′ × PairsBox {a = a} {b} {d} (embed ⟦ N′ ⟧ᵈ⟨ σ ⟩))
       nonpoly-pairs np = nonconstant-pairs (nonpoly⇒nonconstant np)
+
+  module _ {σ : Sg → Sg} (uc : LocallyUC σ) (weights : WeightsInvertible N) where
+
+    continuous-pairs : NonConstant σ →
+      Σ[ N′ ∈ Deep p D d ] (SameWeights N N′ × PairsBox {a = a} {b} {d} (embed ⟦ N′ ⟧ᵈ⟨ σ ⟩))
+    continuous-pairs nc = proj₁ image , proj₁ (proj₂ image) , network-pairs uc (proj₁ image) (proj₂ (proj₂ image))
+      where image = continuous-image isArchimedean signed-complete N interior signed-total uc weights nc
+
+    continuous-nonpoly-pairs : NonPoly σ →
+      Σ[ N′ ∈ Deep p D d ] (SameWeights N N′ × PairsBox {a = a} {b} {d} (embed ⟦ N′ ⟧ᵈ⟨ σ ⟩))
+    continuous-nonpoly-pairs np = continuous-pairs (nonpoly⇒nonconstant np)

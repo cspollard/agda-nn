@@ -28,8 +28,14 @@
 --                      derivative on every interval and is not constant (in
 --                      particular if it is no polynomial), and the product of
 --                      the weights has a right inverse, for suitable biases
+--   continuous-image, continuous-affine, continuous-nonpoly-affine   if σ is
+--                      only uniformly continuous on every interval and not
+--                      constant, the field has a total order, and every
+--                      weight matrix has a right inverse, for suitable biases
+--                      (UAT.Pairs.Onto)
 --
--- Everything is computed; there is no excluded middle.
+-- Everything is computed; there is no excluded middle.  The total order that
+-- the continuous case takes is an argument.
 ------------------------------------------------------------------------
 
 open import Algebra.Core using (Op₁; Op₂)
@@ -66,8 +72,10 @@ open import UAT.Pairs.Embedder F L using (PairSufficient; IsAffine)
 open import UAT.Pairs.Jacobian F L using (SlopesAt; jacobian; slopes; slopes-at; network-box)
 open import UAT.Pairs.Layers F L using (WeightsInvertible; weights⇒layers; layers⇒inverse)
 open import UAT.Pairs.Newton F L using (RightInverse; BoxNear)
+open import UAT.Pairs.Onto F L using (onto-box; continuous⇒onto; locally-cong)
 open import UAT.Pairs.Strict F L using (ball-inside)
 open import Upstream.Continuity.Box F L using (common-ℕ)
+open import Upstream.Continuity.IntermediateValue F L using (TotalOrder)
 
 ------------------------------------------------------------------------
 -- Statements
@@ -177,3 +185,22 @@ module _ (arch : IsArchimedean) (CC : IsCauchyComplete) {p D d : ℕ} (N : Deep 
       nonpoly-affine : NonPoly σ → Σ[ N′ ∈ Deep p D d ] (SameWeights N N′ ×
         Σ[ box ∈ ImageBox p l₀ u₀ d ⟦ N′ ⟧ᵈ⟨ σ ⟩ ] PairsAffine box)
       nonpoly-affine np = nonconstant-affine (nonpoly⇒nonconstant np)
+
+  -- For the given weights and some biases, with σ only continuous.
+  module _ (total : TotalOrder) {σ : Op₁ A} (uc : LocallyUC σ) (weights : WeightsInvertible N) where
+
+    continuous-image : NonConstant σ → Σ[ N′ ∈ Deep p D d ] (SameWeights N N′ × ImageBox p l₀ u₀ d ⟦ N′ ⟧ᵈ⟨ σ ⟩)
+    continuous-image nc = proj₁ biased , proj₁ (proj₂ biased) , near⇒image (proj₂ radius) (proj₂ (proj₂ biased))
+      where
+      radius = interior-radius arch inside
+      biased = onto-box arch CC (locally-cong arch uc) (continuous⇒onto arch CC total uc nc) N weights x₀ (proj₁ radius)
+
+    continuous-affine : NonConstant σ → Σ[ N′ ∈ Deep p D d ] (SameWeights N N′ ×
+      Σ[ box ∈ ImageBox p l₀ u₀ d ⟦ N′ ⟧ᵈ⟨ σ ⟩ ] PairsAffine box)
+    continuous-affine nc = proj₁ image , proj₁ (proj₂ image) , proj₂ (proj₂ image) ,
+      image⇒affine arch (network-uc arch uc (proj₁ image) l₀ u₀) (proj₂ (proj₂ image))
+      where image = continuous-image nc
+
+    continuous-nonpoly-affine : NonPoly σ → Σ[ N′ ∈ Deep p D d ] (SameWeights N N′ ×
+      Σ[ box ∈ ImageBox p l₀ u₀ d ⟦ N′ ⟧ᵈ⟨ σ ⟩ ] PairsAffine box)
+    continuous-nonpoly-affine np = continuous-affine (nonpoly⇒nonconstant np)

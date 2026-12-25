@@ -28,6 +28,7 @@ in Agda that they are universal approximators.
 | `joined-affine`, `network-affine` | `UAT.Pairs.Connected` | The same if the image only contains a box and the data are joined to it by chains of small steps, for example the data in a box of inputs of a uniformly continuous network |
 | `strict⇒box` | `UAT.Pairs.Newton` | A map that is strictly differentiable at a point, with a derivative that has a right inverse, sends every neighbourhood of the point onto a box, with a section (Newton's iteration; needs Cauchy completeness) |
 | `jacobian-affine`, `regular-affine`, `nonpoly-affine` | `UAT.Pairs.Network` | The image of a deep network contains a box, and sufficiency on sets of size 2 determines an affine statistic on the inputs sent into it. For general activations: if the Jacobian has a right inverse at one interior input; if σ′ vanishes nowhere and every weight matrix has a right inverse; or, for suitable biases, if σ is differentiable and no polynomial and the product of the weights has a right inverse |
+| `continuous-affine` | `UAT.Pairs.Network` | The same for a σ that is only continuous and not constant, for example ReLU, for suitable biases, if every weight matrix has a right inverse. Assumes a total order (excluded middle) for the exact intermediate value theorem |
 | `wl-converse` | `UAT.Graph.GridNet` | A target with a modulus for colour refinement (1-WL) is approximated by message-passing targets |
 | `relu-transformer-equivariant` | `UAT.Transformer.Equivariant` | Transformers are universal for equivariant targets |
 | `relu-transformer-pos` | `UAT.Transformer.Positional` | With one-hot positions, for all targets on sequences of fixed length |
@@ -55,8 +56,10 @@ networks of any widths and depth with general activations: for the given
 biases if the Jacobian at one interior input has a right inverse
 (`jacobian-pairs`), and for suitable biases if the activation is
 differentiable and no polynomial and the product of the weights has a right
-inverse (`nonpoly-pairs`). `Stats.Pairs.Logistic` is a concrete case, the
-logistic function. Nothing in `src/` depends on
+inverse (`nonpoly-pairs`). If every weight matrix has a right inverse, an
+activation that is only continuous and not constant is enough, again for
+suitable biases (`continuous-pairs`). Concrete cases: the logistic function
+(`Stats.Pairs.Logistic`) and ReLU (`Stats.Pairs.ReLU`). Nothing in `src/` depends on
 it, so users of `agda-nn` do not need qbs.
 
 ## Requirements

@@ -306,6 +306,19 @@ activations.** The hypothesis of the PAIRS theorem on the image, for
   `Stats.Pairs.Logistic` has the case of the logistic function, and an
   instance that meets every hypothesis (identity weights, any depth and
   width, the output of the network as the statistic).
+- *Activations that are only continuous* (`UAT.Pairs.Onto`), such as ReLU:
+  σ uniformly continuous on every interval and not constant, and every weight
+  matrix with a right inverse (more than for a differentiable σ, where the
+  product suffices); biases chosen by the theorem. σ maps arbitrarily small
+  intervals onto intervals (`continuous⇒onto`): on a fine grid some
+  neighbouring points have different values, and σ takes every value between.
+  Then layer by layer (`onto-box`): the bias puts every pre-activation at the
+  centre of such an interval. The exact intermediate value theorem
+  (`total-ivt` in `Upstream.Continuity.IntermediateValue`) needs a total
+  order, an argument in `src/` and from `lem₁` in `stats/`. `onto-box` itself
+  asks only for `LocallyOnto`, so a constructive proof of that, as for a
+  strictly monotone σ, can replace it. Corollaries: `continuous-affine`,
+  `continuous-pairs`, and `Stats.Pairs.ReLU` with an instance.
 
 *Not proved.* (1) That a given trained network satisfies the hypotheses:
 they are on its weights, or on its Jacobian at one input, and with weights 0
@@ -313,20 +326,29 @@ they fail. For a σ whose slope can vanish, the biases are chosen by
 the theorem; for given biases use `jacobian-pairs`. (2) An embedding of
 dimension larger than the input: the Jacobian then has no right inverse, and
 a smooth image contains no box. The same holds if some hidden layer is
-narrower than the embedding. (3) A σ that is only continuous (next steps,
-0). (4) Merely generic weights: that the Jacobian has a right inverse for
+narrower than the embedding. (3) A σ that is only continuous, if just the
+product of the weights has a right inverse. (4) Merely generic weights: that the Jacobian has a right inverse for
 almost all weights is not stated. (5) An instance for the compiled networks.
 
 **Next steps** (all open; details in §4 and §5):
-0. *PAIRS for networks, what is left.* For every differentiable
-   non-polynomial σ the image of a network contains a box, for suitable biases
-   and if the product of its weights has a right inverse (above). Open: (a) a σ that is
-   only continuous and not constant, layer by layer, if every weight matrix
-   has a right inverse: by the intermediate value theorem σ maps some interval
-   onto one, which would replace the slope. The section needs exact preimages,
-   so excluded middle, or a σ strictly monotone on that interval
-   (agda-reals' exact theorem). (b) Deep sets whose embedder is trained together with
-   the readout: apply the theorem to the embedder part of `SetNetᵈ`.
+0. *PAIRS for networks, what is left.* The theorems above say when a given
+   embedder that is exactly sufficient at size 2 is so at every size. For a
+   network that is a strong hypothesis: it makes the statistic affine in the
+   embedding, so for ReLU piecewise linear. Open, in this order:
+   (a) *Large networks are nearly sufficient.* For a uniformly continuous
+   statistic with k coordinates on a box and every ε there is a ReLU network
+   with k outputs within ε of it (`relu-uat-box-log`, one network per
+   coordinate, `stackᵈ`), so the mean of its outputs over a data set is within
+   ε of the mean statistic, for every size N at once. In `stats/`, bound the
+   posteriors: the error of the log-likelihood is at most N ε times the ℓ¹ norm
+   of η, and qbs's `ExpSieve` turns a sup-norm error into KL. No deep-sets
+   theorem is needed; that one is for a fixed N, with a latent dimension that
+   grows with N.
+   (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
+   approximate form of PAIRS: needs a stability version of Cauchy's equation on
+   a box (Hyers–Ulam), which agda-reals does not have.
+   (c) Deep sets whose embedder is trained together with the readout: apply the
+   theorem to the embedder part of `SetNetᵈ`.
 1. *Any non-polynomial activation, for every architecture* (§4, phase 9).
    It is proved for one hidden layer (`leshno`). Deep networks have the
    transfer but not the corollary; deep sets, graph networks and
@@ -445,6 +467,8 @@ UAT
 │   │                    and no slope vanishes                             (done)
 │   ├── Bias             or, for suitable biases, if σ is not constant and
 │   │                    the product of the weights has one                (done)
+│   ├── Onto             or, for suitable biases, if σ is only continuous and
+│   │                    not constant and every weight matrix has one       (done)
 │   └── Network          the affine statistic for deep networks            (done)
 ├── PL                   piecewise-linear functions
 │   ├── Interval         interpolation by ramps on a grid of step 1/[1+ M ];

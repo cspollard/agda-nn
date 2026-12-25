@@ -65,6 +65,7 @@ import UAT.Pairs.Jacobian
 import UAT.Pairs.Layers
 import UAT.Pairs.Network
 import UAT.Pairs.Newton
+import UAT.Pairs.Onto
 import UAT.Pairs.Strict
 import UAT.Poly.Bernstein
 import UAT.Poly.Ryser
@@ -85,6 +86,7 @@ import UAT.Transformer.Width
 import Upstream.Complete
 import Upstream.Complete.Suprema
 import Upstream.Continuity.Box
+import Upstream.Continuity.IntermediateValue
 import Upstream.Derivative.MeanValue
 import Upstream.Derivative.Primitive
 import Upstream.Derivative.Riemann

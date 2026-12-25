@@ -42,30 +42,36 @@ the names under "Used by" and "Proposals" are modules of agda-mlir
 
 | Name | Staged in | Target in agda-reals | Used by | Notes |
 |---|---|---|---|---|
-| `*1/[1+]-⊗≤` | `Upstream.Field.Modulus` | `Data.Real.Abstract.Field.Modulus` | `UAT.Act.Transfer`, `UAT.Act.Sigmoidal`, `UAT.Act.ReLULike` | c ≤ k ⇒ c · 1/[1+ n ⊗ k ] ≤ 1/[1+ n ]: a quantity bounded by a natural number is made small by the modulus n ⊗ k |
+| `*1/[1+]-⊗≤` | `Upstream.Field.Modulus` | `Data.Real.Abstract.Field.Modulus` | `UAT.Act.Transfer`, `UAT.Act.Sigmoidal`, `UAT.Act.ReLULike`, `Upstream.Continuity.IntermediateValue` | c ≤ k ⇒ c · 1/[1+ n ⊗ k ] ≤ 1/[1+ n ]: a quantity bounded by a natural number is made small by the modulus n ⊗ k |
 | `mvi-ε` | `Upstream.Derivative.MeanValue` | `Data.Real.Abstract.Derivative.Theorems` | `mvi` | IsDerivative l u g g′, ∣ g′ ∣ ≤ M on [ l , u ], x ≤ y there ⇒ ∣ g y − g x ∣ ≤ (M + 1/[1+ n ]) · (y − x), for every n; by induction on a grid, as in `Derivative.Increasing` |
 | `mvi` | `Upstream.Derivative.MeanValue` | `Data.Real.Abstract.Derivative.Theorems` | `UAT.Act.DiffEst` (through `mvi-abs`) | the mean-value inequality ∣ g y − g x ∣ ≤ M · (y − x): the ε is dropped by the Archimedean property; agda-reals has only the local `derivative⇒lip` |
 | `mvi-abs` | `Upstream.Derivative.MeanValue` | `Data.Real.Abstract.Derivative.Theorems` | `UAT.Act.DiffEst` | ∣ g y − g x ∣ ≤ M · ∣ y − x ∣ for any x, y ∈ [ l , u ] (¬¬ split on the order) |
 | `antiderivative` | `Upstream.Derivative.Primitive` | `Data.Real.Abstract.Derivative.Theorems` | `UAT.Act.Smoothing` | Archimedean, Cauchy-complete: l < u and `IsUniformlyContinuous l u f` give G, respecting ≈, with `IsDerivative l u G f`; the limit of piecewise-linear primitives of step approximations (ramps `(z ⊔ 0) ⊓ h`), Cauchy by the local estimate and `Local.global` (a local Lipschitz bound is global; the grid induction of `mvi-ε`, refactored out of it) |
 | `≤-lim` | `Upstream.Derivative.Primitive` | `Data.Real.Abstract.Archimedean` | `antiderivative` | x ≤ y + (1/[1+ j ] + 1/[1+ j ]) for every j ≥ J ⇒ x ≤ y |
 | `riemann-est` | `Upstream.Derivative.Riemann` | `Data.Real.Abstract.Derivative.Theorems` | `UAT.Act.Smoothing` | `IsDerivative p q Q Q′`, n points x + c τ in [ p , q ] with ∣ τ ∣ ≤ 1/[1+ ω m ] ⇒ ∣ (Q (x + n τ) − Q x) − τ Σ_{c<n} Q′ (x + c τ) ∣ ≤ n · (1/[1+ m ] · ∣ τ ∣): a Riemann sum of the derivative approximates the increment (telescoping the cell estimates) |
-| `Within-all⇒≈` | `Upstream.Complete` | `Data.Real.Abstract.Complete` | `UAT.Graph.WL` (`mp-wl`) | in an Archimedean field, x within every 1/(n+1) of y ⇒ x ≈ y |
+| `Within-all⇒≈` | `Upstream.Complete` | `Data.Real.Abstract.Complete` | `UAT.Graph.WL` (`mp-wl`), `Upstream.Continuity.IntermediateValue` | in an Archimedean field, x within every 1/(n+1) of y ⇒ x ≈ y |
 | `ucᴮ-resp` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Affine` | Archimedean: a function uniformly continuous on a box takes ≈ values at points of the box that are ≈ on the first d coordinates |
 | `common-ℕ` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected`, `ucᴮ-common`, `gridᴮ-fine` | for finitely many i < d, a natural number serving each i gives one serving all, if a larger one serves too |
 | `ucᴮ-common` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | finitely many functions uniformly continuous on a box have a common modulus |
-| `gridᴮ` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | the points x + j/(1+K) · (y − x) of the segment from x to y |
-| `gridᴮ-start` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | the point j = 0 is ≈ x |
-| `gridᴮ-end` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | the point j = 1+K is ≈ y |
-| `gridᴮ-∈` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | the points with j ≤ 1+K lie in any box containing x and y |
-| `gridᴮ-fine` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | Archimedean: for every m one K makes consecutive points of all such segments in a box 1/[1+ m ]-close |
-| `Σ-weighted≤` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Act.Transfer`, `UAT.Pairs.Strict`, `UAT.Pairs.Newton` | Σ ∣ w i ∣ ≤ C and ∣ v i ∣ ≤ t ⇒ ∣ Σ w i · v i ∣ ≤ C · t |
-| `rows-bounded` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Pairs.Strict`, `UAT.Pairs.Newton` | Archimedean: one natural number bounds the ℓ¹ norms of the first d rows of a matrix; uses `common-ℕ` |
-| `choose<` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Pairs.Newton`, `UAT.Pairs.Layers` | a value with a property for every i < p gives a sequence of them |
-| `halves` | `Upstream.Series.Geometric` | `Data.Real.Abstract.Series.Convergence` | `UAT.Pairs.Newton` | 2⁻ⁿ, as 1/[1+ idx n ] with `idx` of `Inverse.Approx` |
-| `halves≤` | `Upstream.Series.Geometric` | `Data.Real.Abstract.Series.Convergence` | `UAT.Pairs.Newton` | 2⁻ⁿ ≤ 1/[1+ n ] |
-| `geometric-limit` | `Upstream.Series.Geometric` | `Data.Real.Abstract.Series.Convergence` | `UAT.Pairs.Newton` | Archimedean, Cauchy complete: ∣ s (n+1) − s n ∣ ≤ C · 2⁻ⁿ gives a limit l with ∣ s n − l ∣ ≤ 2C · 2⁻ⁿ |
+| `gridᴮ` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected`, `UAT.Pairs.Onto` | the points x + j/(1+K) · (y − x) of the segment from x to y |
+| `gridᴮ-start` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected`, `UAT.Pairs.Onto` | the point j = 0 is ≈ x |
+| `gridᴮ-end` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected`, `UAT.Pairs.Onto` | the point j = 1+K is ≈ y |
+| `gridᴮ-∈` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected`, `UAT.Pairs.Onto` | the points with j ≤ 1+K lie in any box containing x and y |
+| `gridᴮ-fine` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected`, `UAT.Pairs.Onto` | Archimedean: for every m one K makes consecutive points of all such segments in a box 1/[1+ m ]-close |
+| `Σ-weighted≤` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Act.Transfer`, `UAT.Pairs.Strict`, `UAT.Pairs.Newton`, `UAT.Pairs.Onto` | Σ ∣ w i ∣ ≤ C and ∣ v i ∣ ≤ t ⇒ ∣ Σ w i · v i ∣ ≤ C · t |
+| `rows-bounded` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Pairs.Strict`, `UAT.Pairs.Newton`, `UAT.Pairs.Onto` | Archimedean: one natural number bounds the ℓ¹ norms of the first d rows of a matrix; uses `common-ℕ` |
+| `choose<` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Pairs.Newton`, `UAT.Pairs.Layers`, `UAT.Pairs.Onto` | a value with a property for every i < p gives a sequence of them |
+| `halves` | `Upstream.Series.Geometric` | `Data.Real.Abstract.Series.Convergence` | `UAT.Pairs.Newton`, `Upstream.Continuity.IntermediateValue` | 2⁻ⁿ, as 1/[1+ idx n ] with `idx` of `Inverse.Approx` |
+| `halves≤` | `Upstream.Series.Geometric` | `Data.Real.Abstract.Series.Convergence` | `UAT.Pairs.Newton`, `Upstream.Continuity.IntermediateValue` | 2⁻ⁿ ≤ 1/[1+ n ] |
+| `geometric-limit` | `Upstream.Series.Geometric` | `Data.Real.Abstract.Series.Convergence` | `UAT.Pairs.Newton`, `Upstream.Continuity.IntermediateValue` | Archimedean, Cauchy complete: ∣ s (n+1) − s n ∣ ≤ C · 2⁻ⁿ gives a limit l with ∣ s n − l ∣ ≤ 2C · 2⁻ⁿ |
 | `derivative-cong` | `Upstream.Derivative.Slope` | `Data.Real.Abstract.Derivative.Theorems` | `nonzero-slope` | a function with a derivative on an interval respects ≈ there |
 | `nonzero-slope` | `Upstream.Derivative.Slope` | `Data.Real.Abstract.Derivative.Theorems` | `UAT.Pairs.Bias` | Archimedean: a derivative on [ l , u ] and f x # f y there give a point s with f′ s # 0 (cotransitivity on the increments of a grid); uses `gridᴮ` |
+| `uc-cong` | `Upstream.Continuity.IntermediateValue` | `Data.Real.Abstract.Continuity` | `UAT.Pairs.Onto` | Archimedean: a function uniformly continuous on [ l , u ] takes ≈ values at points of it that are ≈ (the interval form of `ucᴮ-resp`) |
+| `uc-restrict` | `Upstream.Continuity.IntermediateValue` | `Data.Real.Abstract.Continuity` | `UAT.Pairs.Onto` | uniform continuity on an interval gives it on every interval inside |
+| `uc-negate` | `Upstream.Continuity.IntermediateValue` | `Data.Real.Abstract.Continuity` | `total-ivt⁻` | the negation of a uniformly continuous function is uniformly continuous |
+| `TotalOrder` | `Upstream.Continuity.IntermediateValue` | `Data.Real.Abstract.Inverse.Approx` | `total-ivt`, `UAT.Pairs.Onto` | the statement ∀ x y → (x ≤ y) ⊎ (y ≤ x), always taken as an argument |
+| `total-ivt` | `Upstream.Continuity.IntermediateValue` | `Data.Real.Abstract.Inverse.Approx` | `UAT.Pairs.Onto` | Archimedean, Cauchy-complete, total order: f uniformly continuous on [ l , u ] and f l ≤ c ≤ f u give x there with f x ≈ c, by bisection and `geometric-limit` |
+| `total-ivt⁻` | `Upstream.Continuity.IntermediateValue` | `Data.Real.Abstract.Inverse.Approx` | `UAT.Pairs.Onto` | the same for f u ≤ c ≤ f l |
 | `HasSuprema` | `Upstream.Complete.Suprema` | `Data.Real.Abstract.Complete` | `shift-suprema` | the statement: every increasing sequence with an upper bound has a least one |
 | `HasSuprema⁺` | `Upstream.Complete.Suprema` | `Data.Real.Abstract.Complete` | `Stats.Complete` | the same for sequences of non-negative numbers |
 | `shift-suprema` | `Upstream.Complete.Suprema` | `Data.Real.Abstract.Complete` | `sup⇒complete` | the second gives the first |
