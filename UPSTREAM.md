@@ -58,6 +58,18 @@ the names under "Used by" and "Proposals" are modules of agda-mlir
 | `gridᴮ-end` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | the point j = 1+K is ≈ y |
 | `gridᴮ-∈` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | the points with j ≤ 1+K lie in any box containing x and y |
 | `gridᴮ-fine` | `Upstream.Continuity.Box` | `Data.Real.Abstract.Continuity.Box` | `UAT.Pairs.Connected` | Archimedean: for every m one K makes consecutive points of all such segments in a box 1/[1+ m ]-close |
+| `Σ-weighted≤` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Act.Transfer`, `UAT.Pairs.Strict`, `UAT.Pairs.Newton` | Σ ∣ w i ∣ ≤ C and ∣ v i ∣ ≤ t ⇒ ∣ Σ w i · v i ∣ ≤ C · t |
+| `rows-bounded` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Pairs.Strict`, `UAT.Pairs.Newton` | Archimedean: one natural number bounds the ℓ¹ norms of the first d rows of a matrix; uses `common-ℕ` |
+| `choose<` | `Upstream.Series.Base` | `Data.Real.Abstract.Series.Base` | `UAT.Pairs.Newton`, `UAT.Pairs.Layers` | a value with a property for every i < p gives a sequence of them |
+| `halves` | `Upstream.Series.Geometric` | `Data.Real.Abstract.Series.Convergence` | `UAT.Pairs.Newton` | 2⁻ⁿ, as 1/[1+ idx n ] with `idx` of `Inverse.Approx` |
+| `halves≤` | `Upstream.Series.Geometric` | `Data.Real.Abstract.Series.Convergence` | `UAT.Pairs.Newton` | 2⁻ⁿ ≤ 1/[1+ n ] |
+| `geometric-limit` | `Upstream.Series.Geometric` | `Data.Real.Abstract.Series.Convergence` | `UAT.Pairs.Newton` | Archimedean, Cauchy complete: ∣ s (n+1) − s n ∣ ≤ C · 2⁻ⁿ gives a limit l with ∣ s n − l ∣ ≤ 2C · 2⁻ⁿ |
+| `derivative-cong` | `Upstream.Derivative.Slope` | `Data.Real.Abstract.Derivative.Theorems` | `nonzero-slope` | a function with a derivative on an interval respects ≈ there |
+| `nonzero-slope` | `Upstream.Derivative.Slope` | `Data.Real.Abstract.Derivative.Theorems` | `UAT.Pairs.Bias` | Archimedean: a derivative on [ l , u ] and f x # f y there give a point s with f′ s # 0 (cotransitivity on the increments of a grid); uses `gridᴮ` |
+| `HasSuprema` | `Upstream.Complete.Suprema` | `Data.Real.Abstract.Complete` | `shift-suprema` | the statement: every increasing sequence with an upper bound has a least one |
+| `HasSuprema⁺` | `Upstream.Complete.Suprema` | `Data.Real.Abstract.Complete` | `Stats.Complete` | the same for sequences of non-negative numbers |
+| `shift-suprema` | `Upstream.Complete.Suprema` | `Data.Real.Abstract.Complete` | `sup⇒complete` | the second gives the first |
+| `sup⇒complete` | `Upstream.Complete.Suprema` | `Data.Real.Abstract.Complete` | `Stats.Complete` | `HasSuprema⁺` gives `IsCauchyComplete`; needs the lattice (running maxima), which the target module does not have as a parameter |
 
 ## Proposals
 

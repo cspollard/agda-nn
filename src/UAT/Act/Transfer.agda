@@ -54,8 +54,9 @@ open import Data.Real.Abstract.Field.Abs F L
 open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈)
 open import Data.Real.Abstract.Lattice.Properties L using (⊔-lub)
 open import Data.Real.Abstract.Series.Base F L
-  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-nonneg; Σ-mono<; Σ-∣∣≤; Σ-*ʳ; Σ--; Σ-single≤; δ; Σ-δ)
+  using (Σ[<_]_; Σ-cong<; Σ-cong; Σ-nonneg; Σ--; Σ-single≤; δ; Σ-δ)
 open import Upstream.Field.Modulus F using (*1/[1+]-⊗≤)
+open import Upstream.Series.Base F L using (Σ-weighted≤)
 
 open import UAT.Base F L
 open import UAT.Net.Shallow F L using (Shallow; ⟦_⟧ˢ; relu; ReLU-UAT)
@@ -99,12 +100,7 @@ b≤β {m} {k} A′ j j<k =
 -- A weighted sum of bounded values.
 Σ-bound : ∀ (W v : ℕ → A) m {S} → 0# ≤ S → (∀ i → i ℕ.< m → ∣ v i ∣ ≤ S) →
           ∣ Σ[< m ] (λ i → W i * v i) ∣ ≤ ((Σ[< m ] λ i → ∣ W i ∣) * S)
-Σ-bound W v m {S} 0≤S hv =
-  ≤-trans (Σ-∣∣≤ (λ i → W i * v i) m)
-  (≤-trans (Σ-mono< {λ i → ∣ W i * v i ∣} {λ i → ∣ W i ∣ * S} m
-                    (λ i i<m → ≤-respˡ-≈ (sym (∣x*y∣≈∣x∣*∣y∣ (W i) (v i)))
-                                         (*-mono-≤ˡ (0≤∣x∣ (W i)) (hv i i<m))))
-           (≤-respʳ-≈ (Σ-*ʳ S (λ i → ∣ W i ∣) m) ≤-refl))
+Σ-bound W v m = Σ-weighted≤ m ≤-refl
 
 aff-bound : ∀ {m k} (A′ : Affine m k) y {S} j → j ℕ.< k → 0# ≤ S →
             (∀ i → i ℕ.< m → ∣ y i ∣ ≤ S) → ∣ aff A′ y j ∣ ≤ ((ρ A′ * S) + β A′)

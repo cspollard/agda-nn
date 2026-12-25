@@ -6,6 +6,7 @@
 module AgdaNN.Everything where
 
 import UAT.Act.Base
+import UAT.Act.Continuity
 import UAT.Act.Diff
 import UAT.Act.DiffEst
 import UAT.Act.ELU
@@ -14,6 +15,7 @@ import UAT.Act.Gated
 import UAT.Act.Layer
 import UAT.Act.Leshno
 import UAT.Act.Logistic
+import UAT.Act.LogisticSmooth
 import UAT.Act.Piecewise
 import UAT.Act.ReLULike
 import UAT.Act.Rescale
@@ -56,8 +58,14 @@ import UAT.PL.Interval
 import UAT.PL.Lattice
 import UAT.PL.Product
 import UAT.Pairs.Affine
+import UAT.Pairs.Bias
 import UAT.Pairs.Connected
 import UAT.Pairs.Embedder
+import UAT.Pairs.Jacobian
+import UAT.Pairs.Layers
+import UAT.Pairs.Network
+import UAT.Pairs.Newton
+import UAT.Pairs.Strict
 import UAT.Poly.Bernstein
 import UAT.Poly.Ryser
 import UAT.ReLU.Box
@@ -75,8 +83,12 @@ import UAT.Transformer.Positional
 import UAT.Transformer.Target
 import UAT.Transformer.Width
 import Upstream.Complete
+import Upstream.Complete.Suprema
 import Upstream.Continuity.Box
 import Upstream.Derivative.MeanValue
 import Upstream.Derivative.Primitive
 import Upstream.Derivative.Riemann
+import Upstream.Derivative.Slope
 import Upstream.Field.Modulus
+import Upstream.Series.Base
+import Upstream.Series.Geometric

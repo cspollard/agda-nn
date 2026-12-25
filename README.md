@@ -26,6 +26,8 @@ in Agda that they are universal approximators.
 | `pair⇒affine` | `UAT.Pairs.Affine` | A uniformly continuous g on a box, with g(y₁) + g(y₂) depending only on y₁ + y₂, is affine |
 | `embedder-affine` | `UAT.Pairs.Embedder` | An embedder whose image is a box and which is sufficient on sets of size 2 determines an affine statistic (the embedder half of PAIRS; Wehenkel, Kagan, Heinrich and Pollard, 2026) |
 | `joined-affine`, `network-affine` | `UAT.Pairs.Connected` | The same if the image only contains a box and the data are joined to it by chains of small steps, for example the data in a box of inputs of a uniformly continuous network |
+| `strict⇒box` | `UAT.Pairs.Newton` | A map that is strictly differentiable at a point, with a derivative that has a right inverse, sends every neighbourhood of the point onto a box, with a section (Newton's iteration; needs Cauchy completeness) |
+| `jacobian-affine`, `regular-affine`, `nonpoly-affine` | `UAT.Pairs.Network` | The image of a deep network contains a box, and sufficiency on sets of size 2 determines an affine statistic on the inputs sent into it. For general activations: if the Jacobian has a right inverse at one interior input; if σ′ vanishes nowhere and every weight matrix has a right inverse; or, for suitable biases, if σ is differentiable and no polynomial and the product of the weights has a right inverse |
 | `wl-converse` | `UAT.Graph.GridNet` | A target with a modulus for colour refinement (1-WL) is approximated by message-passing targets |
 | `relu-transformer-equivariant` | `UAT.Transformer.Equivariant` | Transformers are universal for equivariant targets |
 | `relu-transformer-pos` | `UAT.Transformer.Positional` | With one-hot positions, for all targets on sequences of fixed length |
@@ -48,7 +50,13 @@ sufficient on sets of every size, if its values fill a box and the
 statistic is uniformly continuous in them. The values need only contain a
 box if the data are connected (`connected-pairs-theorem`), as when they
 are a box of inputs on which the embedder is uniformly continuous
-(`box-data-pairs-theorem`). Nothing in `src/` depends on
+(`box-data-pairs-theorem`). `Stats.Pairs.Network` proves this for deep
+networks of any widths and depth with general activations: for the given
+biases if the Jacobian at one interior input has a right inverse
+(`jacobian-pairs`), and for suitable biases if the activation is
+differentiable and no polynomial and the product of the weights has a right
+inverse (`nonpoly-pairs`). `Stats.Pairs.Logistic` is a concrete case, the
+logistic function. Nothing in `src/` depends on
 it, so users of `agda-nn` do not need qbs.
 
 ## Requirements
@@ -93,7 +101,7 @@ Before every commit the checklist in
 | `src/Upstream/` | Lemmas staged for agda-reals ([UPSTREAM.md](UPSTREAM.md)), in modules mirroring their targets |
 | `src/AgdaNN/Everything.agda` | Imports every module |
 | `lib/agda-reals/` | Submodule: constructive reals and abstract real structures |
-| `stats/Stats/` | The library `agda-nn-stats` (`stats/agda-nn-stats.agda-lib`): the PAIRS theorem (`Pairs/`) |
+| `stats/Stats/` | The library `agda-nn-stats` (`stats/agda-nn-stats.agda-lib`): the PAIRS theorem (`Pairs/`), and the Cauchy completeness of qbs's signed values (`Complete`) |
 | `lib/qbs/` | Submodule for `stats/`: quasi-Borel spaces, measures and statistics |
 | `test/`, `scripts/` | The checks behind the make targets |
 

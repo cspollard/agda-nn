@@ -269,23 +269,64 @@ It applies `joined-affine` to ⟨η(θ₀) − η(θ₁), tstar⟩ for each pair
 parameters, at qbs's signed values, and qbs's `PosteriorContrast` passes
 between posteriors and those products. Excluded middle is a hypothesis
 (`lem₁`), as everywhere in qbs. Open: sufficiency under one fixed prior
-only; a trained network as the embedder, where that its image contains a
-box remains to be shown. `make check-stats` is separate from `make check`.
+only. `make check-stats` is separate from `make check`.
+
+**The image of a network contains a box (2026-12-25), for general
+activations.** The hypothesis of the PAIRS theorem on the image, for
+`Deep` networks of any widths and depth; nothing is specific to ReLU.
+- *The criterion* (`UAT.Pairs.Newton`). If a map φ is strictly
+  differentiable at x₀ (∣ (φ x − φ y) − J (x − y) ∣ ≤ ∣ x − y ∣/(n+1) for x, y
+  near x₀) and J has a right inverse, the image under φ of every
+  neighbourhood of x₀ contains a box, with a section (`strict⇒box`). The
+  iteration x ↦ x + R (y − φ x) halves the residual at each step, so this
+  needs an Archimedean Cauchy-complete field. An error of c ∣ x − y ∣ with
+  ‖R‖ c ≤ 1/2 suffices (`approx⇒box`).
+- *Networks* (`UAT.Pairs.Jacobian`, `network-box`). It suffices that σ has a
+  slope at each pre-activation of x₀ (`SlopesAt`; kinks elsewhere do no
+  harm) and that the Jacobian, the
+  product of the weights and the slopes, has a right inverse.
+- *Which networks.* (a) `UAT.Pairs.Layers`: every weight matrix has a right
+  inverse and every slope is apart from 0; if σ′ vanishes nowhere (as for
+  logistic) this holds at every input and for all biases. (b)
+  `UAT.Pairs.Bias`: σ has a derivative on every interval and is not constant
+  (in particular `NonPoly σ`), and the product of the weights has a right
+  inverse; then there are biases, for the same weights, that send x₀ to a
+  point where σ has slope s # 0 in every unit, so the Jacobian is a power
+  of s times the product (`nonpoly-box`). That σ′ be continuous is no
+  hypothesis: agda-reals' `IsDerivative` is uniform and implies it.
+- *PAIRS*. `UAT.Pairs.Network` has the affine statistic (`jacobian-affine`,
+  `regular-affine`, `nonconstant-affine`, `nonpoly-affine`), and
+  `Stats.Pairs.Network` the theorem for exponential families
+  (`jacobian-pairs`, `regular-pairs`, `nonconstant-pairs`, `nonpoly-pairs`).
+  The data are the inputs in a box with x₀ in its interior. The conclusion
+  is a box [l, u] of embeddings such that, if the statistic is
+  uniformly continuous in the embedding on the inputs sent into [l, u],
+  sufficiency at size 2 gives it at every size, on all the data.
+  `Stats.Complete` proves that qbs's signed values are Cauchy complete.
+  `Stats.Pairs.Logistic` has the case of the logistic function, and an
+  instance that meets every hypothesis (identity weights, any depth and
+  width, the output of the network as the statistic).
+
+*Not proved.* (1) That a given trained network satisfies the hypotheses:
+they are on its weights, or on its Jacobian at one input, and with weights 0
+they fail. For a σ whose slope can vanish, the biases are chosen by
+the theorem; for given biases use `jacobian-pairs`. (2) An embedding of
+dimension larger than the input: the Jacobian then has no right inverse, and
+a smooth image contains no box. The same holds if some hidden layer is
+narrower than the embedding. (3) A σ that is only continuous (next steps,
+0). (4) Merely generic weights: that the Jacobian has a right inverse for
+almost all weights is not stated. (5) An instance for the compiled networks.
 
 **Next steps** (all open; details in §4 and §5):
-0. *The image of a network contains a box, for general activations*, the
-   hypothesis of the PAIRS theorem that is left to show for networks. Some
-   condition on the weights is needed for every activation: with weights 0 a
-   network is constant. (a) If the embedder is strictly approximated near an
-   input x₀ by a linear map J (error at most c·∣x − y∣ for a small c) and J has a
-   right inverse, its image contains a box: solve φ x = y by iteration in a
-   complete field, which also gives the section. For a network J is the product
-   of the weights and the slopes of σ, so this covers all widths and depths and
-   every σ differentiable where it is used, ReLU off its kink included.
-   (b) For a differentiable σ that is not a polynomial (`NonPoly σ`),
-   suitable biases exist for all weights whose product has a right inverse,
-   since σ has a point of nonzero slope. (c) For a σ that is only
-   continuous, layer by layer, if every weight matrix has a right inverse.
+0. *PAIRS for networks, what is left.* For every differentiable
+   non-polynomial σ the image of a network contains a box, for suitable biases
+   and if the product of its weights has a right inverse (above). Open: (a) a σ that is
+   only continuous and not constant, layer by layer, if every weight matrix
+   has a right inverse: by the intermediate value theorem σ maps some interval
+   onto one, which would replace the slope. The section needs exact preimages,
+   so excluded middle, or a σ strictly monotone on that interval
+   (agda-reals' exact theorem). (b) Deep sets whose embedder is trained together with
+   the readout: apply the theorem to the embedder part of `SetNetᵈ`.
 1. *Any non-polynomial activation, for every architecture* (§4, phase 9).
    It is proved for one hidden layer (`leshno`). Deep networks have the
    transfer but not the corollary; deep sets, graph networks and
@@ -393,8 +434,18 @@ UAT
 │   ├── Affine           pair condition on a box ⇒ affine                  (done)
 │   ├── Embedder         an embedder sufficient on sets of size 2
 │   │                    determines an affine statistic                    (done)
-│   └── Connected        the same if its image only contains a box and the
-│                        data are chain-connected                          (done)
+│   ├── Connected        the same if its image only contains a box and the
+│   │                    data are chain-connected                          (done)
+│   ├── Strict           strict derivatives of maps between points, and the
+│   │                    chain rule                                        (done)
+│   ├── Newton           a strict derivative with a right inverse ⇒ the
+│   │                    image contains a box, with a section              (done)
+│   ├── Jacobian         the Jacobian of a deep network                    (done)
+│   ├── Layers           it has a right inverse if every weight matrix has
+│   │                    and no slope vanishes                             (done)
+│   ├── Bias             or, for suitable biases, if σ is not constant and
+│   │                    the product of the weights has one                (done)
+│   └── Network          the affine statistic for deep networks            (done)
 ├── PL                   piecewise-linear functions
 │   ├── Interval         interpolation by ramps on a grid of step 1/[1+ M ];
 │   │                    the error bound                                   (done)
@@ -439,6 +490,8 @@ UAT
 │   │                    continuous ⇒ smooth by differences of
 │   │                    antiderivatives (smoothing-uat)                   (done)
 │   ├── Leshno           NonPoly σ ⇔ shallow σ-networks are universal       (done)
+│   ├── Continuity       a deep σ-network is uniformly continuous on boxes  (done)
+│   ├── LogisticSmooth   the derivative of logistic, which vanishes nowhere (done)
 │   └── Rescale, Logistic, Piecewise, SiLU, ELU, Softplus, ExpSmooth, SinSmooth
 │                        logistic, tanh, hard sigmoid, SiLU, GELU, ELU,
 │                        softplus, leaky ReLU, exp, sin, cos               (done)

@@ -20,6 +20,8 @@
 --                     hypothesis (Affine) of qbs's Inference.PairsTheorem
 --   fills⇒joined, connected⇒joined, from-box⇒connected
 --                     three ways to have JoinedToBox
+--   at, to-diff, from-diff, res-in, ext-in, in-ext   distances and boxes, for
+--                     vectors and for the points that extend them
 --   dot-continuous, dot-continuous-on   ⟨c, s x⟩ is uniformly continuous
 --                     if s is
 ------------------------------------------------------------------------
@@ -133,32 +135,31 @@ module _ {e} {D : Set e} {m : ℕ} (tω : D → Vec m) where
 ------------------------------------------------------------------------
 -- Between vectors and points
 
-private
-  -- At the index of i : Fin n an extended vector is the vector.
-  at : ∀ {n} (v : Vec n) i → ext v (toℕ i) ≃ v i
-  at v i = ≡⇒≃ (ext-toℕ v i)
+-- At the index of i : Fin n an extended vector is the vector.
+at : ∀ {n} (v : Vec n) i → ext v (toℕ i) ≃ v i
+at v i = ≡⇒≃ (ext-toℕ v i)
 
-  to-diff : ∀ {n} (v w : Vec n) i q → ∣ ext v (toℕ i) +S -S ext w (toℕ i) ∣ ≤ q → ∣ v i +S -S w i ∣ ≤ q
-  to-diff v w i q = ≤-respˡ-≈ (∣∣-cong (+S-cong (at v i) (-S-cong (at w i))))
+to-diff : ∀ {n} (v w : Vec n) i q → ∣ ext v (toℕ i) +S -S ext w (toℕ i) ∣ ≤ q → ∣ v i +S -S w i ∣ ≤ q
+to-diff v w i q = ≤-respˡ-≈ (∣∣-cong (+S-cong (at v i) (-S-cong (at w i))))
 
-  from-diff : ∀ {n} (v w : Vec n) i q → ∣ v i +S -S w i ∣ ≤ q → ∣ ext v (toℕ i) +S -S ext w (toℕ i) ∣ ≤ q
-  from-diff v w i q = ≤-respˡ-≈ (∣∣-cong (+S-cong (≃-sym (at v i)) (-S-cong (≃-sym (at w i)))))
+from-diff : ∀ {n} (v w : Vec n) i q → ∣ v i +S -S w i ∣ ≤ q → ∣ ext v (toℕ i) +S -S ext w (toℕ i) ∣ ≤ q
+from-diff v w i q = ≤-respˡ-≈ (∣∣-cong (+S-cong (≃-sym (at v i)) (-S-cong (≃-sym (at w i)))))
 
-  res-in : ∀ {n} {l u : Vec n} y → (∀ i → i <ℕ n → y i ∈[ ext l i , ext u i ]) → InBox l u (res y)
-  res-in {l = l} {u} y y∈ i = subst₂ (λ a b → y (toℕ i) ∈[ a , b ]) (ext-toℕ l i) (ext-toℕ u i) (y∈ (toℕ i) (toℕ<n i))
+res-in : ∀ {n} {l u : Vec n} y → (∀ i → i <ℕ n → y i ∈[ ext l i , ext u i ]) → InBox l u (res y)
+res-in {l = l} {u} y y∈ i = subst₂ (λ a b → y (toℕ i) ∈[ a , b ]) (ext-toℕ l i) (ext-toℕ u i) (y∈ (toℕ i) (toℕ<n i))
 
-  ext-in : ∀ {n} {l u : Vec n} v → InBox l u v → ∀ i → i <ℕ n → ext v i ∈[ ext l i , ext u i ]
-  ext-in {l = l} {u} v v∈ = all-fin _ (λ i → subst₂ (λ a b → ext v (toℕ i) ∈[ a , b ])
-    (sym (ext-toℕ l i)) (sym (ext-toℕ u i)) (subst (λ t → t ∈[ l i , u i ]) (sym (ext-toℕ v i)) (v∈ i)))
+ext-in : ∀ {n} {l u : Vec n} v → InBox l u v → ∀ i → i <ℕ n → ext v i ∈[ ext l i , ext u i ]
+ext-in {l = l} {u} v v∈ = all-fin _ (λ i → subst₂ (λ a b → ext v (toℕ i) ∈[ a , b ])
+  (sym (ext-toℕ l i)) (sym (ext-toℕ u i)) (subst (λ t → t ∈[ l i , u i ]) (sym (ext-toℕ v i)) (v∈ i)))
 
-  in-ext : ∀ {n} {l u : Vec n} v → (∀ i → i <ℕ n → ext v i ∈[ ext l i , ext u i ]) → InBox l u v
-  in-ext {l = l} {u} v v∈ i = subst (λ t → t ∈[ l i , u i ]) (ext-toℕ v i) (res-in {l = l} {u} (ext v) v∈ i)
+in-ext : ∀ {n} {l u : Vec n} v → (∀ i → i <ℕ n → ext v i ∈[ ext l i , ext u i ]) → InBox l u v
+in-ext {l = l} {u} v v∈ i = subst (λ t → t ∈[ l i , u i ]) (ext-toℕ v i) (res-in {l = l} {u} (ext v) v∈ i)
 
-  ext-< : ∀ {n} {l u : Vec n} → (∀ i → l i <S u i) → ∀ i → i <ℕ n → ext l i <S ext u i
-  ext-< {l = l} {u} l<u = all-fin _ (λ i → subst₂ _<S_ (sym (ext-toℕ l i)) (sym (ext-toℕ u i)) (l<u i))
+ext-< : ∀ {n} {l u : Vec n} → (∀ i → l i <S u i) → ∀ i → i <ℕ n → ext l i <S ext u i
+ext-< {l = l} {u} l<u = all-fin _ (λ i → subst₂ _<S_ (sym (ext-toℕ l i)) (sym (ext-toℕ u i)) (l<u i))
 
-  width : ∀ {n} (l u : Vec n) i → ext u (toℕ i) +S -S ext l (toℕ i) ≃ u i +S -S l i
-  width l u i = +S-cong (at u i) (-S-cong (at l i))
+width : ∀ {n} (l u : Vec n) i → ext u (toℕ i) +S -S ext l (toℕ i) ≃ u i +S -S l i
+width l u i = +S-cong (at u i) (-S-cong (at l i))
 
 ------------------------------------------------------------------------
 -- Continuity of ⟨c, s⟩
