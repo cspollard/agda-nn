@@ -31,6 +31,9 @@ in Agda that they are universal approximators.
 | `jacobian-affine`, `regular-affine`, `nonpoly-affine` | `UAT.Pairs.Network` | The image of a deep network contains a box, and sufficiency on sets of size 2 determines an affine statistic on the inputs sent into it. For general activations: if the Jacobian has a right inverse at one interior input; if σ′ vanishes nowhere and every weight matrix has a right inverse; or, for suitable biases, if σ is differentiable and no polynomial and the product of the weights has a right inverse |
 | `continuous-affine` | `UAT.Pairs.Network` | The same for a σ that is only continuous and not constant, for example ReLU, for suitable biases, if every weight matrix has a right inverse. Assumes a total order (excluded middle) for the exact intermediate value theorem |
 | `continuous-pooled` | `UAT.Pairs.Pooled` | One such network whose mean over a data set is within ε of the mean of the target, for data sets of every size N at once (the sum within N ε) |
+| `linked-theorem`, `stably-linked-theorem` | `UAT.Exchange.Theorem` | Pooling in any commutative monoid: sufficiency on data sets of size ≤ d gives it at size n, if any two sets of size n with equal pools are linked by exchanges of at most d data (or are once the same data are added to both). For any posterior that respects adding the same data to two sets |
+| `submonoid-linked`, `idempotent-linked`, `selective-linked`, `product-linked` | `UAT.Exchange.Linked`, `UAT.Exchange.Product` | Pairs are enough at every size if the embeddings form a submonoid, if the pool is idempotent and the embeddings closed under it, for every maximum on a total order, and for products of these |
+| `box-sufficient` | `UAT.Exchange.Box` | Pairs are enough for sums in Aᵈ if the embeddings cover a box and the data are joined to it by small steps, with no continuity of the statistic |
 | `wl-converse` | `UAT.Graph.GridNet` | A target with a modulus for colour refinement (1-WL) is approximated by message-passing targets |
 | `relu-transformer-equivariant` | `UAT.Transformer.Equivariant` | Transformers are universal for equivariant targets |
 | `relu-transformer-pos` | `UAT.Transformer.Positional` | With one-hot positions, for all targets on sequences of fixed length |
@@ -107,7 +110,7 @@ Before every commit the checklist in
 
 | Path | Contents |
 |---|---|
-| `src/UAT/` | The setting (`Base`, `Family`, `Series`), network models (`Net/`), piecewise-linear and polynomial approximation (`PL/`, `Poly/`), and the theorems for ReLU (`ReLU/`), general activations (`Act/`), deep sets (`Set`, `SetD`), graphs (`Graph/`), transformers (`Transformer/`) and the PAIRS embedder theorem (`Pairs/`). `Base`, `PL/Lattice` and `Poly/Bernstein` re-export definitions that now live in agda-reals |
+| `src/UAT/` | The setting (`Base`, `Family`, `Series`), network models (`Net/`), piecewise-linear and polynomial approximation (`PL/`, `Poly/`), and the theorems for ReLU (`ReLU/`), general activations (`Act/`), deep sets (`Set`, `SetD`), graphs (`Graph/`), transformers (`Transformer/`) the PAIRS embedder theorem (`Pairs/`) and pooling in commutative monoids (`Exchange/`). `Base`, `PL/Lattice` and `Poly/Bernstein` re-export definitions that now live in agda-reals |
 | `src/Upstream/` | Lemmas staged for agda-reals ([UPSTREAM.md](UPSTREAM.md)), in modules mirroring their targets |
 | `src/AgdaNN/Everything.agda` | Imports every module |
 | `lib/agda-reals/` | Submodule: constructive reals and abstract real structures |

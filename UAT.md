@@ -247,6 +247,37 @@ On the same day the pin of agda-reals moved to 712c155, which took the
 box continuity, the vertex sums and Bernstein polynomials and 63 staged
 lemmas from here (§6).
 
+**Pooling in any commutative monoid (2026-12-26; not a universal
+approximation theorem).** `UAT.Exchange` asks when sufficiency on small
+data sets gives sufficiency at every size, for an embedder t : X → M
+pooled in a commutative monoid M. A posterior is only a relation between
+data sets (`UAT.Exchange.Base`): an equivalence that ignores the order
+of the data, and is a congruence for adding data. The statements are
+types in `UAT.Exchange.Statements`.
+- *The theorem* (`linked-theorem`): sufficiency up to size d gives it at
+  size n if any two sets of size n with equal pools are linked by
+  exchanges of at most d data. If common data can be cancelled, it is
+  enough that they are linked once the same data are added to both
+  (`stably-linked-theorem`). It is sharp for posteriors with this
+  congruence (`sharp`).
+- *When d = 2 is enough*: the embeddings are a submonoid
+  (`submonoid-linked`); M is idempotent and the embeddings closed under
+  the product (`idempotent-linked`); M is selective, such as the maximum
+  on a total order, with no condition on t (`selective-linked`); a product
+  of two such embedders (`product-linked`); sums in Aᵈ if the embeddings
+  cover a box and the data are joined to it (`box-linked`,
+  `box-sufficient`), without continuity, the Archimedean property,
+  completeness or excluded middle.
+- *When it is not*: `UAT.Exchange.Examples` has a cyclic group and an
+  idempotent monoid where pairs fail at size 3.
+- *Where the congruence comes from*: independent data
+  (`independent-data`), or a minimal sufficient statistic with values in
+  a commutative monoid (`minimal-congruent`).
+- *The form of the statistic* (`affine-statistic`): with values in an
+  abelian group, and if the embeddings are a submonoid, it is a
+  homomorphism of the embedding times a constant. For sums this is the
+  additive part of "affine".
+
 **The PAIRS theorem (2026-12-25), in the library `stats/`.**
 `pairs-theorem` (`Stats.Pairs.Theorem`): for an exponential family over
 any parameter space Θ, with η and A finite everywhere, an embedder that

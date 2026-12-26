@@ -35,6 +35,14 @@ import UAT.Act.Tower
 import UAT.Act.Transfer
 import UAT.Act.Vector
 import UAT.Base
+import UAT.Exchange.Base
+import UAT.Exchange.Box
+import UAT.Exchange.Chains
+import UAT.Exchange.Examples
+import UAT.Exchange.Linked
+import UAT.Exchange.Product
+import UAT.Exchange.Statements
+import UAT.Exchange.Theorem
 import UAT.Family
 import UAT.Graph.Base
 import UAT.Graph.Converse
