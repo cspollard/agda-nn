@@ -27,6 +27,9 @@
 --   Inputs p l₀ u₀, network-affine   the case of a network φ : Aᵖ → Aᵈ on
 --                     the box of its inputs
 --
+-- Equal sums alone, with tstar not affine, need no continuity on the box
+-- either (UAT.Pairs.Sizes).
+--
 -- Some connectedness is needed.  For the data [0, 1] ∪ {10} with tω x = x
 -- the image contains a box, but two sums x₁ + x₂ ≈ x₁′ + x₂′ have the
 -- datum 10 equally often, so the pair condition leaves tstar 10 free.

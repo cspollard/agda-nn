@@ -5,10 +5,9 @@
 -- activation, on a box of inputs [ a , b ] ⊂ Sgᵖ.
 --
 --   embed φ x          the embedding of the datum x, for φ on points
---   PairsHolds tω l u  for every exponential family, with statistic tstar
---                      uniformly continuous in tω on the data sent into the
---                      box [ l , u ]: sufficient on sets of size 2 implies
---                      sufficient on sets of every size
+--   PairsHolds tω l u  for every exponential family, with any statistic
+--                      tstar: sufficient on sets of size 2 implies sufficient
+--                      on sets of every size
 --   image⇒pairs        PairsHolds (embed φ), if φ is uniformly continuous on
 --                      the inputs and its image contains a box
 --
@@ -81,7 +80,7 @@ open import Upstream.Continuity.IntermediateValue F L using (TotalOrder)
 
 open import Stats.Complete lem₁ using (signed-complete)
 open import Stats.Pairs.Affine lem₁
-  using (InBox; ContainsBox; FromBox; DatumContinuous; ContinuousOn; at; from-diff; res-in; ext-in)
+  using (InBox; ContainsBox; FromBox; DatumContinuous; at; from-diff; res-in; ext-in)
 open import Stats.Pairs.Coordinates lem₁ using (ext; res; ext-toℕ; all-fin)
 open import Stats.Pairs.Theorem lem₁ using (SufficientAt; box-data-pairs-theorem)
 
@@ -108,7 +107,7 @@ module _ {p : ℕ} {a b : Vec p} where
 
   PairsHolds : ∀ {d} → (Input a b → Vec d) → (l u : Vec d) → Set₂
   PairsHolds tω l u = ∀ {Θ : QBS S} {k} (η : Fin k → SgT Θ) (A-stat : SgT Θ) (finη : FinTs η) (finA : FinT A-stat)
-    (tstar : Input a b → Vec k) {ω} → ContinuousOn tω l u tstar ω →
+    (tstar : Input a b → Vec k) →
     SufficientAt {Θ} η A-stat finη finA tstar tω 2 → ∀ n → SufficientAt {Θ} η A-stat finη finA tstar tω n
 
 ------------------------------------------------------------------------
@@ -145,8 +144,8 @@ module _ {p : ℕ} {a b : Vec p} where
           (≃-trans (attains (ext y) (in-box y y∈) (toℕ j) (toℕ<n j)) (at y j))
 
       image⇒pairs : PairsHolds (embed φ) (res l) (res u)
-      image⇒pairs {Θ} η A-stat finη finA tstar cont = box-data-pairs-theorem {Θ} η A-stat finη finA tstar (embed φ)
-        {res l} {res u} (λ j → l<u (toℕ j) (toℕ<n j)) image-contains inputs-from-box inputs-continuous cont
+      image⇒pairs {Θ} η A-stat finη finA tstar = box-data-pairs-theorem {Θ} η A-stat finη finA tstar (embed φ)
+        {res l} {res u} (λ j → l<u (toℕ j) (toℕ<n j)) image-contains inputs-from-box inputs-continuous
 
 ------------------------------------------------------------------------
 -- Networks

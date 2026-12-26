@@ -6,8 +6,9 @@
 --
 --   smaller-size        sufficient at M is sufficient at every N ≤ M
 --   one-size            one training size M ≥ 2 is enough
+--   one-size-affine     and then the statistic is affine in the embedding
 --   one-prior           one proper prior is enough
---   one-size-one-prior  the two together
+--   one-size-one-prior, one-size-one-prior-affine   the two together
 --   same-class          the statistic is affine in each of two embedders
 -- Which priors are proper is in Stats.Pairs.ProperPriors.
 --
@@ -151,11 +152,13 @@ module _ {Θ : QBS S} {k : ℕ} (η : Fin k → SgT Θ) (A-stat : SgT Θ) (finη
       smaller-size N≤M suff = from-contrasts (drop-to (≤⇒≤′ N≤M) (to-contrasts suff))
 
       one-size : OneSize {Θ} η A-stat finη finA tstar tω
-      one-size (l , u , l<u , box , joined , ω , cont) 2≤M suff =
-        joined-pairs-theorem {Θ} η A-stat finη finA tstar tω {l} {u} l<u box joined {ω} cont size₂ ,
-        λ separates → joined-statistic-affine {Θ} η A-stat finη finA tstar tω {l} {u} l<u box joined {ω} cont separates
-          (λ xs ys equal θ₀ θ₁ → size₂ xs ys equal (pairPrior {Θ} θ₀ θ₁))
-        where size₂ = smaller-size 2≤M suff
+      one-size (l , u , l<u , box , joined) 2≤M suff =
+        joined-pairs-theorem {Θ} η A-stat finη finA tstar tω {l} {u} l<u box joined (smaller-size 2≤M suff)
+
+      one-size-affine : OneSizeAffine {Θ} η A-stat finη finA tstar tω
+      one-size-affine ((l , u , l<u , box , joined) , ω , cont) 2≤M suff separates =
+        joined-statistic-affine {Θ} η A-stat finη finA tstar tω {l} {u} l<u box joined {ω} cont separates
+          (λ xs ys equal θ₀ θ₁ → smaller-size 2≤M suff xs ys equal (pairPrior {Θ} θ₀ θ₁))
 
       one-prior : OnePrior {Θ} η A-stat finη finA tstar tω
       one-prior μ N (normalisable , sees) suff xs ys equal = contrast⇒posterior {Θ} η A-stat finη finA
@@ -167,6 +170,9 @@ module _ {Θ : QBS S} {k : ℕ} (η : Fin k → SgT Θ) (A-stat : SgT Θ) (finη
       one-size-one-prior : OneSizeOnePrior {Θ} η A-stat finη finA tstar tω
       one-size-one-prior regular 2≤M μ proper suff = one-size regular 2≤M (one-prior μ _ proper suff)
 
+      one-size-one-prior-affine : OneSizeOnePriorAffine {Θ} η A-stat finη finA tstar tω
+      one-size-one-prior-affine regular 2≤M μ proper suff = one-size-affine regular 2≤M (one-prior μ _ proper suff)
+
     module _ {m₁ m₂ : ℕ} (t₁ : D → Vec m₁) (t₂ : D → Vec m₂) where
 
       same-class : SameClass {Θ} η A-stat finη finA tstar t₁ t₂
@@ -175,8 +181,8 @@ module _ {Θ : QBS S} {k : ℕ} (η : Fin k → SgT Θ) (A-stat : SgT Θ) (finη
           R *M A₂ , R *Mv (λ j → b₂ j +S -S b₁ j) ,
           factor tstar t₁ t₂ A₁ b₁ A₂ b₂ affine₁ affine₂ R left
         where
-        first = proj₂ (one-size t₁ regular₁ 2≤M₁ suff₁) separates
-        second = proj₂ (one-size t₂ regular₂ 2≤M₂ suff₂) separates
+        first = one-size-affine t₁ regular₁ 2≤M₁ suff₁ separates
+        second = one-size-affine t₂ regular₂ 2≤M₂ suff₂ separates
         A₁ = proj₁ first
         b₁ = proj₁ (proj₂ first)
         affine₁ = proj₂ (proj₂ first)

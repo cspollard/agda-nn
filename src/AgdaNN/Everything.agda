@@ -81,6 +81,7 @@ import UAT.Pairs.Network
 import UAT.Pairs.Newton
 import UAT.Pairs.Onto
 import UAT.Pairs.Pooled
+import UAT.Pairs.Sizes
 import UAT.Pairs.Strict
 import UAT.Poly.Bernstein
 import UAT.Poly.Ryser

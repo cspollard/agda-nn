@@ -105,5 +105,5 @@ module _ (D d : ℕ) where
       sums-sufficient {Θ} η A-stat finη finA (λ i → network (xs i)) (λ i → network (ys i)) equal
 
     identity-theorem : ∀ n → SufficientAt {Θ} η A-stat finη finA network network n
-    identity-theorem = proj₂ (proj₂ (proj₂ (proj₂ identity-pairs))) {Θ} η A-stat finη finA network {λ n → n}
-      (λ n x x′ _ _ close → close) (identity-sufficient 2)
+    identity-theorem = proj₂ (proj₂ (proj₂ (proj₂ identity-pairs))) {Θ} η A-stat finη finA network
+      (identity-sufficient 2)

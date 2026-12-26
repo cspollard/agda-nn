@@ -8,8 +8,9 @@
 -- The model, the statistic tstar and the embedder tω are those of
 -- Stats.Pairs.Theorem, and so is SufficientAt N (under every prior).
 --
---   Regular          the hypotheses of joined-pairs-theorem on tω and tstar,
---                    in one type
+--   Regular          the hypotheses of joined-pairs-theorem on tω, in one type
+--   RegularContinuous   with tstar uniformly continuous in tω on the data
+--                    sent into the box, as joined-statistic-affine asks
 --   SufficientUnder μ N   sufficient at size N under the one prior μ
 --   Proper μ N       under μ the posterior is defined for data sets of size N,
 --                    and μ sees every parameter (Seen, from qbs)
@@ -18,8 +19,9 @@
 -- One training size (Corollary 3 of the paper):
 --   SmallerSize      sufficient at M is sufficient at every N ≤ M
 --   OneSize          sufficient at one size M ≥ 2 is sufficient at every
---                    size, and the statistic is affine in the embedding if
---                    the family is minimal (Separates)
+--                    size
+--   OneSizeAffine    and with the continuity, the statistic is affine in the
+--                    embedding if the family is minimal (Separates)
 --   SameClass        for a minimal family, tstar is an affine function of
 --                    each of two such embedders; and the first is an affine
 --                    function of the second if its matrix has a left inverse
@@ -34,13 +36,15 @@
 --   ChargesSeen, AtomsSeen   a prior that charges every neighbourhood of
 --                    every θ, or has an atom at every θ, sees every θ
 --   PairProper       if Θ has two points, δ_θ₀ + δ_θ₁ is proper
---   OneSizeOnePrior  the conclusions of OneSize, from one size M ≥ 2 and one
---                    proper prior
+--   OneSizeOnePrior, OneSizeOnePriorAffine   the conclusions of OneSize and
+--                    OneSizeAffine, from one size M ≥ 2 and one proper prior
 --
 -- Networks:
---   NetworkRegular   a network with a PairsBox is Regular, if the statistic
---                    is uniformly continuous in it on the box
---   NetworkOneSizeOnePrior   so OneSizeOnePrior holds for it
+--   NetworkRegular   a network with a PairsBox is Regular
+--   NetworkRegularContinuous   and RegularContinuous, if the statistic is
+--                    uniformly continuous in it on the box
+--   NetworkOneSizeOnePrior, NetworkOneSizeOnePriorAffine   so
+--                    OneSizeOnePrior and OneSizeOnePriorAffine hold for it
 ------------------------------------------------------------------------
 
 open import QBS.Classical using (LEM₁; lemOf)
@@ -110,9 +114,13 @@ open import Stats.Pairs.Theorem lem₁ using (SufficientAt; Separates)
 
 -- (As a record it takes minutes to check, for the reason given at
 -- DatumContinuous in Stats.Pairs.Affine.)
-Regular : ∀ {e} {D : Set e} {k m : ℕ} → (D → Vec k) → (D → Vec m) → Set (lsuc 0ℓ ⊔ˡ e)
-Regular {m = m} tstar tω = Σ[ l ∈ Vec m ] Σ[ u ∈ Vec m ] (∀ i → l i <S u i) × ContainsBox tω l u × JoinedToBox tω l u ×
-  Σ[ ω ∈ (ℕ → ℕ) ] ContinuousOn tω l u tstar ω
+Regular : ∀ {e} {D : Set e} {m : ℕ} → (D → Vec m) → Set (lsuc 0ℓ ⊔ˡ e)
+Regular {m = m} tω = Σ[ l ∈ Vec m ] Σ[ u ∈ Vec m ] (∀ i → l i <S u i) × ContainsBox tω l u × JoinedToBox tω l u
+
+-- The affine form of the statistic asks this of tstar too.
+RegularContinuous : ∀ {e} {D : Set e} {k m : ℕ} → (D → Vec k) → (D → Vec m) → Set (lsuc 0ℓ ⊔ˡ e)
+RegularContinuous tstar tω = Σ[ reg ∈ Regular tω ] Σ[ ω ∈ (ℕ → ℕ) ]
+  ContinuousOn tω (proj₁ reg) (proj₁ (proj₂ reg)) tstar ω
 
 ------------------------------------------------------------------------
 -- Exponential families
@@ -172,27 +180,37 @@ module _ {Θ : QBS S} {k : ℕ} (η : Fin k → SgT Θ) (A-stat : SgT Θ) (finη
       SufficientUnder μ N = ∀ (xs ys : Fin N → D) → sumV (λ i → tω (xs i)) ≈V sumV (λ i → tω (ys i)) →
         SamePosterior {Θ} η A-stat finη finA μ (λ i → tstar (xs i)) (λ i → tstar (ys i))
 
-      -- Sufficient at every size, and the affine form of the statistic.
       EverySize : Set (lsuc 0ℓ ⊔ˡ e)
-      EverySize = (∀ N → Suff N) ×
-        (Separates {Θ} η A-stat finη finA tstar tω → Σ[ M ∈ Mat k m ] Σ[ b ∈ Vec k ] Affine tstar tω M b)
+      EverySize = ∀ N → Suff N
+
+      -- The affine form of the statistic, for a minimal family.
+      AffineStatistic : Set (lsuc 0ℓ ⊔ˡ e)
+      AffineStatistic = Separates {Θ} η A-stat finη finA tstar tω →
+        Σ[ M ∈ Mat k m ] Σ[ b ∈ Vec k ] Affine tstar tω M b
 
       SmallerSize : Set (lsuc 0ℓ ⊔ˡ e)
       SmallerSize = ∀ {N M} → N ≤ M → Suff M → Suff N
 
       OneSize : Set (lsuc 0ℓ ⊔ˡ e)
-      OneSize = Regular tstar tω → ∀ {M} → 2 ≤ M → Suff M → EverySize
+      OneSize = Regular tω → ∀ {M} → 2 ≤ M → Suff M → EverySize
+
+      OneSizeAffine : Set (lsuc 0ℓ ⊔ˡ e)
+      OneSizeAffine = RegularContinuous tstar tω → ∀ {M} → 2 ≤ M → Suff M → AffineStatistic
 
       OnePrior : Set (lsuc 0ℓ ⊔ˡ e)
       OnePrior = ∀ μ N → Proper μ N → SufficientUnder μ N → Suff N
 
       OneSizeOnePrior : Set (lsuc 0ℓ ⊔ˡ e)
-      OneSizeOnePrior = Regular tstar tω → ∀ {M} → 2 ≤ M → ∀ μ → Proper μ M → SufficientUnder μ M → EverySize
+      OneSizeOnePrior = Regular tω → ∀ {M} → 2 ≤ M → ∀ μ → Proper μ M → SufficientUnder μ M → EverySize
+
+      OneSizeOnePriorAffine : Set (lsuc 0ℓ ⊔ˡ e)
+      OneSizeOnePriorAffine = RegularContinuous tstar tω → ∀ {M} → 2 ≤ M → ∀ μ → Proper μ M →
+        SufficientUnder μ M → AffineStatistic
 
     module _ {m₁ m₂ : ℕ} (t₁ : D → Vec m₁) (t₂ : D → Vec m₂) where
 
       SameClass : Set (lsuc 0ℓ ⊔ˡ e)
-      SameClass = Regular tstar t₁ → Regular tstar t₂ → Separates {Θ} η A-stat finη finA tstar t₁ →
+      SameClass = RegularContinuous tstar t₁ → RegularContinuous tstar t₂ → Separates {Θ} η A-stat finη finA tstar t₁ →
         ∀ {M₁ M₂} → 2 ≤ M₁ → 2 ≤ M₂ →
         SufficientAt {Θ} η A-stat finη finA tstar t₁ M₁ → SufficientAt {Θ} η A-stat finη finA tstar t₂ M₂ →
         Σ[ A₁ ∈ Mat k m₁ ] Σ[ b₁ ∈ Vec k ] Σ[ A₂ ∈ Mat k m₂ ] Σ[ b₂ ∈ Vec k ]
@@ -210,12 +228,22 @@ module _ {p D d : ℕ} (N : Deep p D d) {a b : Vec p} (σ : Sg → Sg) where
 
   -- The box is the one of jacobian-pairs, continuous-pairs, etc.
   NetworkRegular : Set₂
-  NetworkRegular = LocallyUC σ → (box : PairsBox net) → ∀ {k} (tstar : Input a b → Vec k) {ω} →
-    ContinuousOn net (proj₁ box) (proj₁ (proj₂ box)) tstar ω → Regular tstar net
+  NetworkRegular = LocallyUC σ → PairsBox net → Regular net
+
+  NetworkRegularContinuous : Set₂
+  NetworkRegularContinuous = LocallyUC σ → (box : PairsBox net) → ∀ {k} (tstar : Input a b → Vec k) {ω} →
+    ContinuousOn net (proj₁ box) (proj₁ (proj₂ box)) tstar ω → RegularContinuous tstar net
 
   NetworkOneSizeOnePrior : Set₂
-  NetworkOneSizeOnePrior = LocallyUC σ → (box : PairsBox net) →
+  NetworkOneSizeOnePrior = LocallyUC σ → PairsBox net →
+    ∀ {Θ : QBS S} {k} (η : Fin k → SgT Θ) (A-stat : SgT Θ) (finη : FinTs η) (finA : FinT A-stat)
+    (tstar : Input a b → Vec k) →
+    ∀ {M} → 2 ≤ M → ∀ μ → Proper {Θ} η A-stat finη finA tstar μ M →
+    SufficientUnder {Θ} η A-stat finη finA tstar net μ M → EverySize {Θ} η A-stat finη finA tstar net
+
+  NetworkOneSizeOnePriorAffine : Set₂
+  NetworkOneSizeOnePriorAffine = LocallyUC σ → (box : PairsBox net) →
     ∀ {Θ : QBS S} {k} (η : Fin k → SgT Θ) (A-stat : SgT Θ) (finη : FinTs η) (finA : FinT A-stat)
     (tstar : Input a b → Vec k) {ω} → ContinuousOn net (proj₁ box) (proj₁ (proj₂ box)) tstar ω →
     ∀ {M} → 2 ≤ M → ∀ μ → Proper {Θ} η A-stat finη finA tstar μ M →
-    SufficientUnder {Θ} η A-stat finη finA tstar net μ M → EverySize {Θ} η A-stat finη finA tstar net
+    SufficientUnder {Θ} η A-stat finη finA tstar net μ M → AffineStatistic {Θ} η A-stat finη finA tstar net

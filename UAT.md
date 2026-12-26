@@ -238,7 +238,8 @@ statistics (`joined-sum-sufficient`). The chains exist if any two data are
 joined by steps of at most 1/(n+1) for every n (`ChainConnected`), and so if
 the data are parametrised by a box on which tω is uniformly continuous
 (`FromBox`, `box-data-affine`; `network-affine` for a network on a box of
-inputs). Some connectedness is needed: for the data [0, 1] ∪ {10} and
+inputs). The sums alone need no continuity of tstar (`UAT.Pairs.Sizes`,
+2026-12-26). Some connectedness is needed: for the data [0, 1] ∪ {10} and
 tω x = x, nothing constrains tstar at 10. The
 theorem is PAIRS (Wehenkel, Kagan, Heinrich and Pollard, 2026); its
 statistical half is `QBS.Inference.PairsTheorem` in qbs, which assumes
@@ -329,13 +330,11 @@ is sufficient on sets of size 2 is sufficient on sets of every size.
 *Sufficient at N* means that data sets of size N with equal sums of
 embeddings have the same normalised posterior under every prior. The data
 are independent given θ, and no nuisance is integrated out.
-Hypotheses: the embeddings are a box with lᵢ < uᵢ, and the statistic is
-uniformly continuous in them. `pairs-theorem₂` needs size 2 only for the
-priors with two atoms. If the family is minimal, the statistic is affine
-in the embedding (`statistic-affine`); the theorem does not need that, but its
-continuity hypothesis asks the embedding to determine every coordinate of the
-statistic, also one that the likelihood does not depend on. It can be dropped:
-"Next steps", 0 (e).
+Hypotheses: the embeddings are a box with lᵢ < uᵢ. `pairs-theorem₂` needs
+size 2 only for the priors with two atoms. If moreover the family is minimal
+and the statistic is uniformly continuous in the embeddings, the statistic is
+affine in the embedding (`statistic-affine`). Sufficiency at every size needs
+neither.
 `Stats.Pairs.Example` meets all the hypotheses for every family.
 The image of a trained network is in general no box, so it may also only
 contain one: `joined-pairs-theorem`, `connected-pairs-theorem`
@@ -351,30 +350,56 @@ between posteriors and those products. Excluded middle is a hypothesis
 
 **Corollaries of the PAIRS theorem (2026-12-26), in `stats/`.** The
 statements are types in `Stats.Pairs.CorollaryStatements`; the hypotheses on
-an embedder are those of `joined-pairs-theorem`, in one type (`Regular`).
+an embedder are those of `joined-pairs-theorem`, in one type (`Regular`);
+`RegularContinuous` adds that the statistic is uniformly continuous in it on
+the data sent into the box, which the affine form asks.
 - *One training size* (`smaller-size`, `one-size`): sufficient at M is
   sufficient at every N ≤ M, with no hypothesis on the embedder, since a datum
-  added to both sets cancels. So one size M ≥ 2 is enough for every size, and
-  the statistic is affine in the embedding if the family is minimal.
+  added to both sets cancels. So one size M ≥ 2 is enough for every size
+  (`one-size`), and with the continuity the statistic is affine in the
+  embedding if the family is minimal (`one-size-affine`).
 - *One prior* (`one-prior`, `one-size-one-prior`): sufficient at N under one
   prior μ is sufficient at N under every prior, if at size N the posteriors
   under μ are defined and μ sees every parameter (`Proper`). μ sees every
   parameter if it charges every neighbourhood of each (`charges-seen`;
   neighbourhoods as seen by η and A), or has an atom at each (`atoms-seen`).
   For two parameters δ_θ₀ + δ_θ₁ is proper (`pair-proper`).
-- *Two embedders* (`same-class`): for a minimal family the statistic is an
-  affine function of each. The first is an affine function of the second if its
+- *Two embedders* (`same-class`): for a minimal family and two embedders that
+  are `RegularContinuous`, the statistic is an affine function of each. The first is an affine function of the second if its
   matrix has a left inverse; without a condition this fails, since for the
   statistic x₁ both (x₁, x₂) and (x₁, x₂³) are sufficient. A left inverse
   exists only if the first has at most as many outputs as the statistic.
 - *Networks* (`Stats.Pairs.NetworkCorollaries`): a network with a `PairsBox`,
   from any theorem of `Stats.Pairs.Network`, `Logistic` or `ReLU`, is
-  `Regular` (`network-regular`). So all of the above holds for it, with the
-  affine statistic (`network-one-size-one-prior`).
+  `Regular` (`network-regular`). So all of the above holds for it
+  (`network-one-size-one-prior`); the affine statistic asks for the
+  continuity on the box besides (`network-regular-continuous`,
+  `network-one-size-one-prior-affine`).
 
 `Stats.Pairs.ExpContinuity` has the continuity of e^s that `charges-seen` needs.
 Not done: that a named continuous prior, such as a Gaussian, charges every
 neighbourhood; and deriving sufficiency from a global optimum of the loss.
+
+**PAIRS without continuity (2026-12-26), item 90 of plan 07 in qbs.**
+Sufficiency on sets of size 2 gives it at every size with no hypothesis on how
+the statistic depends on the embedding. It needs only a box [l, u] in the
+embeddings (lᵢ ≤ uᵢ will do) and every datum joined to it.
+- `UAT.Pairs.Sizes`: `every-posterior`, for every posterior relation with a
+  minimal sufficient sum, by `minimal-congruent` and `box-sufficient`;
+  `pairs-to-lists` and `pairs-to-sums`, from sums of two statistics to sums of
+  any number. The statistic need not be affine in the embedding (an additive
+  function that is not linear is allowed).
+- In `stats/`: `contains⇒sums` (`Stats.Pairs.Affine`), and then
+  `pairs-theorem`, `joined-pairs-theorem`, `connected-pairs-theorem`,
+  `box-data-pairs-theorem`, `PairsBox`, `one-size` and the network
+  corollaries without continuity. What says that the statistic is affine
+  keeps it: `statistic-affine`, `embedder-posteriors` and their `joined-`
+  forms, `one-size-affine`, `same-class`.
+- `Stats.Pairs.Unseen`: data in a square, the statistic the datum, the
+  embedder its first coordinate, natural parameter (θ, 0). It is sufficient
+  at every size (`unseen-theorem`), and the statistic is uniformly continuous
+  in the embedding for no modulus (`unseen-discontinuous`), so the theorem as
+  it was proved before did not cover it.
 
 **The image of a network contains a box (2026-12-25), for general
 activations.** The hypothesis of the PAIRS theorem on the image, for
@@ -404,9 +429,8 @@ activations.** The hypothesis of the PAIRS theorem on the image, for
   `Stats.Pairs.Network` the theorem for exponential families
   (`jacobian-pairs`, `regular-pairs`, `nonconstant-pairs`, `nonpoly-pairs`).
   The data are the inputs in a box with x₀ in its interior. The conclusion
-  is a box [l, u] of embeddings such that, if the statistic is
-  uniformly continuous in the embedding on the inputs sent into [l, u],
-  sufficiency at size 2 gives it at every size, on all the data.
+  is a box [l, u] of embeddings such that sufficiency at size 2 gives it at
+  every size, on all the data, whatever the statistic.
   `Stats.Complete` proves that qbs's signed values are Cauchy complete.
   `Stats.Pairs.Logistic` has the case of the logistic function, and an
   instance that meets every hypothesis (identity weights, any depth and
@@ -438,8 +462,9 @@ almost all weights is not stated. (5) An instance for the compiled networks.
 **Next steps** (all open; details in §4 and §5):
 0. *PAIRS for networks, what is left.* The theorems above say when a given
    embedder that is exactly sufficient at size 2 is so at every size. For a
-   network that is a strong hypothesis: it makes the statistic affine in the
-   embedding, so for ReLU piecewise linear. In this order:
+   network that is a strong hypothesis: for a minimal family and a statistic
+   continuous in the embedding it makes the statistic affine in the embedding,
+   so for ReLU piecewise linear. In this order:
    (a) *Large networks are nearly sufficient*: done on 2026-12-25, for every
    activation that is uniformly continuous on every interval and no polynomial.
    `UAT.Act.Stack` puts such networks side by side; `UAT.Act.Vector` has
@@ -465,16 +490,8 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    parameters to within ε); an explicit k from a grid is next there (item 87).
    Then here: a deep set with k outputs, by `Stats.Pairs.Universal` applied to
    that embedding. It needs a new pin of qbs.
-   (e) *PAIRS without continuity* (item 90 of plan 07 in qbs). That
-   sufficiency on pairs gives it at every size needs only a box in the
-   embeddings and data joined to it, by `box-sufficient`; so
-   `joined-pairs-theorem` and what follows from it can lose `ContinuousOn`,
-   and then hold for families that are not minimal in full. The affine form of
-   the statistic keeps it. A proof for pools of lists, with no statistics, has
-   been type-checked but is not in the library; to do: the module in `src/`, and the
-   transport to `Stats.Pairs`.
-   (f) *A nuisance integrated out* (item 91). By `minimal-congruent` and
-   `box-sufficient`, pairs are enough for every posterior that has a minimal
+   (f) *A nuisance integrated out* (item 91). By `every-posterior`
+   (`UAT.Pairs.Sizes`), pairs are enough for every posterior that has a minimal
    sufficient sum, so also for the marginal posterior of θ. Missing: the
    statement in `stats/` for the marginal posteriors of qbs, and an example,
    for instance a mean with the variance integrated out.
@@ -484,7 +501,20 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    p; sufficiency at size 2m should then give it at every size. So this says how
    large the training sets have to be. Example: for a Gaussian in the plane with
    unknown mean and covariance l = 5 and p = 2, so m = 3 and sets of 6. Route:
-   `box-sufficient` for m-tuples as data.
+   `box-sufficient` for m-tuples as data. This comes before (f), whose example
+   needs it: the statistic (x, x²) of a Gaussian traces a curve, which contains
+   no box, but sums of two do.
+   (h) *A nuisance profiled out* (item 93). As (f), for the profile likelihood
+   ratio of θ, also by `every-posterior`, if a sum is minimal sufficient for it.
+   Missing: the statement for the profile ratios of qbs, and the same example.
+   (i) *Any commutative monoid, with a nuisance* (item 94). (f) and (h) for a
+   pool in any commutative monoid, by `linked-theorem`, `stably-linked-theorem`
+   and `minimal-congruent` in place of the box; and an example whose pool is no
+   sum.
+   (j) *Which monoids can occur* (item 95). For independent data with positive
+   densities and embeddings that form a submonoid, the likelihood ratio of a
+   datum is a constant times a homomorphism from the monoid to ([0, ∞), ×).
+   Also: a mean pool cannot learn a maximum. By hand so far.
 1. *Any non-polynomial activation, for every architecture* (§4, phase 9).
    It is proved for one hidden layer (`leshno`). Deep networks have the
    transfer but not the corollary; deep sets, graph networks and
@@ -594,6 +624,8 @@ UAT
 │   │                    determines an affine statistic                    (done)
 │   ├── Connected        the same if its image only contains a box and the
 │   │                    data are chain-connected                          (done)
+│   ├── Sizes            sufficiency on sets of size 2 gives it at every
+│   │                    size, with no continuity                          (done)
 │   ├── Strict           strict derivatives of maps between points, and the
 │   │                    chain rule                                        (done)
 │   ├── Newton           a strict derivative with a right inverse ⇒ the

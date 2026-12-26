@@ -17,12 +17,12 @@
 --                    prior
 --   pairs-theorem    SufficientAt 2 → ∀ N → SufficientAt N, if
 --                      the embeddings are a box with l i < u i,
---                      tstar is uniformly continuous in tω, and Θ, η, A
---                      are finite at every parameter
+--                      and Θ, η, A are finite at every parameter
 --   pairs-theorem₂   the same from sufficiency at size 2 under the
 --                    priors δ_θ₀ + δ_θ₁ only
 --   statistic-affine if moreover η separates vectors (Separates: the
---                    family is minimal), then tstar ≃ M · tω + b
+--                    family is minimal) and tstar is uniformly continuous
+--                    in tω, then tstar ≃ M · tω + b
 --   embedder-posteriors  and so qbs's PairsTheorem applies: equal
 --                    unnormalised posteriors under conjugate priors
 --
@@ -31,10 +31,9 @@
 --
 --   joined-pairs-theorem   the conclusion of pairs-theorem, if
 --                      the embeddings contain a box with l i < u i,
---                      tstar is uniformly continuous in tω on the data sent
---                      into the box, and every datum is joined to one of
---                      those by finitely many steps, each moving the
---                      embedding by at most the widths of the box
+--                      and every datum is joined to one sent into the box
+--                      by finitely many steps, each moving the embedding by
+--                      at most the widths of the box
 --   connected-pairs-theorem   the same if any two data are joined by
 --                      steps of at most 1/(n+1), for every n
 --   box-data-pairs-theorem    the same for data parametrised by a box, on
@@ -44,22 +43,25 @@
 --   joined-embedder-posteriors   as above; pairs-theorem and the others
 --                      for a filled box are special cases (no steps needed)
 --
+-- Sufficiency at every size asks no continuity of tstar.  Only the affine
+-- statistic and what follows from it do.  The continuity is then of all of
+-- tstar as a function of tω: it makes tω determine every coordinate of
+-- tstar on the box, also one that no ⟨c, tstar⟩ sees.  A tω that drops
+-- such a coordinate can still be sufficient at every size
+-- (Stats.Pairs.Unseen).
+--
 -- Excluded middle (lem₁) comes from qbs; the embedder half
 -- (UAT.Pairs) is constructive.
 --
 -- Route.  For two parameters let c = η(θ₀) − η(θ₁).  Equal posteriors
 -- say that ⟨c, Σ tstar⟩ agrees (qbs's PosteriorContrast), so sums of two
--- embeddings determine sums of two values of ⟨c, tstar⟩, and by the
--- embedder half (Stats.Pairs.Affine) ⟨c, tstar⟩ is affine in tω.  So
--- equal sums of N embeddings give equal ⟨c, Σ tstar⟩, for all θ₀, θ₁,
--- and that gives equal posteriors under every prior.  Working with one
--- c at a time, Separates is not needed for this, and without it tstar
--- itself need not be affine in tω.  But the continuity hypothesis is on
--- all of tstar: it makes tω determine every coordinate of tstar on the
--- box, also one that no ⟨c, tstar⟩ sees.  So a tω that drops such a
--- coordinate is not covered, though it is sufficient.  By
--- UAT.Exchange.Box the hypothesis can go, except where the conclusion
--- is that tstar is affine (UAT.md, "Next steps", 0 (e)).
+-- embeddings determine sums of two values of ⟨c, tstar⟩, and by
+-- UAT.Pairs.Sizes (through Stats.Pairs.Affine, contains⇒sums) equal sums
+-- of N embeddings give equal ⟨c, Σ tstar⟩, for all θ₀, θ₁.  That gives
+-- equal posteriors under every prior.  Working with one c at a time,
+-- Separates is not needed for this.  With Separates, sums of two
+-- embeddings determine sums of two values of tstar itself, which with
+-- continuity is then affine in tω (contains⇒affine).
 ------------------------------------------------------------------------
 
 open import QBS.Classical using (LEM₁; lemOf)
@@ -93,13 +95,13 @@ open ExpFamAlg signedRing using (Param; sumV; ·-sumV)
 open SignedOrderTotal lem₁ using (_<S_)
 open SignedTest lem₁ using (SgT; FinT; FinTs)
 open SFinite (lemOf lem₁) using (module C; XW; _≈ᴹ_)
-open PairsTheorem lem₁ using (Affine; sum-sufficient; posterior; embedder-sufficient)
+open PairsTheorem lem₁ using (Affine; posterior; embedder-sufficient)
 open PosteriorContrast lem₁
   using (SamePosterior; Δη; same⇒Δη; Δη⇒same; pairPrior; contrast⇒posterior; posterior⇒contrast)
 
 open import Stats.Pairs.Affine lem₁
   using (FillsBox; ContainsBox; JoinedToBox; ChainConnected; FromBox; DatumContinuous; ContinuousIn; ContinuousOn;
-         PairSums; dot-continuous-on; contains⇒affine; fills⇒contains; fills⇒joined; connected⇒joined; from-box⇒connected)
+         PairSums; contains⇒sums; contains⇒affine; fills⇒contains; fills⇒joined; connected⇒joined; from-box⇒connected)
 
 -- A data set of size 2.
 two : ∀ {a} {X : Set a} → X → X → Fin 2 → X
@@ -176,8 +178,7 @@ module _
       where c = Δ θ₀ θ₁
 
   -- The embeddings contain a box, and every datum is joined to it.
-  module _ {l u : Vec m} (l<u : ∀ i → l i <S u i) (box : ContainsBox tω l u) (joined : JoinedToBox tω l u)
-           {ω : ℕ → ℕ} (cont : ContinuousOn tω l u tstar ω) where
+  module _ {l u : Vec m} (l<u : ∀ i → l i <S u i) (box : ContainsBox tω l u) (joined : JoinedToBox tω l u) where
 
     joined-pairs-theorem₂ : SufficientAt₂ → ∀ N → SufficientAt N
     joined-pairs-theorem₂ suff N xs ys equal = contrast⇒posterior {Θ} η A-stat finη finA t t′
@@ -189,47 +190,47 @@ module _
 
       contrast : ∀ θ₀ θ₁ → Δ θ₀ θ₁ · sumV t ≃ Δ θ₀ θ₁ · sumV t′
       contrast θ₀ θ₁ = ≃-trans (along-sum c xs zero) (≃-trans
-        (sum-sufficient (along c) tω (proj₁ aff) (proj₁ (proj₂ aff)) (proj₂ (proj₂ aff)) xs ys equal zero)
+        (contains⇒sums tω l<u box joined (along c) (along-pairs suff θ₀ θ₁) xs ys equal zero)
         (≃-sym (along-sum c ys zero)))
-        where
-        c = Δ θ₀ θ₁
-        aff = contains⇒affine tω l<u box joined (along c) (proj₂ (dot-continuous-on tω tstar cont c)) (along-pairs suff θ₀ θ₁)
+        where c = Δ θ₀ θ₁
 
     joined-pairs-theorem : SufficientAt 2 → ∀ N → SufficientAt N
     joined-pairs-theorem suff = joined-pairs-theorem₂ (λ xs ys equal θ₀ θ₁ → suff xs ys equal (pairPrior {Θ} θ₀ θ₁))
 
-    -- For a minimal family the statistic itself is affine in the embedding.
-    joined-statistic-affine : Separates → SufficientAt₂ → Σ[ M ∈ Mat k m ] Σ[ b ∈ Vec k ] Affine tstar tω M b
-    joined-statistic-affine sep suff = contains⇒affine tω l<u box joined tstar cont (λ x₁ x₂ x₁′ x₂′ same j →
-      ≃-trans (≃-sym (sum-two tstar x₁ x₂ j)) (≃-trans
-        (sep _ _ (pair-contrast suff x₁ x₂ x₁′ x₂′ same) j)
-        (sum-two tstar x₁′ x₂′ j)))
+    -- With tstar continuous in tω on the data sent into the box.
+    module _ {ω : ℕ → ℕ} (cont : ContinuousOn tω l u tstar ω) where
 
-    -- Then the unnormalised posteriors agree too, here for conjugate priors.
-    joined-embedder-posteriors : Separates → SufficientAt₂ → ∀ (μ : C.Pre (XW Θ)) {N} (p : Param k) (xs ys : Fin N → D) →
-      sumV (λ i → tω (xs i)) ≈V sumV (λ i → tω (ys i)) →
-      _≈ᴹ_ {Θ} (posterior {Θ} μ η A-stat finη finA p (λ i → tstar (xs i)))
-               (posterior {Θ} μ η A-stat finη finA p (λ i → tstar (ys i)))
-    joined-embedder-posteriors sep suff μ = embedder-sufficient {Θ} μ η A-stat finη finA tstar tω
-      (proj₁ aff) (proj₁ (proj₂ aff)) (proj₂ (proj₂ aff))
-      where aff = joined-statistic-affine sep suff
+      -- For a minimal family the statistic itself is affine in the embedding.
+      joined-statistic-affine : Separates → SufficientAt₂ → Σ[ M ∈ Mat k m ] Σ[ b ∈ Vec k ] Affine tstar tω M b
+      joined-statistic-affine sep suff = contains⇒affine tω l<u box joined tstar cont (λ x₁ x₂ x₁′ x₂′ same j →
+        ≃-trans (≃-sym (sum-two tstar x₁ x₂ j)) (≃-trans
+          (sep _ _ (pair-contrast suff x₁ x₂ x₁′ x₂′ same) j)
+          (sum-two tstar x₁′ x₂′ j)))
+
+      -- Then the unnormalised posteriors agree too, here for conjugate priors.
+      joined-embedder-posteriors : Separates → SufficientAt₂ → ∀ (μ : C.Pre (XW Θ)) {N} (p : Param k) (xs ys : Fin N → D) →
+        sumV (λ i → tω (xs i)) ≈V sumV (λ i → tω (ys i)) →
+        _≈ᴹ_ {Θ} (posterior {Θ} μ η A-stat finη finA p (λ i → tstar (xs i)))
+                 (posterior {Θ} μ η A-stat finη finA p (λ i → tstar (ys i)))
+      joined-embedder-posteriors sep suff μ = embedder-sufficient {Θ} μ η A-stat finη finA tstar tω
+        (proj₁ aff) (proj₁ (proj₂ aff)) (proj₂ (proj₂ aff))
+        where aff = joined-statistic-affine sep suff
 
   -- Any two data are joined by small steps.
   connected-pairs-theorem : ∀ {l u : Vec m} → (∀ i → l i <S u i) → ContainsBox tω l u → ChainConnected tω →
-    ∀ {ω} → ContinuousOn tω l u tstar ω → SufficientAt 2 → ∀ N → SufficientAt N
+    SufficientAt 2 → ∀ N → SufficientAt N
   connected-pairs-theorem l<u box conn = joined-pairs-theorem l<u box (connected⇒joined tω l<u box conn)
 
   -- The data are parametrised by a box, on which the embedder is
   -- uniformly continuous.
   box-data-pairs-theorem : ∀ {l u : Vec m} → (∀ i → l i <S u i) → ContainsBox tω l u →
     ∀ {p} {a b : Vec p} (data-box : FromBox tω a b) {ω′} → DatumContinuous tω data-box ω′ →
-    ∀ {ω} → ContinuousOn tω l u tstar ω → SufficientAt 2 → ∀ N → SufficientAt N
+    SufficientAt 2 → ∀ N → SufficientAt N
   box-data-pairs-theorem l<u box data-box est =
     connected-pairs-theorem l<u box (from-box⇒connected tω data-box est)
 
   -- The embeddings are a box.
-  module _ {l u : Vec m} (l<u : ∀ i → l i <S u i) (box : FillsBox tω l u)
-           {ω : ℕ → ℕ} (cont : ContinuousIn tω tstar ω) where
+  module _ {l u : Vec m} (l<u : ∀ i → l i <S u i) (box : FillsBox tω l u) where
 
     private
       contained : ContainsBox tω l u
@@ -238,20 +239,24 @@ module _
       joined : JoinedToBox tω l u
       joined = fills⇒joined tω box
 
-      cont-on : ContinuousOn tω l u tstar ω
-      cont-on n x x′ _ _ = cont n x x′
-
     pairs-theorem₂ : SufficientAt₂ → ∀ N → SufficientAt N
-    pairs-theorem₂ = joined-pairs-theorem₂ l<u contained joined cont-on
+    pairs-theorem₂ = joined-pairs-theorem₂ l<u contained joined
 
     pairs-theorem : SufficientAt 2 → ∀ N → SufficientAt N
-    pairs-theorem = joined-pairs-theorem l<u contained joined cont-on
+    pairs-theorem = joined-pairs-theorem l<u contained joined
 
-    statistic-affine : Separates → SufficientAt₂ → Σ[ M ∈ Mat k m ] Σ[ b ∈ Vec k ] Affine tstar tω M b
-    statistic-affine = joined-statistic-affine l<u contained joined cont-on
+    -- With tstar continuous in tω.
+    module _ {ω : ℕ → ℕ} (cont : ContinuousIn tω tstar ω) where
 
-    embedder-posteriors : Separates → SufficientAt₂ → ∀ (μ : C.Pre (XW Θ)) {N} (p : Param k) (xs ys : Fin N → D) →
-      sumV (λ i → tω (xs i)) ≈V sumV (λ i → tω (ys i)) →
-      _≈ᴹ_ {Θ} (posterior {Θ} μ η A-stat finη finA p (λ i → tstar (xs i)))
-               (posterior {Θ} μ η A-stat finη finA p (λ i → tstar (ys i)))
-    embedder-posteriors = joined-embedder-posteriors l<u contained joined cont-on
+      private
+        cont-on : ContinuousOn tω l u tstar ω
+        cont-on n x x′ _ _ = cont n x x′
+
+      statistic-affine : Separates → SufficientAt₂ → Σ[ M ∈ Mat k m ] Σ[ b ∈ Vec k ] Affine tstar tω M b
+      statistic-affine = joined-statistic-affine l<u contained joined cont-on
+
+      embedder-posteriors : Separates → SufficientAt₂ → ∀ (μ : C.Pre (XW Θ)) {N} (p : Param k) (xs ys : Fin N → D) →
+        sumV (λ i → tω (xs i)) ≈V sumV (λ i → tω (ys i)) →
+        _≈ᴹ_ {Θ} (posterior {Θ} μ η A-stat finη finA p (λ i → tstar (xs i)))
+                 (posterior {Θ} μ η A-stat finη finA p (λ i → tstar (ys i)))
+      embedder-posteriors = joined-embedder-posteriors l<u contained joined cont-on

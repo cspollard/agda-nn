@@ -9,8 +9,9 @@
 -- as a linear network layer with weights (1 0; 1 1).  Its image is a
 -- parallelogram.  It contains the square [ −1 , 1 ]².
 --
---   shear-contains, shear-from-box, shear-est, shear-continuous,
+--   shear-contains, shear-from-box, shear-est,
 --   shear-sufficient   the hypotheses of box-data-pairs-theorem
+--   shear-continuous   what joined-statistic-affine asks besides
 --   shear-no-box       the image is not a box, whatever its corners: it
 --                      has points with first coordinate 2 and with second
 --                      coordinate −4, but not (2, −4).  So pairs-theorem
@@ -250,4 +251,4 @@ module _ {Θ : QBS S} (η : Fin 2 → SgT Θ) (A-stat : SgT Θ) (finη : FinTs �
   -- The theorem applies; its hypotheses hold.
   shear-theorem : ∀ N → SufficientAt {Θ} η A-stat finη finA datum-of shear N
   shear-theorem = box-data-pairs-theorem {Θ} η A-stat finη finA datum-of shear {lo₁} {hi₁} (λ _ → Ar.-1<1) shear-contains
-    shear-from-box shear-est shear-continuous (shear-sufficient 2)
+    shear-from-box shear-est (shear-sufficient 2)

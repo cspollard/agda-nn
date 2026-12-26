@@ -27,6 +27,9 @@
 --                           this to all data joined to the box by chains
 --                           of small steps
 --
+-- Sufficiency at every size N, without the affine form, needs no
+-- continuity (UAT.Pairs.Sizes).
+--
 -- Route: g y = tstar (s y), for a section s of tω over the box,
 -- satisfies the pair condition of UAT.Pairs.Affine.
 ------------------------------------------------------------------------

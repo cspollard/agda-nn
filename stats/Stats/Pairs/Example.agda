@@ -9,8 +9,9 @@
 -- An embedder whose image is no box is in Stats.Pairs.Shear.
 --
 --   sums-sufficient   equal sums of the statistic give equal posteriors
---   clamp-fills, clamp-continuous, clamp-sufficient   the hypotheses
---   clamp-theorem                                     the conclusion
+--   clamp-fills, clamp-sufficient   the hypotheses
+--   clamp-theorem                   the conclusion
+--   clamp-continuous                what statistic-affine asks besides
 ------------------------------------------------------------------------
 
 open import QBS.Classical using (LEM₁; lemOf)
@@ -86,4 +87,4 @@ module _ {k : ℕ} (l u : Vec k) (l<u : ∀ i → l i <S u i) where
 
     -- The theorem applies; its hypotheses hold.
     clamp-theorem : ∀ N → SufficientAt {Θ} η A-stat finη finA clamp clamp N
-    clamp-theorem = pairs-theorem {Θ} η A-stat finη finA clamp clamp l<u clamp-fills clamp-continuous (clamp-sufficient 2)
+    clamp-theorem = pairs-theorem {Θ} η A-stat finη finA clamp clamp l<u clamp-fills (clamp-sufficient 2)

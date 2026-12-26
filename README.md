@@ -25,8 +25,9 @@ in Agda that they are universal approximators.
 | `relu-deep-setsᵈ` | `UAT.SetD` | Deep sets are universal for symmetric targets |
 | `relu-mpnn` | `UAT.Graph.MPNN` | Message-passing networks are universal for message-passing targets |
 | `pair⇒affine` | `UAT.Pairs.Affine` | A uniformly continuous g on a box, with g(y₁) + g(y₂) depending only on y₁ + y₂, is affine |
-| `embedder-affine` | `UAT.Pairs.Embedder` | An embedder whose image is a box and which is sufficient on sets of size 2 determines an affine statistic (the embedder half of PAIRS; Wehenkel, Kagan, Heinrich and Pollard, 2026) |
+| `embedder-affine` | `UAT.Pairs.Embedder` | An embedder whose image is a box and which is sufficient on sets of size 2 determines an affine statistic, if the statistic is uniformly continuous in the embedding (the embedder half of PAIRS; Wehenkel, Kagan, Heinrich and Pollard, 2026) |
 | `joined-affine`, `network-affine` | `UAT.Pairs.Connected` | The same if the image only contains a box and the data are joined to it by chains of small steps, for example the data in a box of inputs of a uniformly continuous network |
+| `every-posterior`, `pairs-to-sums` | `UAT.Pairs.Sizes` | Sufficiency on sets of size 2 gives it at every size, with no continuity of the statistic, if the image contains a box and the data are joined to it |
 | `strict⇒box` | `UAT.Pairs.Newton` | A map that is strictly differentiable at a point, with a derivative that has a right inverse, sends every neighbourhood of the point onto a box, with a section (Newton's iteration; needs Cauchy completeness) |
 | `jacobian-affine`, `regular-affine`, `nonpoly-affine` | `UAT.Pairs.Network` | The image of a deep network contains a box, and sufficiency on sets of size 2 determines an affine statistic on the inputs sent into it. For general activations: if the Jacobian has a right inverse at one interior input; if σ′ vanishes nowhere and every weight matrix has a right inverse; or, for suitable biases, if σ is differentiable and no polynomial and the product of the weights has a right inverse |
 | `continuous-affine` | `UAT.Pairs.Network` | The same for a σ that is only continuous and not constant, for example ReLU, for suitable biases, if every weight matrix has a right inverse. Assumes a total order (excluded middle) for the exact intermediate value theorem |
@@ -54,8 +55,10 @@ and statistics, with excluded middle as a hypothesis). It has the whole
 PAIRS theorem (`pairs-theorem` in `Stats.Pairs.Theorem`): for independent
 data from an exponential family, with no nuisance parameter integrated
 out, an embedder that is sufficient on sets of size 2 is sufficient on
-sets of every size, if its values fill a box and the statistic is
-uniformly continuous in them. The values need only contain a
+sets of every size, if its values fill a box. The statistic need not be
+continuous in them; it is affine in them if it is uniformly continuous and the
+family is minimal (`statistic-affine`; `Stats.Pairs.Unseen` is a case that is
+not continuous). The values need only contain a
 box if the data are connected (`connected-pairs-theorem`), as when they
 are a box of inputs on which the embedder is uniformly continuous
 (`box-data-pairs-theorem`). `Stats.Pairs.Network` proves this for deep
@@ -77,7 +80,8 @@ it, so users of `agda-nn` do not need qbs.
 `Stats.Pairs.Corollaries` weakens what training has to achieve: sufficiency at
 one size M ≥ 2 under one prior is enough, if the prior gives a posterior at
 that size and sees every parameter (`one-size-one-prior`). For a minimal family
-the statistic is then affine in the embedding, and any two such embedders are
+and a statistic uniformly continuous in the embedding the statistic is then
+affine in it, and any two such embedders are
 related through it (`same-class`); one is an affine function of the other if its
 matrix has a left inverse, so only if it has at most as many outputs as the
 statistic. `Stats.Pairs.NetworkCorollaries` has this for the networks above.
