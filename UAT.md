@@ -428,6 +428,39 @@ the statistic.
   (the Gaussian family itself is not treated). The image contains no box
   (`parabola-no-box`), sums of two do (`parabola-box`), and sufficiency at
   size 4 gives every size (`parabola-theorem`).
+
+**PAIRS with a nuisance integrated out (2026-12-26), item 91 of plan 07 in
+qbs, in `stats/`.** The parameters are (θ, ψ) and only the posterior of θ is
+asked for. *Marginally sufficient at N*: data sets of size N with equal sums
+of embeddings give the same marginal posterior of θ under every prior of a
+given family of joint priors. *Minimality of a statistic s for that
+posterior* (equal marginal posteriors give equal sums of s) is a hypothesis
+of the theorem, at one size M only: an integral can destroy it.
+- `Stats.Pairs.Marginal` (statements in `Stats.Pairs.MarginalStatements`):
+  `marginal-sums`, minimality of s at M ≥ 2m and marginal sufficiency of tω
+  at M make sums of tω determine sums of s at every size (chain-connected
+  data, sums of m embeddings containing a box); `marginal-every-size`, so tω
+  is marginally sufficient at every size if s is; `marginal-joint`, if s is
+  the statistic of the family, tω is sufficient for (θ, ψ) at every size;
+  `joint-marginals`, sufficient for (θ, ψ) is sufficient for θ;
+  `network-marginal`, for deep networks.
+- `Stats.Pairs.GaussNuisance`: a Gaussian with unknown mean θ, its unknown
+  variance integrated out. In the rate τ = 1/(2σ²) the density is
+  e^{−τ(x−θ)² − b}, b a function of the nuisance. The priors are π(dθ) ρ(dψ)
+  for one ρ and every π. If θ is unbounded both ways, τ ≥ 0 is not almost
+  surely constant under ρ (`Spread`) and ∫ e^{−N b} dρ < ∞, then at size N the
+  marginal posteriors determine Σx and Σx² (`gauss-minimal`). If τ is
+  constant, Σx is enough (`gauss-known`), so (x, x²) is then not minimal
+  if some data sets have equal Σx and different Σx². So with `Spread` and the
+  moment, an embedder that is sufficient for the mean at one size M ≥ 2m
+  determines Σx and Σx² at every size (`gauss-marginal`).
+  `Stats.Pairs.GaussExample` meets the hypotheses on θ, ψ and ρ (whole numbers
+  as means, two variances), and `Stats.Pairs.GaussParabola` all of them at
+  once, with the embedder (x, x²) on [−2, 2], m = 2 and sets of 4. `GaussArithmetic`, `GaussIntegral` and
+  `GaussWeight` are the arithmetic, two facts on integrals (a positive
+  integrand, and a Chebyshev inequality without Fubini) and the marginal
+  likelihood G.
+
 Still open: an example with a Gaussian in the plane with unknown mean and
 covariance (5 outputs, inputs of dimension 2, so m = 3 and sets of 6), and a
 theorem that gives weights or biases for which the Jacobians side by side
@@ -527,15 +560,14 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    parameters to within ε); an explicit k from a grid is next there (item 87).
    Then here: a deep set with k outputs, by `Stats.Pairs.Universal` applied to
    that embedding. It needs a new pin of qbs.
-   (f) *A nuisance integrated out* (item 91). By `every-posterior`
-   (`UAT.Pairs.Sizes`), pairs are enough for every posterior that has a minimal
-   sufficient sum, so also for the marginal posterior of θ. Missing: the
-   statement in `stats/` for the marginal posteriors of qbs, and an example,
-   for instance a mean with the variance integrated out. The statistic (x, x²)
-   of a Gaussian traces a curve, which contains no box; the example can now use
-   `UAT.Pairs.Tuples` with m = 2, as `Stats.Pairs.Parabola` does.
-   (h) *A nuisance profiled out* (item 93). As (f), for the profile likelihood
-   ratio of θ, also by `every-posterior`, if a sum is minimal sufficient for it.
+   (f) *A nuisance integrated out* (item 91): done on 2026-12-26
+   (`Stats.Pairs.Marginal`, `Stats.Pairs.GaussNuisance`; above). Minimality of
+   the statistic for the marginal posterior is a hypothesis, at one size; it is
+   proved for the Gaussian mean with the variance integrated out; for a known
+   variance Σx is enough. Open: that minimality for other families with a
+   nuisance.
+   (h) *A nuisance profiled out* (item 93). Still open. As (f), for the profile
+   likelihood ratio of θ, if a sum is minimal for it at one size.
    Missing: the statement for the profile ratios of qbs, and the same example.
    (i) *Any commutative monoid, with a nuisance* (item 94). (f) and (h) for a
    pool in any commutative monoid, by `linked-theorem`, `stably-linked-theorem`

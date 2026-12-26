@@ -12,6 +12,8 @@
 --                      its Jacobians at m interior inputs side by side
 --   network-tuple-pairs   so the conclusion of tuple-pairs for a network
 --
+--   tuple-sums         tuple-pairs for any relation "equal sums of s" that
+--                      holds at size M (also for Stats.Pairs.Marginal)
 --   fold-sum           the sum of φ over the m blocks of a point is the sum
 --                      map (also for Stats.Pairs.Parabola)
 --
@@ -155,8 +157,48 @@ module _ {e} {D : Set e} {n : ℕ} (m : ℕ) (tω : D → Vec n) where
                      (ext l) (ext u) (ext-< l<u) covers (tuples-connected n tωᴾ m connected)
         }
 
+  -- If equal sums of tω give equal sums of s at one size M ≥ 2m, they do so
+  -- at every size.  (Also for Stats.Pairs.Marginal.)
+  tuple-sums : 1 ≤ m → TupleBox m tω → ChainConnected tω → ∀ {j} (s : D → Vec j) {M} → m + m ≤ M →
+    (∀ (f g : Fin M → D) → sumV (λ i → tω (f i)) ≈V sumV (λ i → tω (g i)) →
+       sumV (λ i → s (f i)) ≈V sumV (λ i → s (g i))) →
+    ∀ N (xs ys : Fin N → D) → sumV (λ i → tω (xs i)) ≈V sumV (λ i → tω (ys i)) →
+    sumV (λ i → s (xs i)) ≈V sumV (λ i → s (ys i))
+  tuple-sums 1≤m (l , u , l<u , box) conn {j} s {M} m≤M suff N xs ys equal k =
+    ≃-trans (≃-sym (pool-tabulate tω s xs k)) (≃-trans
+      (tuples-posterior n tωᴾ m j sᴾ _ 1≤m (ext l) (ext u) (AtPoints.point-box l<u box conn)
+        (SamePool n j tωᴾ sᴾ) (same-posterior n j tωᴾ sᴾ) (same-minimal n j tωᴾ sᴾ) {M} m≤M at-M N
+        (tabulate xs) (tabulate ys) (length-tabulate xs) (length-tabulate ys)
+        (all-fin _ (λ i → ≃-trans (pool-tabulate tω tω xs i)
+                          (≃-trans (equal i) (≃-sym (pool-tabulate tω tω ys i))))) (toℕ k) (toℕ<n k))
+      (pool-tabulate tω s ys k))
+    where
+    sᴾ : D → Point
+    sᴾ x = ext (s x)
+
+    at-M : SufficientAt (Sums n) tωᴾ (SamePool n j tωᴾ sᴾ) M
+    at-M as bs la lb same = all-fin _ pooled
+      where
+      f g : Fin M → D
+      f = family M as la
+      g = family M bs lb
+
+      sums : sumV (λ i → tω (f i)) ≈V sumV (λ i → tω (g i))
+      sums i = ≃-trans (≃-sym (pool-tabulate tω tω f i))
+        (≃-trans (≈reflexive (cong (λ zs → pool (Sums n) tωᴾ zs (toℕ i)) (tabulate-family M as la)))
+        (≃-trans (same (toℕ i) (toℕ<n i))
+        (≃-trans (≈reflexive (cong (λ zs → pool (Sums n) tωᴾ zs (toℕ i)) (≡.sym (tabulate-family M bs lb))))
+                 (pool-tabulate tω tω g i))))
+
+      pooled : ∀ k → pool (Sums j) sᴾ as (toℕ k) ≃ pool (Sums j) sᴾ bs (toℕ k)
+      pooled k = ≃-trans (≈reflexive (cong (λ zs → pool (Sums j) sᴾ zs (toℕ k)) (≡.sym (tabulate-family M as la))))
+        (≃-trans (pool-tabulate tω s f k)
+        (≃-trans (suff f g sums k)
+        (≃-trans (≃-sym (pool-tabulate tω s g k))
+                 (≈reflexive (cong (λ zs → pool (Sums j) sᴾ zs (toℕ k)) (tabulate-family M bs lb))))))
+
   tuple-pairs : TuplePairs m tω
-  tuple-pairs 1≤m (l , u , l<u , box) conn {Θ} {k} η A-stat finη finA tstar {M} m≤M suff N xs ys equal =
+  tuple-pairs 1≤m box conn {Θ} {k} η A-stat finη finA tstar {M} m≤M suff N xs ys equal =
     contrast⇒posterior {Θ} η A-stat finη finA t t′ (Δη⇒same {Θ} η A-stat finη finA t t′ contrast)
     where
     t t′ : Fin N → Vec k
@@ -172,48 +214,21 @@ module _ {e} {D : Set e} {n : ℕ} (m : ℕ) (tω : D → Vec n) where
       along : D → Vec 1
       along x _ = c · tstar x
 
-      sᴾ : D → Point
-      sᴾ x = ext (along x)
+      along-sum : ∀ {K} (zs : Fin K → D) → sumV (λ i → along (zs i)) zero ≃ c · sumV (λ i → tstar (zs i))
+      along-sum zs = ≃-sym (·-sumV c (λ i → tstar (zs i)))
 
-      along-sum : ∀ {K} (zs : Fin K → D) →
-        pool (Sums 1) sᴾ (tabulate zs) 0 ≃ c · sumV (λ i → tstar (zs i))
-      along-sum zs = ≃-trans (pool-tabulate tω along zs zero) (≃-sym (·-sumV c (λ i → tstar (zs i))))
-
-      -- Sufficiency at size M, for equal pools of ⟨c, tstar⟩.
-      at-M : SufficientAt (Sums n) tωᴾ (SamePool n 1 tωᴾ sᴾ) M
-      at-M as bs la lb same = all-fin _ (λ { zero → pooled })
-        where
-        f g : Fin M → D
-        f = family M as la
-        g = family M bs lb
-
-        sums : sumV (λ i → tω (f i)) ≈V sumV (λ i → tω (g i))
-        sums j = ≃-trans (≃-sym (pool-tabulate tω tω f j))
-          (≃-trans (≈reflexive (cong (λ zs → pool (Sums n) tωᴾ zs (toℕ j)) (tabulate-family M as la)))
-          (≃-trans (same (toℕ j) (toℕ<n j))
-          (≃-trans (≈reflexive (cong (λ zs → pool (Sums n) tωᴾ zs (toℕ j)) (≡.sym (tabulate-family M bs lb))))
-                   (pool-tabulate tω tω g j))))
-
-        contrasts : c · sumV (λ i → tstar (f i)) ≃ c · sumV (λ i → tstar (g i))
-        contrasts = same⇒Δη {Θ} η A-stat finη finA (λ i → tstar (f i)) (λ i → tstar (g i))
+      -- Sufficiency at size M, for ⟨c, tstar⟩.
+      at-M : ∀ (f g : Fin M → D) → sumV (λ i → tω (f i)) ≈V sumV (λ i → tω (g i)) →
+             sumV (λ i → along (f i)) ≈V sumV (λ i → along (g i))
+      at-M f g sums zero = ≃-trans (along-sum f) (≃-trans
+        (same⇒Δη {Θ} η A-stat finη finA (λ i → tstar (f i)) (λ i → tstar (g i))
           (posterior⇒contrast {Θ} η A-stat finη finA (λ i → tstar (f i)) (λ i → tstar (g i))
-            (λ φ₀ φ₁ → suff f g sums (pairPrior {Θ} φ₀ φ₁))) θ₀ θ₁
-
-        pooled : pool (Sums 1) sᴾ as 0 ≃ pool (Sums 1) sᴾ bs 0
-        pooled = ≃-trans (≈reflexive (cong (λ zs → pool (Sums 1) sᴾ zs 0) (≡.sym (tabulate-family M as la))))
-          (≃-trans (along-sum f)
-          (≃-trans contrasts
-          (≃-trans (≃-sym (along-sum g))
-                   (≈reflexive (cong (λ zs → pool (Sums 1) sᴾ zs 0) (tabulate-family M bs lb))))))
+            (λ φ₀ φ₁ → suff f g sums (pairPrior {Θ} φ₀ φ₁))) θ₀ θ₁)
+        (≃-sym (along-sum g)))
 
       contrast : c · sumV t ≃ c · sumV t′
-      contrast = ≃-trans (≃-sym (along-sum xs)) (≃-trans
-        (tuples-posterior n tωᴾ m 1 sᴾ _ 1≤m (ext l) (ext u) (AtPoints.point-box l<u box conn)
-          (SamePool n 1 tωᴾ sᴾ) (same-posterior n 1 tωᴾ sᴾ) (same-minimal n 1 tωᴾ sᴾ) {M} m≤M at-M N
-          (tabulate xs) (tabulate ys) (length-tabulate xs) (length-tabulate ys)
-          (all-fin _ (λ i → ≃-trans (pool-tabulate tω tω xs i)
-                            (≃-trans (equal i) (≃-sym (pool-tabulate tω tω ys i))))) 0 (s≤s z≤n))
-        (along-sum ys))
+      contrast = ≃-trans (≃-sym (along-sum xs))
+        (≃-trans (tuple-sums 1≤m box conn along {M} m≤M at-M N xs ys equal zero) (along-sum ys))
 
   tuple-one-prior : TupleOnePrior m tω
   tuple-one-prior 1≤m box conn {Θ} η A-stat finη finA tstar {M} m≤M μ proper suff =

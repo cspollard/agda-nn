@@ -64,7 +64,14 @@ box if the data are connected (`connected-pairs-theorem`), as when they
 are a box of inputs on which the embedder is uniformly continuous
 (`box-data-pairs-theorem`). If only sums of m values contain a box, as for
 (x, x²), sufficiency at one size M ≥ 2m is enough (`tuple-pairs`,
-`Stats.Pairs.Parabola`; for networks, `network-tuples`). `Stats.Pairs.Network` proves
+`Stats.Pairs.Parabola`; for networks, `network-tuples`). A nuisance integrated out
+is treated in `Stats.Pairs.Marginal`: if the statistic s is minimal for the marginal
+posterior of the parameter of interest at one size M ≥ 2m (a hypothesis), and the
+embedder is sufficient for that posterior at M, its sums determine those of s at
+every size (`marginal-sums`). The minimality is proved for a Gaussian with unknown
+mean and its variance integrated out, where s = (x, x²) (`gauss-minimal`,
+`Stats.Pairs.GaussNuisance`; if the variance is known Σx is enough, `gauss-known`;
+`Stats.Pairs.GaussParabola` meets all the hypotheses). `Stats.Pairs.Network` proves
 the theorem from size 2 for deep
 networks of any widths and depth with general activations: for the given
 biases if the Jacobian at one interior input has a right inverse
