@@ -343,8 +343,33 @@ whose image is a parallelogram and no box (`shear-no-box`).
 It applies `joined-affine` to ⟨η(θ₀) − η(θ₁), tstar⟩ for each pair of
 parameters, at qbs's signed values, and qbs's `PosteriorContrast` passes
 between posteriors and those products. Excluded middle is a hypothesis
-(`lem₁`), as everywhere in qbs. Open: sufficiency under one fixed prior
-only. `make check-stats` is separate from `make check`.
+(`lem₁`), as everywhere in qbs. `make check-stats` is separate from `make check`.
+
+**Corollaries of the PAIRS theorem (2026-12-26), in `stats/`.** The
+statements are types in `Stats.Pairs.CorollaryStatements`; the hypotheses on
+an embedder are those of `joined-pairs-theorem`, in one type (`Regular`).
+- *One training size* (`smaller-size`, `one-size`): sufficient at M is
+  sufficient at every N ≤ M, with no hypothesis on the embedder, since a datum
+  added to both sets cancels. So one size M ≥ 2 is enough for every size, and
+  the statistic is affine in the embedding if the family is minimal.
+- *One prior* (`one-prior`, `one-size-one-prior`): sufficient at N under one
+  prior μ is sufficient at N under every prior, if at size N the posteriors
+  under μ are defined and μ sees every parameter (`Proper`). μ sees every
+  parameter if it charges every neighbourhood of each (`charges-seen`;
+  neighbourhoods as seen by η and A), or has an atom at each (`atoms-seen`).
+  For two parameters δ_θ₀ + δ_θ₁ is proper (`pair-proper`).
+- *Two embedders* (`same-class`): for a minimal family the statistic is an
+  affine function of each. The first is an affine function of the second if its
+  matrix has a left inverse; without a condition this fails, since for the
+  statistic x₁ both (x₁, x₂) and (x₁, x₂³) are sufficient.
+- *Networks* (`Stats.Pairs.NetworkCorollaries`): a network with a `PairsBox`,
+  from any theorem of `Stats.Pairs.Network`, `Logistic` or `ReLU`, is
+  `Regular` (`network-regular`). So all of the above holds for it, with the
+  affine statistic (`network-one-size-one-prior`).
+
+`Stats.Pairs.ExpContinuity` has the continuity of e^s that `charges-seen` needs.
+Not done: that a named continuous prior, such as a Gaussian, charges every
+neighbourhood; and deriving sufficiency from a global optimum of the loss.
 
 **The image of a network contains a box (2026-12-25), for general
 activations.** The hypothesis of the PAIRS theorem on the image, for

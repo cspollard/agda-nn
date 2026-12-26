@@ -73,6 +73,13 @@ one network is within KL 2 N H ε of the true one, in both directions, for every
 and every prior with a finite, positive evidence (`network-posteriors`). Nothing in `src/` depends on
 it, so users of `agda-nn` do not need qbs.
 
+`Stats.Pairs.Corollaries` weakens what training has to achieve: sufficiency at
+one size M ≥ 2 under one prior is enough, if the prior gives a posterior at
+that size and sees every parameter (`one-size-one-prior`). For a minimal family
+the statistic is then affine in the embedding, and any two such embedders are
+related through it (`same-class`). `Stats.Pairs.NetworkCorollaries` has this
+for the networks above.
+
 `Stats.Join` goes from one training size to every size: a head exact at size N
 on the joint posterior gives sufficiency in every sense at every size, if N is
 enough for the model, as it is for all models when equal pools are linked by
