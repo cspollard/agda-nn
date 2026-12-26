@@ -95,19 +95,21 @@ module _ {e} {D : Set e} (d k : ℕ) (tω tstar : D → Point) where
   private
     module K = CommutativeMonoid (Points k)
 
-    same-posterior : IsPosterior (Points d) (SamePool d k tω tstar)
-    same-posterior = record
-      { isEquiv = record
-        { refl  = λ {xs} → K.refl {pool (Points k) tstar xs}
-        ; sym   = λ p i h → sym (p i h)
-        ; trans = λ p q i h → trans (p i h) (q i h)
-        }
-      ; reorder = pool-↭ (Points k) tstar
+  -- Equal pools of tstar are a posterior relation, with tstar minimal.
+  same-posterior : IsPosterior (Points d) (SamePool d k tω tstar)
+  same-posterior = record
+    { isEquiv = record
+      { refl  = λ {xs} → K.refl {pool (Points k) tstar xs}
+      ; sym   = λ p i h → sym (p i h)
+      ; trans = λ p q i h → trans (p i h) (q i h)
       }
+    ; reorder = pool-↭ (Points k) tstar
+    }
 
-    same-minimal : MinimalSufficient (Points d) tω (Points k) tstar (SamePool d k tω tstar)
-    same-minimal = record { sufficient = λ _ _ _ p → p ; minimal = λ _ _ _ p → p }
+  same-minimal : MinimalSufficient (Points d) tω (Points k) tstar (SamePool d k tω tstar)
+  same-minimal = record { sufficient = λ _ _ _ p → p ; minimal = λ _ _ _ p → p }
 
+  private
     -- A pool of one datum or two has a 0 at the end.
     drop0 : ∀ {x y} → (x + 0#) ≈ (y + 0#) → x ≈ y
     drop0 p = trans (sym (+-identityʳ _)) (trans p (+-identityʳ _))

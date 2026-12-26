@@ -28,6 +28,10 @@
 --                      derivative on every interval and is not constant (in
 --                      particular if it is no polynomial), and the product of
 --                      the weights has a right inverse, for suitable biases
+--   sum-image          for the sum map of a network at m inputs
+--                      (UAT.Pairs.Fold), from a right inverse of its
+--                      Jacobians at m interior inputs side by side: a box of
+--                      sums, attained by inputs in the box
 --   continuous-image, continuous-affine, continuous-nonpoly-affine   if σ is
 --                      only uniformly continuous on every interval and not
 --                      constant, the field has a total order, and every
@@ -49,7 +53,7 @@ module UAT.Pairs.Network
   (F : IsOrderedHeytingField _≈_ _#_ _+_ _*_ -_ 0# 1# _<_)
   (L : IsPseudoOrderedLattice _≈_ _<_ _⊔_ _⊓_) where
 
-open import Data.Nat.Base using (ℕ) renaming (_<_ to _<ℕ_; _+_ to _ℕ+_)
+open import Data.Nat.Base using (ℕ) renaming (_<_ to _<ℕ_; _+_ to _ℕ+_; _*_ to _ℕ*_)
 import Data.Nat.Properties as ℕP
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Function.Bundles using (module Equivalence)
@@ -58,7 +62,7 @@ open import Level using () renaming (_⊔_ to _⊔ˡ_)
 open IsOrderedHeytingField F
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean)
 open import Data.Real.Abstract.Complete F using (1/[1+_]; IsCauchyComplete)
-open import Data.Real.Abstract.Field.Abs F L using (∣_∣)
+open import Data.Real.Abstract.Field.Abs F L using (∣_∣; ∣∣≤-resp-≈)
 open import Data.Real.Abstract.Field.Modulus F using (1/[1+]-anti; small-ℕ)
 open import Data.Real.Abstract.Field.Properties F using (x<y⇔0<y-x)
 
@@ -69,11 +73,12 @@ open import UAT.Net.Deep F L using (Deep)
 open import UAT.Pairs.Bias F L using (weight-product; SameWeights; NonConstant; nonpoly⇒nonconstant; nonconstant-box)
 open import UAT.Pairs.Connected F L using (Inputs; network-affine)
 open import UAT.Pairs.Embedder F L using (PairSufficient; IsAffine)
-open import UAT.Pairs.Jacobian F L using (SlopesAt; jacobian; slopes; slopes-at; network-box)
+open import UAT.Pairs.Fold F L using (fold; block; blocks; beside; block-blocks; block-close; strict-point; fold-box)
+open import UAT.Pairs.Jacobian F L using (SlopesAt; jacobian; slopes; slopes-at; network-strict; network-box)
 open import UAT.Pairs.Layers F L using (WeightsInvertible; weights⇒layers; layers⇒inverse)
 open import UAT.Pairs.Newton F L using (RightInverse; BoxNear)
 open import UAT.Pairs.Onto F L using (onto-box; continuous⇒onto; locally-cong)
-open import UAT.Pairs.Strict F L using (ball-inside)
+open import UAT.Pairs.Strict F L using (ball-inside; Matrix; StrictDerivative)
 open import Upstream.Continuity.Box F L using (common-ℕ)
 open import Upstream.Continuity.IntermediateValue F L using (TotalOrder)
 
@@ -204,3 +209,47 @@ module _ (arch : IsArchimedean) (CC : IsCauchyComplete) {p D d : ℕ} (N : Deep 
     continuous-nonpoly-affine : NonPoly σ → Σ[ N′ ∈ Deep p D d ] (SameWeights N N′ ×
       Σ[ box ∈ ImageBox p l₀ u₀ d ⟦ N′ ⟧ᵈ⟨ σ ⟩ ] PairsAffine box)
     continuous-nonpoly-affine np = continuous-affine (nonpoly⇒nonconstant np)
+
+------------------------------------------------------------------------
+-- The sum map
+
+-- A box of sums of m outputs, each attained by inputs in the box.
+record SumImage (m p : ℕ) (l₀ u₀ : Point) (d : ℕ) (φ : Point → Point) : Set (a ⊔ˡ ℓ ⊔ˡ ℓ₃) where
+  field
+    l u     : Point
+    l<u     : ∀ j → j <ℕ d → l j < u j
+    section : Point → Point
+    inputs  : ∀ y i → i <ℕ m → _∈ᴮ[_,_] {p} (block p i (section y)) l₀ u₀
+    attains : ∀ y → _∈ᴮ[_,_] {d} y l u → ∀ j → j <ℕ d → fold m p φ (section y) j ≈ y j
+
+sum-image : (arch : IsArchimedean) → IsCauchyComplete → ∀ {p D d} (N : Deep p D d) {σ : Op₁ A} (m : ℕ)
+  {l₀ u₀ : Point} (x : ℕ → Point) → (∀ i → i <ℕ m → Interior p l₀ u₀ (x i)) →
+  (τ : ℕ → ℕ → Point) → (∀ i → i <ℕ m → SlopesAt σ (τ i) N (x i)) →
+  ∀ {R} → RightInverse (m ℕ* p) d (beside m p (λ i → jacobian (τ i) N)) R →
+  SumImage m p l₀ u₀ d ⟦ N ⟧ᵈ⟨ σ ⟩
+sum-image arch CC {p} {D} {d} N {σ} m {l₀} {u₀} x inside τ S {R} inverse = record
+  { l = B.l ; u = B.u ; l<u = B.l<u ; section = B.section ; inputs = inputs ; attains = B.attains }
+  where
+  X : Point
+  X = blocks m p x
+
+  at-block : ∀ i → i <ℕ m → ∀ j → j <ℕ p → block p i X j ≈ x i j
+  at-block i i<m j j<p = reflexive (block-blocks m p x i i<m j j<p)
+
+  Good : ℕ → ℕ → Set (a ⊔ˡ ℓ₃)
+  Good i ρ = ∀ z → Close p 1/[1+ ρ ] (x i) z → _∈ᴮ[_,_] {p} z l₀ u₀
+
+  -- One radius for which the balls round all the inputs stay in the box.
+  radius : Σ[ ρ ∈ ℕ ] (∀ i → i <ℕ m → Good i ρ)
+  radius = common-ℕ m {Good} (λ i ρ≤ρ′ good z close → good z (λ e h → ≤-trans (close e h) (1/[1+]-anti ρ≤ρ′)))
+                             (λ i i<m → interior-radius arch (inside i i<m))
+
+  derivs : ∀ i → i <ℕ m → StrictDerivative p d ⟦ N ⟧ᵈ⟨ σ ⟩ (jacobian (τ i) N) (block p i X)
+  derivs i i<m = strict-point (λ j j<p → sym (at-block i i<m j j<p)) (network-strict arch (τ i) N (x i) (S i i<m))
+
+  module B = BoxNear (fold-box arch CC m {p} {d} {⟦ N ⟧ᵈ⟨ σ ⟩} {λ i → jacobian (τ i) N} {R} {X}
+                        derivs inverse (proj₁ radius))
+
+  inputs : ∀ y i → i <ℕ m → _∈ᴮ[_,_] {p} (block p i (B.section y)) l₀ u₀
+  inputs y i i<m = proj₂ radius i i<m (block p i (B.section y)) (λ j j<p →
+    ∣∣≤-resp-≈ (+-cong (at-block i i<m j j<p) refl) (block-close m i i<m (B.near y) j j<p))

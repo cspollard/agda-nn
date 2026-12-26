@@ -383,7 +383,8 @@ neighbourhood; and deriving sufficiency from a global optimum of the loss.
 **PAIRS without continuity (2026-12-26), item 90 of plan 07 in qbs.**
 Sufficiency on sets of size 2 gives it at every size with no hypothesis on how
 the statistic depends on the embedding. It needs only a box [l, u] in the
-embeddings (lᵢ ≤ uᵢ will do) and every datum joined to it.
+embeddings (lᵢ ≤ uᵢ will do) and every datum joined to it. (If only the sums
+of m embeddings contain one, size 2m is enough: below.)
 - `UAT.Pairs.Sizes`: `every-posterior`, for every posterior relation with a
   minimal sufficient sum, by `minimal-congruent` and `box-sufficient`;
   `pairs-to-lists` and `pairs-to-sums`, from sums of two statistics to sums of
@@ -400,6 +401,37 @@ embeddings (lᵢ ≤ uᵢ will do) and every datum joined to it.
   at every size (`unseen-theorem`), and the statistic is uniformly continuous
   in the embedding for no modulus (`unseen-discontinuous`), so the theorem as
   it was proved before did not cover it.
+
+**PAIRS when only sums contain a box (2026-12-26), item 92 of plan 07 in
+qbs.** An embedder with more outputs than the data have dimensions need not
+contain a box in its image: (x, x²) traces a curve. The sums of m
+embeddings can, and then sufficiency at one size M ≥ 2m gives it at every
+size. The data must be chain-connected. Nothing is assumed of continuity of
+the statistic.
+- `UAT.Pairs.Tuples`: `tuples-linked` (two sets of equal size with equal
+  pools are stably linked by exchanges of at most 2m data, if the sums of m
+  embeddings cover a box and every m-tuple is joined to it), by `box-linked`
+  with the m-tuples as data; `tuples-posterior`, for every posterior relation
+  with a minimal sufficient sum; `tuples-connected`.
+- `UAT.Pairs.Fold`: the strict derivative of the sum map
+  (x₁, …, x_m) ↦ Σ φ xᵢ (`fold-strict`) is the Jacobians of φ at the m
+  points side by side, so its image contains a box if that matrix has a right
+  inverse (`fold-box`). This needs at most m p outputs for inputs of dimension
+  p. `UAT.Pairs.Network` has the same for networks on a box of inputs
+  (`sum-image`).
+- In `stats/`: `tuple-pairs`, `tuple-one-prior`, `network-tuples` and
+  `network-tuple-pairs` (`Stats.Pairs.Tuples`, statements in
+  `Stats.Pairs.TupleStatements`). The right inverse of the Jacobians at m
+  interior inputs is a hypothesis.
+- `Stats.Pairs.Parabola`: inputs in [−2, 2], embedder and statistic
+  x ↦ (x, x²), the statistic of a Gaussian with unknown mean and variance
+  (the Gaussian family itself is not treated). The image contains no box
+  (`parabola-no-box`), sums of two do (`parabola-box`), and sufficiency at
+  size 4 gives every size (`parabola-theorem`).
+Still open: an example with a Gaussian in the plane with unknown mean and
+covariance (5 outputs, inputs of dimension 2, so m = 3 and sets of 6), and a
+theorem that gives weights or biases for which the Jacobians side by side
+have a right inverse.
 
 **The image of a network contains a box (2026-12-25), for general
 activations.** The hypothesis of the PAIRS theorem on the image, for
@@ -452,10 +484,15 @@ activations.** The hypothesis of the PAIRS theorem on the image, for
 *Not proved.* (1) That a given trained network satisfies the hypotheses:
 they are on its weights, or on its Jacobian at one input, and with weights 0
 they fail. For a σ whose slope can vanish, the biases are chosen by
-the theorem; for given biases use `jacobian-pairs`. (2) An embedding of
-dimension larger than the input: the Jacobian then has no right inverse, and
-a smooth image contains no box. The same holds if some hidden layer is
-narrower than the embedding. (3) A σ that is only continuous, if just the
+the theorem; for given biases use `jacobian-pairs`. (2) A box in the image of
+an embedding of dimension larger than the input: the Jacobian then has no
+right inverse, and a smooth image contains no box. The same holds if some
+hidden layer is narrower than the embedding. The sums of m embeddings may
+still contain one, which is enough from sets of size 2m (above), but not if
+the last hidden layer is narrower than the embedding: all outputs, and so
+their sums, then lie in a proper affine subspace. That the
+Jacobians at m inputs side by side have a right inverse is a hypothesis
+there. (3) A σ that is only continuous, if just the
 product of the weights has a right inverse. (4) Merely generic weights: that the Jacobian has a right inverse for
 almost all weights is not stated. (5) An instance for the compiled networks.
 
@@ -494,16 +531,9 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (`UAT.Pairs.Sizes`), pairs are enough for every posterior that has a minimal
    sufficient sum, so also for the marginal posterior of θ. Missing: the
    statement in `stats/` for the marginal posteriors of qbs, and an example,
-   for instance a mean with the variance integrated out.
-   (g) *Embeddings of larger dimension than the data* (item 92). Then the
-   image contains no box, for a smooth or a ReLU embedder. But the sums of m
-   embeddings can contain one, if l ≤ m p for l outputs and data of dimension
-   p; sufficiency at size 2m should then give it at every size. So this says how
-   large the training sets have to be. Example: for a Gaussian in the plane with
-   unknown mean and covariance l = 5 and p = 2, so m = 3 and sets of 6. Route:
-   `box-sufficient` for m-tuples as data. This comes before (f), whose example
-   needs it: the statistic (x, x²) of a Gaussian traces a curve, which contains
-   no box, but sums of two do.
+   for instance a mean with the variance integrated out. The statistic (x, x²)
+   of a Gaussian traces a curve, which contains no box; the example can now use
+   `UAT.Pairs.Tuples` with m = 2, as `Stats.Pairs.Parabola` does.
    (h) *A nuisance profiled out* (item 93). As (f), for the profile likelihood
    ratio of θ, also by `every-posterior`, if a sum is minimal sufficient for it.
    Missing: the statement for the profile ratios of qbs, and the same example.
@@ -626,6 +656,10 @@ UAT
 │   │                    data are chain-connected                          (done)
 │   ├── Sizes            sufficiency on sets of size 2 gives it at every
 │   │                    size, with no continuity                          (done)
+│   ├── Tuples           the same from size 2m, if only the sums of m
+│   │                    embeddings cover a box                            (done)
+│   ├── Fold             the sum of φ over m inputs: its strict derivative
+│   │                    is the m Jacobians side by side                   (done)
 │   ├── Strict           strict derivatives of maps between points, and the
 │   │                    chain rule                                        (done)
 │   ├── Newton           a strict derivative with a right inverse ⇒ the

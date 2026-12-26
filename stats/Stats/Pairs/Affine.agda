@@ -298,11 +298,11 @@ module _ {e} {D : Set e} {m : ℕ} (tω : D → Vec m) where
           (≃-trans (same (toℕ i) (toℕ<n i)) (+S-cong (at (tω x₁′) i) (at (tω x₂′) i)))) j)
         (≃-sym (+S-cong (at (s x₁′) j) (at (s x₂′) j)))))
 
-    -- A pool of the list of a family is its sum.
-    pool-tabulate : ∀ {k n} (s : D → Vec k) (xs : Fin n → D) j →
-      pool (Sums k) (λ x → ext (s x)) (tabulate xs) (toℕ j) ≃ sumV (λ i → s (xs i)) j
-    pool-tabulate {n = zero}  s xs j = ≃-refl
-    pool-tabulate {n = suc n} s xs j = +S-cong (at (s (xs zero)) j) (pool-tabulate s (λ i → xs (suc i)) j)
+  -- A pool of the list of a family is its sum.
+  pool-tabulate : ∀ {k n} (s : D → Vec k) (xs : Fin n → D) j →
+    pool (Sums k) (λ x → ext (s x)) (tabulate xs) (toℕ j) ≃ sumV (λ i → s (xs i)) j
+  pool-tabulate {n = zero}  s xs j = ≃-refl
+  pool-tabulate {n = suc n} s xs j = +S-cong (at (s (xs zero)) j) (pool-tabulate s (λ i → xs (suc i)) j)
 
   -- Equal sums of embeddings give equal sums of s, of any length, with
   -- no continuity (UAT.Pairs.Sizes).

@@ -75,6 +75,7 @@ import UAT.Pairs.Affine
 import UAT.Pairs.Bias
 import UAT.Pairs.Connected
 import UAT.Pairs.Embedder
+import UAT.Pairs.Fold
 import UAT.Pairs.Jacobian
 import UAT.Pairs.Layers
 import UAT.Pairs.Network
@@ -83,6 +84,7 @@ import UAT.Pairs.Onto
 import UAT.Pairs.Pooled
 import UAT.Pairs.Sizes
 import UAT.Pairs.Strict
+import UAT.Pairs.Tuples
 import UAT.Poly.Bernstein
 import UAT.Poly.Ryser
 import UAT.ReLU.Box

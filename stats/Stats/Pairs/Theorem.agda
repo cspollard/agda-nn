@@ -27,7 +27,8 @@
 --                    unnormalised posteriors under conjugate priors
 --
 -- The image of a trained network is in general no box.  But the
--- embeddings need only contain a box, if the data are connected:
+-- embeddings need only contain a box, if the data are connected (or only
+-- sums of m of them need to, Stats.Pairs.Tuples):
 --
 --   joined-pairs-theorem   the conclusion of pairs-theorem, if
 --                      the embeddings contain a box with l i < u i,
