@@ -302,6 +302,26 @@ Statements: `UAT.Exchange.SizeStatements`.
   size N is not enough (`no-universal-size`), and for the embeddings 0
   and n! no size is (`no-size`).
 
+**From one training size to every size (2026-12-26), in `stats/`.**
+`join` (`Stats.Join`, statements in `Stats.JoinStatements`): data are
+independent with positive likelihoods, and are pooled in any commutative
+monoid. If the posterior of all parameters (θ, ψ) is exact at the single size
+N, for one prior that sees every point, and equal pools are linked by
+exchanges of at most N data (`RootLinked`), then the embedding is
+sufficient at every size in every sense: equal posteriors and marginal posteriors under
+every prior, equal profile likelihood ratios, and the factorisation of
+Fisher and Neyman (qbs's `SufficientEverySense`).
+- *One model* (`exact-up-to`, `join-model`): exact at N is the same as "the
+  likelihood ratios do not change under exchanges of at most N data with the same
+  pool", so N is enough for a model if that implies the same for all changes
+  that keep the size and the pool. A particular model may need a smaller N than
+  its embedding does for all models (`enough-for-all`).
+- *No N for all* (`not-enough`, `Stats.JoinExample`): for every N there are three
+  kinds of data, an embedding into ℕ and a two-point parameter with a posterior
+  exact at N and an embedding that is not sufficient at N + 1.
+- A head for θ alone is not covered: see qbs's `Inference/Heads`, which needs
+  all sizes from some size on, and joined points.
+
 **The PAIRS theorem (2026-12-25), in the library `stats/`.**
 `pairs-theorem` (`Stats.Pairs.Theorem`): for an exponential family over
 any parameter space Θ, with η and A finite everywhere, an embedder that

@@ -73,6 +73,12 @@ one network is within KL 2 N H ε of the true one, in both directions, for every
 and every prior with a finite, positive evidence (`network-posteriors`). Nothing in `src/` depends on
 it, so users of `agda-nn` do not need qbs.
 
+`Stats.Join` goes from one training size to every size: a head exact at size N
+on the joint posterior gives sufficiency in every sense at every size, if N is
+enough for the model, as it is for all models when equal pools are linked by
+exchanges of at most N data. `Stats.JoinExample` shows that no single N
+serves all embeddings and models, even with three kinds of data.
+
 ## Requirements
 
 - Agda 2.7.0.1, with standard-library 2.3 and agda-categories registered
@@ -115,7 +121,7 @@ Before every commit the checklist in
 | `src/Upstream/` | Lemmas staged for agda-reals ([UPSTREAM.md](UPSTREAM.md)), in modules mirroring their targets |
 | `src/AgdaNN/Everything.agda` | Imports every module |
 | `lib/agda-reals/` | Submodule: constructive reals and abstract real structures |
-| `stats/Stats/` | The library `agda-nn-stats` (`stats/agda-nn-stats.agda-lib`): the PAIRS theorem (`Pairs/`), and the Cauchy completeness of qbs's signed values (`Complete`) |
+| `stats/Stats/` | The library `agda-nn-stats` (`stats/agda-nn-stats.agda-lib`): the PAIRS theorem (`Pairs/`), from one training size to all sizes (`Join`, `JoinExample`, with the statements in `JoinStatements`), and the Cauchy completeness of qbs's signed values (`Complete`) |
 | `lib/qbs/` | Submodule for `stats/`: quasi-Borel spaces, measures and statistics |
 | `test/`, `scripts/` | The checks behind the make targets |
 
