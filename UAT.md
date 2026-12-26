@@ -453,6 +453,13 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    a box (Hyers–Ulam), which agda-reals does not have.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
+   (d) *How many outputs k the embedder needs* for a given tolerance, by the
+   smoothness of the log-likelihood in the parameters (item 88 of plan 07 in
+   qbs, `plans/ExpFam.md`). qbs has the bound for any embedding
+   (`QBS.Inference.EmbeddingSize`: KL at most (N ε)² if k points cover the
+   parameters to within ε); an explicit k from a grid is next there (item 87).
+   Then here: a deep set with k outputs, by `Stats.Pairs.Universal` applied to
+   that embedding. It needs a new pin of qbs.
 1. *Any non-polynomial activation, for every architecture* (§4, phase 9).
    It is proved for one hidden layer (`leshno`). Deep networks have the
    transfer but not the corollary; deep sets, graph networks and
