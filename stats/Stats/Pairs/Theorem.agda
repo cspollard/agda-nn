@@ -9,6 +9,8 @@
 -- natural parameter η : Θ → Sgᵏ and log-partition A (qbs's
 -- ExpFamilyPost); D is a type of data, tstar : D → Sgᵏ the statistic and
 -- tω : D → Sgᵐ the embedder.  A prior is any s-finite measure on Θ.
+-- The data are independent given θ, and θ is the whole parameter: a
+-- nuisance is a part of it, and is not integrated out here.
 --
 --   SufficientAt N   data sets of size N with equal sums of embeddings
 --                    have the same (normalised) posterior, under every
@@ -51,8 +53,13 @@
 -- embedder half (Stats.Pairs.Affine) ⟨c, tstar⟩ is affine in tω.  So
 -- equal sums of N embeddings give equal ⟨c, Σ tstar⟩, for all θ₀, θ₁,
 -- and that gives equal posteriors under every prior.  Working with one
--- c at a time is what makes minimality unnecessary: where it fails,
--- tstar itself need not be affine in tω.
+-- c at a time, Separates is not needed for this, and without it tstar
+-- itself need not be affine in tω.  But the continuity hypothesis is on
+-- all of tstar: it makes tω determine every coordinate of tstar on the
+-- box, also one that no ⟨c, tstar⟩ sees.  So a tω that drops such a
+-- coordinate is not covered, though it is sufficient.  By
+-- UAT.Exchange.Box the hypothesis can go, except where the conclusion
+-- is that tstar is affine (UAT.md, "Next steps", 0 (e)).
 ------------------------------------------------------------------------
 
 open import QBS.Classical using (LEM₁; lemOf)

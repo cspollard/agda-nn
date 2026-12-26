@@ -25,7 +25,8 @@
 --                    function of the second if its matrix has a left inverse
 -- Two such embedders need not be affine functions of each other if they have
 -- more outputs than tstar: for tstar = x₁, take (x₁ , x₂) and (x₁ , x₂³).
--- Hence the left inverse.
+-- Hence the left inverse.  It exists only if the first embedder has at most
+-- as many outputs as tstar; for a larger one that clause says nothing.
 --
 -- One prior:
 --   OnePrior         sufficient at N under one proper prior is sufficient at

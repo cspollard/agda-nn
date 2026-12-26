@@ -51,10 +51,11 @@ still mention agda-mlir's modules (`NN.*`, `Semantics.*`, …).
 The directory `stats/` is a second library, `agda-nn-stats`, for what
 needs both this one and [qbs](https://github.com/cspollard/qbs) (measures
 and statistics, with excluded middle as a hypothesis). It has the whole
-PAIRS theorem (`pairs-theorem` in `Stats.Pairs.Theorem`): for an
-exponential family, an embedder that is sufficient on sets of size 2 is
-sufficient on sets of every size, if its values fill a box and the
-statistic is uniformly continuous in them. The values need only contain a
+PAIRS theorem (`pairs-theorem` in `Stats.Pairs.Theorem`): for independent
+data from an exponential family, with no nuisance parameter integrated
+out, an embedder that is sufficient on sets of size 2 is sufficient on
+sets of every size, if its values fill a box and the statistic is
+uniformly continuous in them. The values need only contain a
 box if the data are connected (`connected-pairs-theorem`), as when they
 are a box of inputs on which the embedder is uniformly continuous
 (`box-data-pairs-theorem`). `Stats.Pairs.Network` proves this for deep
@@ -77,8 +78,9 @@ it, so users of `agda-nn` do not need qbs.
 one size M ≥ 2 under one prior is enough, if the prior gives a posterior at
 that size and sees every parameter (`one-size-one-prior`). For a minimal family
 the statistic is then affine in the embedding, and any two such embedders are
-related through it (`same-class`). `Stats.Pairs.NetworkCorollaries` has this
-for the networks above.
+related through it (`same-class`); one is an affine function of the other if its
+matrix has a left inverse, so only if it has at most as many outputs as the
+statistic. `Stats.Pairs.NetworkCorollaries` has this for the networks above.
 
 `Stats.Join` goes from one training size to every size: a head exact at size N
 on the joint posterior gives sufficiency in every sense at every size, if N is
