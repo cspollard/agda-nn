@@ -38,9 +38,14 @@ import UAT.Base
 import UAT.Exchange.Base
 import UAT.Exchange.Box
 import UAT.Exchange.Chains
+import UAT.Exchange.Dickson
 import UAT.Exchange.Examples
 import UAT.Exchange.Linked
 import UAT.Exchange.Product
+import UAT.Exchange.SizeCriterion
+import UAT.Exchange.SizeExamples
+import UAT.Exchange.SizeFinite
+import UAT.Exchange.SizeStatements
 import UAT.Exchange.Statements
 import UAT.Exchange.Theorem
 import UAT.Family

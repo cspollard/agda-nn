@@ -278,6 +278,30 @@ types in `UAT.Exchange.Statements`.
   homomorphism of the embedding times a constant. For sums this is the
   additive part of "affine".
 
+**Which training sizes are enough (2026-12-26).** With t trained to be
+sufficient on sets of size at most N, is it sufficient at every size?
+Statements: `UAT.Exchange.SizeStatements`.
+- *The criterion* (`criterion`): N is enough for every posterior that
+  respects adding data if and only if any two sets of equal size with
+  equal pools are linked by exchanges of at most N data. If common data
+  can also be removed, as for independent data, it is enough that they
+  are linked once the same data are added to both. If moreover xs and ys
+  agree whenever k ≥ 1 copies of each do, as for independent data with
+  positive likelihoods (`independent-rooted`), it is enough that some k
+  copies of both are linked so. "Only if" is over all posteriors of the
+  class; one posterior may need less.
+- *One size* (`one-size`): for posteriors where common data can be
+  removed, training at size N alone gives every size below it.
+- *N = 1* is enough if and only if the pool determines the embeddings of
+  the data up to order (`size-one`), as for one-hot embeddings.
+- *Finitely many kinds of data* (`finite-data`): some N is enough, for
+  every commutative monoid. This is a graded form of Rédei's theorem. The
+  proof orders the vectors of counts lexicographically and uses Dickson's
+  lemma (`UAT.Exchange.Dickson`); excluded middle is a hypothesis.
+- *No N is enough for all*: for sums of the embeddings 0, 1 and N + 1,
+  size N is not enough (`no-universal-size`), and for the embeddings 0
+  and n! no size is (`no-size`).
+
 **The PAIRS theorem (2026-12-25), in the library `stats/`.**
 `pairs-theorem` (`Stats.Pairs.Theorem`): for an exponential family over
 any parameter space Θ, with η and A finite everywhere, an embedder that
