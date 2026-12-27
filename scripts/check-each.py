@@ -44,11 +44,23 @@ SOURCES = {TOP: TOP / "src",
 PROJECTS = list(SOURCES)
 BASE = PROJECTS[:2]
 IMPORT = re.compile(r"^\s*(?:open\s+)?import\s+([^\s;()]+)", re.M)
+SUFFIXES = (".agda", ".lagda.md")
+# The code blocks of a literate Markdown module; the rest is prose.
+BLOCK = re.compile(r"^[ \t]*```(?:agda)?[ \t]*\n(.*?)^[ \t]*```[ \t]*$|^[ \t]*```.*?^[ \t]*```[ \t]*$",
+                   re.M | re.S)
 
 
 def source_of(mod):
-    rel = Path(*mod.split(".")).with_suffix(".agda")
-    return next((d / rel for d in SOURCES.values() if (d / rel).exists()), None)
+    stem = "/".join(mod.split("."))
+    return next((d / (stem + x) for d in SOURCES.values() for x in SUFFIXES
+                 if (d / (stem + x)).exists()), None)
+
+
+def code_of(src):
+    text = src.read_text()
+    if src.name.endswith(".lagda.md"):
+        return "\n".join(m.group(1) or "" for m in BLOCK.finditer(text))
+    return text
 
 
 def project_of(src):
@@ -57,7 +69,10 @@ def project_of(src):
 
 def has_interface(src):
     project = project_of(src)
-    rel = src.relative_to(project).with_suffix(".agdai")
+    # Agda names the interface of M.lagda.md M.agdai.
+    name = str(src.relative_to(project))
+    suffix = next(x for x in SUFFIXES if name.endswith(x))
+    rel = name.removesuffix(suffix) + ".agdai"
     return any(project.glob(f"_build/*/agda/{rel}"))
 
 
@@ -71,7 +86,7 @@ order, deps = [], {}
 def visit(src):
     if src in deps:
         return
-    text = re.sub(r"--.*", "", src.read_text())
+    text = re.sub(r"--.*", "", code_of(src))
     deps[src] = [q for q in map(source_of, IMPORT.findall(text)) if q]
     for q in deps[src]:
         visit(q)

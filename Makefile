@@ -29,14 +29,33 @@ $(REALS):
 $(QBS):
 	git submodule update --init lib/qbs
 
-.PHONY: check check-stats profile layout upstream docs-check test-harness clean
+.PHONY: check check-stats html profile layout upstream docs-check test-harness clean
 
 check: $(LIBS)
 	$(CHECK) src/AgdaNN/Everything.agda -- $(AGDA)
 
 # The statistical library, with the part of qbs that it imports.
 check-stats: $(LIBS) $(QBS)
-	$(CHECK) $$(find stats/Stats -name '*.agda' | sort) -- $(AGDA)
+	$(CHECK) $$(find stats/Stats -name '*.agda' -o -name '*.lagda.md' | sort) -- $(AGDA)
+
+# The guide (stats/Stats/Guide.lagda.md) and every module it reaches, as
+# clickable pages in build/html.  Its imports are checked first, one process
+# per module; then one process writes the pages.
+PANDOC ?= pandoc
+GUIDE := Stats/Guide.lagda.md
+HTML := $(CURDIR)/build/html
+
+html: $(LIBS) $(QBS)
+	@command -v $(PANDOC) >/dev/null || { echo "make html: pandoc not found (it renders the guide); install it or set PANDOC=..." >&2; exit 1; }
+	$(CHECK) stats/$(GUIDE) -- $(AGDA)
+	rm -rf $(HTML)
+	cd stats && $(AGDA) --html --html-highlight=auto --html-dir=$(HTML) $(GUIDE)
+	$(PANDOC) --standalone -f markdown -t html5 --metadata pagetitle="PAIRS in Agda" \
+	  --css Agda.css --css guide.css -o $(HTML)/Stats.Guide.html $(HTML)/Stats.Guide.md
+	python3 -I scripts/guide-links.py $(HTML)/Stats.Guide.html
+	cp scripts/guide.css $(HTML)/guide.css
+	cp $(HTML)/Stats.Guide.html $(HTML)/index.html
+	rm $(HTML)/Stats.Guide.md
 
 # Per-module type-checking times, this library from scratch.
 profile: $(LIBS)
@@ -60,6 +79,7 @@ docs-check: layout upstream
 test-harness:
 	python3 -I test/docs_check_test.py
 	python3 -I test/layout_test.py
+	python3 -I test/guide_links_test.py
 
 clean:
 	rm -rf build _build stats/_build

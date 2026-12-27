@@ -35,10 +35,20 @@ BAD = [
     ("`make gone`", "no such make target 'gone'"),
     ("```\nmake one gone\n```", "no such make target 'gone'"),
     ("`make z*`", "no such make target 'z*'"),
+    # An html page is a file like any other, outside a literate module.
+    ("[x](A.B.html)", "broken link A.B.html"),
+]
+
+# (text of guide.lagda.md, part of the message expected; "" for none)
+LITERATE = [
+    ("[x](A.B.html) [y](L.M.html#z) `A.B`\n", ""),
+    ("[x](A.Gone.html)", "no module for A.Gone.html"),
+    ("[x](B.html#Thing)", "no module for B.html#Thing"),
+    ("[x](gone.md)", "broken link gone.md"),
 ]
 
 
-def run(extra, makefile=".PHONY: one two\none:\ntwo:\n"):
+def run(extra, makefile=".PHONY: one two\none:\ntwo:\n", literate=""):
     with tempfile.TemporaryDirectory() as d:
         root = pathlib.Path(d)
         (root / "src/A").mkdir(parents=True)
@@ -48,10 +58,14 @@ def run(extra, makefile=".PHONY: one two\none:\ntwo:\n"):
             "module Net where\n  module Tree where\n")
         (root / "src/B").mkdir()
         (root / "src/B/C.agda").write_text("")
+        (root / "src/L").mkdir()
+        (root / "src/L/M.lagda.md").write_text("```agda\n```\n")
         (root / "Makefile").write_text(makefile)
         (root / "other.md").write_text("# Other\n")
         (root / "README.md").write_text(GOOD + "`make two`\n" + extra + "\n")
-        return check(root, ["README.md", "other.md"], ["README.md"])
+        (root / "guide.lagda.md").write_text(literate)
+        return check(root, ["README.md", "other.md", "guide.lagda.md"],
+                     ["README.md"])
 
 
 failures = []
@@ -64,8 +78,13 @@ unlisted = run("", ".PHONY: one two three\none:\ntwo:\nthree:\n")
 if not any("'three' is not listed" in e for e in unlisted):
     failures.append("an unlisted .PHONY target was not reported")
 
+for text, expected in LITERATE:
+    errors = run("", literate=text)
+    if (errors if not expected else not any(expected in e for e in errors)):
+        failures.append(f"literate {text!r}: {errors}, wanted {expected!r}")
+
 for f in failures:
     print("FAIL:", f)
 if failures:
     sys.exit(1)
-print(f"ok: {len(BAD) + 2} document checks")
+print(f"ok: {len(BAD) + len(LITERATE) + 2} document checks")

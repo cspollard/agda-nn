@@ -490,7 +490,39 @@ statistic s that is minimal for ~, does. Minimality is a hypothesis.
   exponential families and sums, the profile version of
   `Stats.Pairs.Marginal`: `profile-sums`, `profile-every-size`,
   `profile-joint`, `joint-profiles`, `network-profile`. No prior occurs in
-  them. There is no example yet in which its minimality is proved.
+  them.
+- `Stats.Pairs.GaussProfile` (2026-12-27; statements in
+  `Stats.Pairs.GaussProfileStatements`): its minimality, for a Gaussian with
+  unknown mean θ and every variance σ² > 0 allowed. `gauss-profile-minimal`:
+  if θ is unbounded in both directions, the profile likelihood ratios
+  determine Σx and Σx², at every size N. Replacing log σ by log σ + d turns
+  the profile at one θ into that at another, so no supremum is computed. The
+  profile is infinite at θ if all data equal θ, which the theorem allows.
+  `Stats.Pairs.GaussProfileExample` meets all the hypotheses at once, with the
+  embedder (x, x²), m = 2 and sets of 4. The slowest module takes 26 s.
+
+**Corollary 2 of the paper, "if" (2026-12-27), in `stats/`** (statements in
+`Stats.Pairs.MinimalStatements`). If the likelihood is an exponential family
+in η with the per-datum statistic S, then ΣS is minimal sufficient at every
+size.
+- The paper asks that η is identifiable. That is not enough: for η = (φ, φ)
+  with φ injective, on two parameter points, the statistic is not minimal at
+  any size N ≥ 1 (`identifiable-not-enough`, `Stats.Pairs.MinimalExample`).
+- `Stats.Pairs.Minimal`: it is enough that the differences η(θ₀) − η(θ₁) span
+  ℝᵏ (`corollary-2-if`). That is the same as `Separates`
+  (`spans-separates`, `separates-spans`), and it is needed if the sums of N
+  statistics contain a box (`spanning-needed`).
+- `Stats.Pairs.MarginalFamily`, with a nuisance of fixed prior ρ integrated
+  out: if the *marginal* likelihood of N data is h(X) exp(⟨η′(θ), ΣS⟩ − A_N(θ)),
+  as in the paper's (15), and η′ spans, then ΣS is minimal and sufficient for
+  the marginal posterior (`family-minimal`, `family-sufficient`). So an embedder
+  that is sufficient at one size M ≥ 2m is so at every size
+  (`family-every-size`, with the same η′ at every size).
+- Examples. (θ, τ) of a Gaussian spans if each takes two values
+  (`gauss-spans`); `gauss-parabola-example` applies this with rates 1 and 2,
+  without the normalising factor √τ. With known variance the hypothesis of the
+  marginal version holds with S(x) = x (`Stats.Pairs.KnownVariance`): there is
+  no example yet in which it holds and the nuisance is random.
 
 Still open: an example with a Gaussian in the plane with unknown mean and
 covariance (5 outputs, inputs of dimension 2, so m = 3 and sets of 6), and a
@@ -598,18 +630,19 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    variance Σx is enough. Open: that minimality for other families with a
    nuisance.
    (h) *A nuisance profiled out* (item 93): done on 2026-12-26
-   (`Stats.Pairs.Profile`; above), with minimality as a hypothesis. Open: an
-   example that meets it, such as the Gaussian mean with the variance
-   profiled out.
+   (`Stats.Pairs.Profile`; above), with minimality as a hypothesis. That it
+   can hold was shown on 2026-12-27, for the Gaussian mean with the variance
+   profiled out (`gauss-profile-minimal`). Open: other families.
    (i) *Any commutative monoid, with a nuisance* (item 94): done on 2026-12-26
    (`UAT.Exchange.Minimal`, `Stats.NuisanceHead`, `Stats.MaxExample`; above).
    (j) *Which monoids can occur* (item 95). For independent data with positive
    densities and embeddings that form a submonoid, the likelihood ratio of a
    datum is a constant times a homomorphism from the monoid to ([0, ∞), ×).
    Also: a mean pool cannot learn a maximum. By hand so far.
-   (k) *Corollary 2 of the paper, with and without a nuisance.* By hand, not
-   yet in Agda. "Only if" (a finite minimal pool forces an exponential family)
-   is a Koopman–Pitman–Darmois theorem, so it needs data that are independent
+   (k) *Corollary 2 of the paper, with and without a nuisance.* "If" is done
+   (2026-12-27; above). The rest is by hand, not yet in Agda. "Only if" (a
+   finite minimal pool forces an exponential family) is a
+   Koopman–Pitman–Darmois theorem, so it needs data that are independent
    given θ alone. With a nuisance ψ shared by the data and integrated out it is
    false as stated, although Theorem 1 still holds:
    - x | θ, ψ ~ N(θ + ψ, 1), ψ ~ N(0, τ²). Σx is minimal for θ at every size N,
@@ -618,11 +651,14 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    - x | θ, ψ ~ N(θψ, 1), θ > 0, ψ ∈ {1, 2} with probability ½ each. Σx is
      again minimal at every size, but the log-likelihood ratio is not affine in
      Σx, so there is no exponential family even with an η for each size.
-   "If" (an exponential family gives minimality of Σ T) needs more than an
-   injective η: for η(θ) = (θ, θ) the sum S₁ + S₂ is enough, so (S₁, S₂) is
-   not minimal. The differences η(θ) − η(θ′) must span ℝᵏ. To do: "if" with
-   the spanning condition; the two counterexamples in Agda; "only if" for
-   independent data without a nuisance.
+   To do: the two counterexamples in Agda; "only if" for independent data
+   without a nuisance.
+   (l) *Histograms as an approximating exponential family* (items 96–98 of
+   qbs's `plans/ExpFam.md`, added 2026-12-27): the bin counts of independent
+   data are the statistic of an exponential family, within L k^{−1/d} of the
+   log-likelihood for k bins in d dimensions. To compare with Barron–Sheu
+   bases and with learned embeddings. The proof belongs in qbs; the
+   comparison with embedders trained on pairs needs (b).
 1. *Any non-polynomial activation, for every architecture* (§4, phase 9).
    It is proved for one hidden layer (`leshno`). Deep networks have the
    transfer but not the corollary; deep sets, graph networks and

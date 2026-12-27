@@ -74,6 +74,8 @@ mean and its variance integrated out, where s = (x, x²) (`gauss-minimal`,
 `Stats.Pairs.GaussNuisance`; if the variance is known Σx is enough, `gauss-known`;
 `Stats.Pairs.GaussParabola` meets all the hypotheses). `Stats.Pairs.Profile` has the
 same theorems for the profile likelihood, the nuisance maximised out (`profile-sums`),
+with the minimality again proved for the Gaussian mean, every variance allowed
+(`gauss-profile-minimal`, `Stats.Pairs.GaussProfile`),
 and `Stats.NuisanceHead` both for a pool in any commutative monoid; for the maximum
 all hypotheses are met in `Stats.MaxExample`. `Stats.Pairs.Network` proves
 the theorem from size 2 for deep
@@ -92,6 +94,10 @@ one network is within KL 2 N H ε of the true one, in both directions, for every
 and every prior with a finite, positive evidence (`network-posteriors`). Nothing in `src/` depends on
 it, so users of `agda-nn` do not need qbs.
 
+For a readable tour of these results, with every theorem linked to its statement
+and proof, see the guide [stats/Stats/Guide.lagda.md](stats/Stats/Guide.lagda.md)
+(`make html`).
+
 `Stats.Pairs.Corollaries` weakens what training has to achieve: sufficiency at
 one size M ≥ 2 under one prior is enough, if the prior gives a posterior at
 that size and sees every parameter (`one-size-one-prior`). For a minimal family
@@ -100,6 +106,13 @@ affine in it, and any two such embedders are
 related through it (`same-class`); one is an affine function of the other if its
 matrix has a left inverse, so only if it has at most as many outputs as the
 statistic. `Stats.Pairs.NetworkCorollaries` has this for the networks above.
+
+`Stats.Pairs.Minimal` proves that the sum of the statistic of an exponential
+family is minimal sufficient at every size, if the differences of the natural
+parameter span (`corollary-2-if`, the "if" direction of the paper's Corollary 2;
+an injective natural parameter is not enough, `identifiable-not-enough`).
+`Stats.Pairs.MarginalFamily` has this with a nuisance integrated out, if the
+marginal likelihood is an exponential family.
 
 `Stats.Join` goes from one training size to every size: a head exact at size N
 on the joint posterior gives sufficiency in every sense at every size, if N is
@@ -131,11 +144,12 @@ above. Register agda-reals once, at the commit pinned here.
 |---|---|
 | `make check` | Type-check everything (`src/AgdaNN/Everything.agda`), one Agda process per module ([scripts/check-each.py](scripts/check-each.py)), each capped at 2 GB of heap; modules unchanged since they last checked are skipped. From cold, with agda-reals, it takes about 9 minutes |
 | `make check-stats` | Type-check the library `stats/` and the modules of qbs that it imports, in the same way. Not part of `make check`. From cold it takes about 20 minutes (225 modules, 194 of them qbs's) |
+| `make html` | Write the guide ([stats/Stats/Guide.lagda.md](stats/Stats/Guide.lagda.md)) and every module it reaches as clickable HTML in `build/html/` (`index.html`). Needs pandoc (`PANDOC=...`) |
 | `make profile` | Type-check this library from scratch with per-module times (each must be under 60 s) |
 | `make layout` | Check what the modules import (only the standard library, `Data.Real.*` and each other; in `stats/` also `QBS.*`), and that `AgdaNN.Everything` has those of `src/` all |
 | `make upstream` | Check UPSTREAM.md against `src/Upstream/`: the import rule, every staged lemma listed and every row defined, none already in agda-reals |
 | `make docs-check` | Links, module names and `make` targets in the documents, then `layout` and `upstream`; seconds, no Agda |
-| `make test-harness` | `layout` and `docs-check` reject what they are there to find |
+| `make test-harness` | `layout`, `docs-check` and the guide's links (`make html`) reject what they are there to find |
 | `make clean` | Remove `build/`, `_build/` and the `_build/` inside `stats/` |
 
 Before every commit the checklist in

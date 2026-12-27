@@ -31,6 +31,10 @@ EVERYTHING = "AgdaNN.Everything"
 STATS_OWN = {"Stats", "UAT", "Upstream"}
 
 IMPORT = re.compile(r"(?<![^\s;(){}])import\s+([^\s;(){}]+)")
+SUFFIXES = (".agda", ".lagda.md")
+# The code blocks of a literate Markdown module; the rest is prose.
+BLOCK = re.compile(r"^[ \t]*```(?:agda)?[ \t]*\n(.*?)^[ \t]*```[ \t]*$|^[ \t]*```.*?^[ \t]*```[ \t]*$",
+                   re.M | re.S)
 
 
 def strip_comments(text):
@@ -56,8 +60,16 @@ def strip_comments(text):
 
 def modules(src):
     """Module name to file."""
-    return {".".join(p.relative_to(src).with_suffix("").parts): p
-            for p in sorted(src.rglob("*.agda"))}
+    return {".".join(str(p.relative_to(src)).removesuffix(x).split("/")): p
+            for x in SUFFIXES for p in sorted(src.rglob("*" + x))}
+
+
+def imports_of(path):
+    """The modules that the code of a file imports."""
+    text = path.read_text()
+    if path.name.endswith(".lagda.md"):
+        text = "\n".join(m.group(1) or "" for m in BLOCK.finditer(text))
+    return IMPORT.findall(strip_comments(text))
 
 
 def under(name, prefix):
@@ -97,8 +109,7 @@ def check(root):
     if not reals:
         return ["lib/agda-reals is empty: git submodule update --init"]
     errors = []
-    imports = {m: IMPORT.findall(strip_comments(p.read_text()))
-               for m, p in own.items()}
+    imports = {m: imports_of(p) for m, p in own.items()}
     for mod, targets in imports.items():
         first = mod.split(".")[0]
         if under(mod, "UAT.Link"):
@@ -114,7 +125,7 @@ def check(root):
     for mod, p in stats.items():
         if not under(mod, "Stats"):
             errors.append(f"{mod}: in stats, but not under Stats")
-        for t in IMPORT.findall(strip_comments(p.read_text())):
+        for t in imports_of(p):
             why = stats_verdict(t, stats, own, reals)
             if why:
                 errors.append(f"{mod} imports {t}: {why}")

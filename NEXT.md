@@ -5,10 +5,11 @@ Last written 2026-12-27.
 
 ## Where things stand
 
-- `main`, pushed: the 2 GB heap cap, pins agda-reals 89ab261 and qbs 608d81f, and now the heads for
-  θ alone (`UAT.Exchange.Minimal`, `Stats.NuisanceHead`, `Stats.MaxExample`, `Stats.Pairs.Profile`).
-- Under way, in this order: the Gaussian example below; a literate Agda guide to the PAIRS results
-  with clickable HTML; Corollary 2 (⇐) with the spanning condition.
+- `main` pins agda-reals 89ab261 and qbs 608d81f. Merged on 2026-12-27, from `dev/pairs-examples`:
+  - the Gaussian mean with its variance profiled out (`Stats.Pairs.GaussProfile*`);
+  - the guide `stats/Stats/Guide.lagda.md`, and `make html` for its clickable pages (`build/html/index.html`);
+  - Corollary 2 (⇐) (`Stats.Pairs.MinimalStatements`, `Minimal`, `MarginalFamily`, `MinimalExample`, `KnownVariance`).
+- qbs (`~/Math/qbs`, `main`): plans only, items 93 and 94 marked done, items 96–98 (histograms) added. No new pin is needed.
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -17,42 +18,46 @@ nuisance ψ integrated or profiled out, and for pools in any commutative monoid.
 | Paper | No nuisance | ψ marginalised | ψ profiled | Any commutative monoid |
 |---|---|---|---|---|
 | Theorem 1 | `pairs-theorem` | `marginal-sums`, `marginal-joint` | `profile-sums`, `profile-joint` | `linked-theorem`; with ψ `one-size-minimal`, `small-sizes-minimal` |
-| Minimality (M) shown in an example | yes | `gauss-minimal` | **open** | maximum: `Stats.MaxExample` |
-| Corollary 2 (⇐) | contrasts only | open | open | – |
+| Minimality (M) shown in an example | `gauss-parabola-example` | `gauss-minimal` | `gauss-profile-minimal` | maximum: `Stats.MaxExample` |
+| Corollary 2 (⇐), η spanning | `corollary-2-if` | `family-minimal`, `family-every-size` | open | – |
 | Corollary 2 (⇒) | open, i.i.d. data only | false as stated, UAT.md (k) | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
-## Proposed next step: the Gaussian mean with its variance profiled out
+## Proposed next step: a counterexample to Corollary 2 (⇒) with a nuisance
 
-`Stats.Pairs.Profile` assumes that s is minimal for the profile of θ (`ProfileMinimalAt`), and no
-example shows yet that this can hold. Prove it for x ~ N(θ, σ²), σ² the nuisance, s = (x, x²), at
-every size M, and then meet every hypothesis of `profile-joint` with the embedder (x, x²) on
-[−2, 2], m = 2, M = 4, as `Stats.Pairs.GaussParabola` does for the marginal posterior.
+The paper says that minimality (M) holds only if the marginal likelihood is an exponential family.
+With a nuisance integrated out this is false (UAT.md (k), by hand). Prove the second counterexample
+there, whose integral is a sum of two terms: x | θ, ψ ~ N(θψ, 1), ψ ∈ {1, 2} with weight ½ each, θ > 0.
 
-By hand: let b = −½ log τ range over all reals, so τ = e^{−2b}, and Q(θ) = Σ(xᵢ − θ)². The likelihood
-is e^{−Q(θ) τ − M b}. If Q(θ) = e^{2c(θ)} > 0, the shift b = c(θ) + u gives P(θ) = C e^{−M c(θ)}, with
-C = sup_u e^{−e^{−2u} − M u}, 0 < C < ∞; so P(θ₀)/P(θ₁) = e^{−M (c(θ₀) − c(θ₁))}, at every M ≥ 1, even or
-odd. Equal profile ratios give Q(θ₀) Q′(θ₁) = Q(θ₁) Q′(θ₀); both have leading coefficient M in θ, so
-Q = Q′, hence equal Σx and Σx².
+Statement, for every size N ≥ 1, with s(x) = x and ρ the prior of ψ:
+- `MarginalMinimalAt … (times ρ) s N`, and `MarginalSufficientAt … (times ρ) s N`;
+- there are no η′ and A′ with `MarginalFamilyAt … ρ η′ s A′ N`, for any η′ : Pt Θ → Vec 1.
 
-Pitfalls:
-- Ψ must be closed under the shift: b takes every real value. With only two variances (as in
-  `Stats.Pairs.GaussExample`) minimality may fail.
-- If Q(θ) = 0 (all data equal to θ) then P(θ) = ∞. As θ is unbounded, use only θ with Q, Q′ > 0.
+By hand: with S = Σx the marginal likelihood is h(x) G(θ, S), where
+G = e^{θS − Nθ²/2} + e^{2θS − 2Nθ²}.
+- Minimal: it is enough that Θ has two values with θ₁ ≥ 2θ₀ > 0. Then G(θ₁, S)/G(θ₀, S) increases strictly
+  in S: in G(θ₁, S′) G(θ₀, S) − G(θ₁, S) G(θ₀, S′), S < S′, each of the four pairs of terms has an exponent
+  a ∈ {θ₁, 2θ₁} from θ₁ and b ∈ {θ₀, 2θ₀} from θ₀ with a ≥ b, and one with a > b. For θ₁ close to θ₀ and
+  Nθ² large it is not monotone, so do not try to prove it for all pairs.
+- No exponential family: log G(θ₁, S) − log G(θ₀, S) would be affine in S. Its slopes as S → ±∞ are
+  2(θ₁ − θ₀) and θ₁ − θ₀. The data must allow enough values of S, e.g. all numbers.
 
-Done means: the statement and proof in `stats/Stats/Pairs/GaussProfile*.agda`, each module under
-60 s and 2 GB; UAT.md (h) updated.
+Done means: statement and proof in `stats/Stats/Pairs/`, each module under 60 s and 2 GB; UAT.md (k),
+the guide ("What is not proved") and the table above updated.
 
-Read: `stats/Stats/Pairs/ProfileStatements.agda`, `GaussNuisanceStatements.agda`,
-`GaussNuisance.agda`, `GaussArithmetic.agda` and `GaussParabola.agda` there, and
-`lib/qbs/src/QBS/Inference/NuisanceStatements.agda` (`IsProfile`, `SameProfile`).
+Read: `stats/Stats/Pairs/MinimalStatements.agda`, `MarginalFamily.agda`, `KnownVariance.agda`,
+`GaussExample.agda` (a prior on two points and its integral), `GaussNuisance.agda`.
 
 ## After that
 
-1. Corollary 2 (⇐), if the differences η(θ) − η(θ′) span ℝᵏ; the counterexamples of UAT.md (k) in Agda.
+1. The first counterexample of UAT.md (k), ψ ~ N(0, τ²): η′ depends on N. It would also be the first
+   example of `MarginalFamilyAt` with a random nuisance; needs a Gaussian integral.
 2. Corollary 2 (⇒) for i.i.d. data without a nuisance (Koopman–Pitman–Darmois): large.
 3. Which monoids can occur (UAT.md (j)); the approximate form of Theorem 1 (UAT.md (b)).
-4. qbs: `make html` uses 2069 MiB in one process, at the cap; split it before the library grows.
+4. Histograms as an approximating exponential family, against Barron–Sheu bases and learned embeddings:
+   items 96–98 of qbs's `plans/ExpFam.md`; in qbs, with the grid of item 87.
+5. qbs: `make html` uses 2069 MiB in one process, at the cap; split it before the library grows.
+   Here `make html` peaks at 1.8 GB: the guide imports most of `stats/`.
 
 ## Limits and lessons
 

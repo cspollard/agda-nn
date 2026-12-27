@@ -1,0 +1,446 @@
+<!--
+The hidden code below is the module header; pandoc drops the comment, Agda reads it.
+```agda
+{-# OPTIONS --without-K --safe #-}
+open import QBS.Classical using (LEM₁; lemOf)
+
+module Stats.Guide (lem₁ : LEM₁) where
+```
+-->
+
+# PAIRS in Agda: a guide to the headline results
+
+This page explains the theorems of
+[agda-nn](https://github.com/cspollard/agda-nn) about PAIRS (Wehenkel, Kagan,
+Heinrich and Pollard, "It Just Takes Two"). It is an Agda file, and it
+type-checks. Every name in a code block is a link to its definition, and from
+there to the statement and the proof.
+
+## What PAIRS says
+
+A network maps each observation to a few numbers. This map is the
+**embedder**. The numbers of all observations in a data set are added up. This
+sum is the **pool**. A second network, the head, reads the pool and returns a
+posterior. The embedder is **sufficient at N** if any two data sets of N
+observations with equal pools have the same posterior. PAIRS says: an embedder
+that is sufficient on sets of 2 is sufficient on sets of every size. So one can
+train on pairs and use the embedder on large sets. (The paper pools by the mean
+and passes N to the head. At a fixed N, equal means and equal sums are the
+same thing.)
+
+The theorems here are exact. They say nothing about how training finds an
+embedder, and they ask for exact sufficiency.
+
+## The setting
+
+All results below share these assumptions.
+
+* **Excluded middle** is an argument of this file, `lem₁`, of type
+  [`LEM₁`](QBS.Classical.html#LEM₁). It is not a postulate. It is used by
+  [qbs](https://github.com/cspollard/qbs), the library of measures and
+  statistics. Anyone who uses a result must supply `lem₁`.
+* **Numbers** are qbs's signed values [`Sg`](QBS.Analysis.SignedOmega.html),
+  its real numbers. A vector `Vec k` has `k` of them.
+* **Data** have any type `D`. The statistic is a function `tstar : D → Vec k`
+  and the embedder is `tω : D → Vec m`.
+* **The model** is an exponential family over a parameter space `Θ`: a natural
+  parameter `η` with `k` components and a log-partition `A-stat`. Both are
+  finite at every parameter (`finη`, `finA`). The data are independent given
+  `θ`.
+* **A prior** is any s-finite measure on `Θ`. The **posterior** is the prior
+  reweighted by the likelihood and normalised (the density form of Bayes'
+  rule). [`SamePosterior`](QBS.Inference.PosteriorContrast.html#SamePosterior)
+  compares two posteriors only when both can be normalised; otherwise it asks
+  nothing.
+
+```agda
+open import Data.Fin.Base using (Fin)
+open import Data.List.Base using (List)
+open import Data.Nat.Base using (ℕ; _≤_; _+_)
+
+open import QBS.Core using (QBS)
+open import QBS.Continuous.Sample using (S)
+open import QBS.Analysis.Lebesgue using (module Lebesgue)
+open import QBS.Analysis.SignedOmega using (module Bounded)
+open import QBS.Analysis.SgLinAlg using (module SgLinAlg)
+open import QBS.Continuous.SignedTest using (module SignedTest)
+open import QBS.Continuous.SignedOrderTotal using (module SignedOrderTotal)
+
+open Bounded (Lebesgue.A (lemOf lem₁)) using (Sg; signedRing)
+open SgLinAlg signedRing using (Vec)
+open SignedTest lem₁ using (SgT; FinT; FinTs)
+open SignedOrderTotal lem₁ using (_<S_)
+```
+
+## Which theorem answers which question
+
+| Question | Theorem | Module |
+|---|---|---|
+| Do pairs give every size? | [`pairs-theorem`](Stats.Pairs.Theorem.html#pairs-theorem) | [Theorem](Stats.Pairs.Theorem.html) |
+| What if the image of the network is not a box? | [`connected-pairs-theorem`](Stats.Pairs.Theorem.html#connected-pairs-theorem) | [Theorem](Stats.Pairs.Theorem.html) |
+| Is the statistic affine in the embedding? | [`statistic-affine`](Stats.Pairs.Theorem.html#statistic-affine) | [Theorem](Stats.Pairs.Theorem.html) |
+| Is one training size and one prior enough? | [`one-size-one-prior`](Stats.Pairs.Corollaries.html#one-size-one-prior) | [Corollaries](Stats.Pairs.Corollaries.html) |
+| More embedder outputs than data dimensions? | [`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) | [Tuples](Stats.Pairs.Tuples.html) |
+| Do real networks meet the hypotheses? | [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs) | [Network](Stats.Pairs.Network.html) |
+| Are large networks nearly sufficient? | [`network-posteriors`](Stats.Pairs.Universal.html#network-posteriors) | [Universal](Stats.Pairs.Universal.html) |
+| A nuisance integrated out? | [`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums) | [Marginal](Stats.Pairs.Marginal.html) |
+| A nuisance profiled out? | [`profile-sums`](Stats.Pairs.Profile.html#profile-sums) | [Profile](Stats.Pairs.Profile.html) |
+| When is the statistic minimal? | [`corollary-2-if`](Stats.Pairs.Minimal.html#corollary-2-if) | [Minimal](Stats.Pairs.Minimal.html) |
+| A pool that is not a sum? | [`one-size-minimal`](UAT.Exchange.Minimal.html#one-size-minimal) | [Minimal](UAT.Exchange.Minimal.html) |
+| From one size to every size, in every sense? | [`join`](Stats.Join.html#join) | [Join](Stats.Join.html) |
+
+## The main theorem
+
+[`SufficientAt`](Stats.Pairs.Theorem.html#SufficientAt) `N` says: for any two
+data sets of `N` observations with equal sums of embeddings, the posteriors
+agree under **every** prior.
+
+[`pairs-theorem`](Stats.Pairs.Theorem.html#pairs-theorem) says that
+`SufficientAt 2` implies `SufficientAt N` for every `N`. It asks that the
+embeddings **fill a box**. A **box** is a product of intervals
+`[ l i , u i ]`, here with `l i < u i`.
+[`FillsBox`](Stats.Pairs.Affine.html#FillsBox) says that every embedding lies
+in the box and every point of the box is the embedding of some datum. No
+continuity of the statistic is asked.
+
+The image of a trained network is rarely a box. Two weaker hypotheses do.
+
+* The embeddings **contain** a box
+  ([`ContainsBox`](Stats.Pairs.Affine.html#ContainsBox)) and the data are
+  **connected** ([`ChainConnected`](Stats.Pairs.Affine.html#ChainConnected)):
+  for every `n`, any two data are joined by finitely many steps, each moving
+  the embedding by at most 1/(n+1). This is
+  [`connected-pairs-theorem`](Stats.Pairs.Theorem.html#connected-pairs-theorem).
+* The data are the points of a box and the embedder is uniformly continuous
+  on it, as for a network on a box of inputs:
+  [`box-data-pairs-theorem`](Stats.Pairs.Theorem.html#box-data-pairs-theorem).
+
+```agda
+open import Stats.Pairs.Affine lem₁ using (FillsBox; ContainsBox; ChainConnected; ContinuousIn)
+open import Stats.Pairs.Theorem lem₁
+  using (SufficientAt; Separates; pairs-theorem; connected-pairs-theorem; box-data-pairs-theorem; statistic-affine)
+```
+
+**What it says about the statistic.** Call the family **minimal** if
+[`Separates`](Stats.Pairs.Theorem.html#Separates) holds: the differences
+`η θ₀ − η θ₁` tell any two vectors apart. Then
+[`statistic-affine`](Stats.Pairs.Theorem.html#statistic-affine) gives a matrix
+`M` and a vector `b` with `tstar x ≃ M · tω x + b`
+([`Affine`](QBS.Inference.PairsTheorem.html#Affine)). It asks for a filled box,
+sufficiency on sets of 2, and a statistic that is uniformly continuous in the
+embedding ([`ContinuousIn`](Stats.Pairs.Affine.html#ContinuousIn)). The
+sufficiency is needed only under priors with two atoms. The continuity
+hypothesis is real. Without it the embedder can drop a coordinate that no
+posterior sees, and the statistic is then not a function of the embedding at
+all: see [Unseen](Stats.Pairs.Unseen.html).
+
+```agda
+open import QBS.Inference.PairsTheorem using (module PairsTheorem)
+open PairsTheorem lem₁ using (Affine)
+open import Stats.Pairs.Unseen lem₁ using (unseen-discontinuous)
+```
+
+## One training size and one prior are enough
+
+Size 2 is not special. For an embedder that is `Regular` (below), sufficiency
+at any one size `M ≥ 2` gives every size
+([`one-size`](Stats.Pairs.Corollaries.html#one-size)). One prior is enough if
+it is **proper** at size `M`: the posterior is defined for all data sets of
+that size, and the prior sees every parameter
+([`Proper`](Stats.Pairs.CorollaryStatements.html#Proper)). Together this is
+[`one-size-one-prior`](Stats.Pairs.Corollaries.html#one-size-one-prior). The
+hypotheses on the embedder are packed in
+[`Regular`](Stats.Pairs.CorollaryStatements.html#Regular): a box in the image
+that every datum is joined to by steps no longer than the box is wide.
+
+[`same-class`](Stats.Pairs.Corollaries.html#same-class) compares two
+embedders, each sufficient at its own size `M ≥ 2`. For a minimal family and a
+statistic uniformly continuous in each embedding, the statistic is affine in
+both. One embedder is then an affine function of the other if its matrix has a
+left inverse. That needs at most as many outputs as the statistic has.
+
+```agda
+open import Stats.Pairs.CorollaryStatements lem₁ using (Regular; Proper; SufficientUnder; EverySize)
+open import Stats.Pairs.Corollaries lem₁ using (one-size; one-size-one-prior; same-class)
+```
+
+## More outputs than data dimensions
+
+A scalar datum `x` with the embedding `(x , x²)` moves on a curve. The image
+contains no box in the plane, so the theorems above do not apply. But sums of
+two embeddings do fill a region with an interior.
+[`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) says: if the sums of `m`
+embeddings contain a box
+([`TupleBox`](Stats.Pairs.TupleStatements.html#TupleBox)), `1 ≤ m` and the data
+are connected, then sufficiency at one size `M ≥ 2 m` gives every size. So one
+trains on sets of `2 m`. [Parabola](Stats.Pairs.Parabola.html) does `(x , x²)`
+on `[ −2 , 2 ]`: its image has no box
+([`parabola-no-box`](Stats.Pairs.Parabola.html#parabola-no-box)), sums of two
+have one, and sets of 4 are enough
+([`parabola-theorem`](Stats.Pairs.Parabola.html#parabola-theorem)).
+
+```agda
+open import Stats.Pairs.TupleStatements lem₁ using (TupleBox)
+open import Stats.Pairs.Tuples lem₁ using (tuple-pairs; network-tuples; network-tuple-pairs)
+open import Stats.Pairs.Parabola lem₁ using (parabola; parabola-no-box; parabola-theorem)
+```
+
+## Networks
+
+Here the data are the inputs in a box `[ a , b ]`, the embedder is a deep
+network, and the conclusion is
+[`PairsBox`](Stats.Pairs.Network.html#PairsBox): a box in the image for which,
+for every exponential family and every statistic, sufficiency on sets of 2
+gives every size. A point `x₀` strictly inside `[ a , b ]` is needed. Each
+theorem has hypotheses on the weights, since with all weights zero a network
+is constant.
+
+* [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs): for the given
+  weights and biases, if the activation is uniformly continuous on every
+  interval, has slopes at the pre-activations of `x₀`, and the Jacobian at `x₀` has a right inverse.
+* [`nonpoly-pairs`](Stats.Pairs.Network.html#nonpoly-pairs): if the activation
+  is differentiable and not a polynomial and the product of the weights has a
+  right inverse. The biases are chosen by the theorem.
+* [`continuous-pairs`](Stats.Pairs.Network.html#continuous-pairs): if the
+  activation is only continuous and not constant and every weight matrix has a
+  right inverse. Again the biases are chosen.
+* ReLU ([`relu-pairs`](Stats.Pairs.ReLU.html#relu-pairs), biases chosen) and
+  the logistic function
+  ([`logistic-pairs`](Stats.Pairs.Logistic.html#logistic-pairs), any biases),
+  with all weight matrices right-invertible.
+
+For more outputs than inputs,
+[`network-tuples`](Stats.Pairs.Tuples.html#network-tuples) gives the box in the
+sums, from a right inverse of the Jacobians at `m` inputs side by side, and
+[`network-tuple-pairs`](Stats.Pairs.Tuples.html#network-tuple-pairs) then
+gives every size from one size `M ≥ 2 m`.
+
+```agda
+open import Stats.Pairs.Network lem₁ using (PairsBox; jacobian-pairs; nonpoly-pairs; continuous-pairs)
+open import Stats.Pairs.ReLU lem₁ using (relu-pairs)
+open import Stats.Pairs.Logistic lem₁ using (logistic-pairs)
+open import Stats.Pairs.Universal lem₁ using (network-posteriors)
+```
+
+**Large networks are nearly sufficient.** The theorems above ask for an
+exactly sufficient embedder.
+[`network-posteriors`](Stats.Pairs.Universal.html#network-posteriors) does not.
+Take a statistic `tstar` that is uniformly continuous on a box, and an
+activation that is uniformly continuous on every interval and not a
+polynomial. For every `n` and every hidden depth of at least 1 there is one
+network such that, for every family with this statistic whose natural
+parameter is bounded by `H` in the sum of absolute values, the posterior from
+the pooled outputs of `N` data is within KL `2 N H / (n+1)` of the true one,
+in both directions. The prior must give a positive finite evidence. The
+bound grows with `N`.
+
+## Nuisance parameters
+
+A **nuisance** `ψ` is a parameter shared by the whole data set that one does
+not care about. The parameters are `(θ , ψ)`. A head trained for `θ` alone
+learns less than the joint posterior. There are two ways to remove `ψ`. The
+**marginal** posterior integrates it out. The **profile** likelihood maximises
+over it.
+
+In both cases there is a hypothesis to watch. The statistic `s` must be
+**minimal** for what the head learns, at the training size `M`: data sets of
+size `M` that give the same answer have equal sums of `s`. Removing `ψ` can
+destroy this. It is a hypothesis of the theorems, not something they prove.
+
+For the marginal posterior,
+[`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums) says: if the sums of
+`m` embeddings contain a box, the data are connected, `M ≥ 2 m`, `s` is
+minimal at `M` and the embedder is sufficient for the marginal posterior at
+`M`, then the pool determines the sum of `s` at every size. If `s` is the
+statistic of the family, [`marginal-joint`](Stats.Pairs.Marginal.html#marginal-joint)
+says the embedder is even sufficient for `(θ , ψ)` at every size. The priors
+are a family `μs` that you choose.
+
+[`profile-sums`](Stats.Pairs.Profile.html#profile-sums) and
+[`profile-joint`](Stats.Pairs.Profile.html#profile-joint) are the same for the
+profile likelihood. No prior occurs.
+
+```agda
+open import Stats.Pairs.Marginal lem₁ using (marginal-sums; marginal-joint)
+open import Stats.Pairs.Profile lem₁ using (profile-sums; profile-joint)
+```
+
+**The minimality can hold: a Gaussian with unknown mean and variance.** Here
+the head is about the mean only, and the statistic is `(x , x²)`.
+
+* Variance integrated out:
+  [`gauss-minimal`](Stats.Pairs.GaussNuisance.html#gauss-minimal). It asks for
+  means unbounded in both directions and one prior `ρ` on the nuisance (the
+  priors on the mean are arbitrary) under which the variance is not almost
+  surely constant, with a finiteness condition on `ρ` at the size used. If
+  the variance is known, `Σx` alone is enough
+  ([`gauss-known`](Stats.Pairs.GaussNuisance.html#gauss-known)).
+* Variance profiled out:
+  [`gauss-profile-minimal`](Stats.Pairs.GaussProfile.html#gauss-profile-minimal),
+  at every size. It asks for unbounded means, the Gaussian normalisation of
+  the density, and every variance allowed.
+
+All hypotheses, the embedder included, are met together in
+[GaussParabola](Stats.Pairs.GaussParabola.html) and
+[GaussProfileExample](Stats.Pairs.GaussProfileExample.html). There the embedder
+is `(x , x²)` itself, so the conclusion is no news. The point is that the
+hypotheses do not exclude each other.
+
+```agda
+open import Stats.Pairs.GaussNuisance lem₁ using (gauss-minimal; gauss-known)
+open import Stats.Pairs.GaussProfile lem₁ using (gauss-profile-minimal; gauss-profile-sums)
+open import Stats.Pairs.GaussParabola lem₁ using () renaming (parabola-example to marginal-example)
+```
+
+## When the statistic is minimal
+
+The paper's Corollary 2 says when minimality holds. Its "if" direction is
+proved here. Take an exponential family in which the differences
+`η θ₀ − η θ₁` **span**: every vector is a finite linear combination of them
+([`Spans`](Stats.Pairs.MinimalStatements.html#Spans)). Then
+[`corollary-2-if`](Stats.Pairs.Minimal.html#corollary-2-if) says that the sum
+of the statistic is sufficient and minimal at every size. Spanning is the same
+as the `Separates` used above
+([`separates-spans`](Stats.Pairs.Minimal.html#separates-spans)).
+
+The paper asks only that `η` is identifiable, that is, injective. That is not
+enough. With `η θ = (φ θ , φ θ)` only the total of the two sums matters, so the
+pair of sums is not minimal
+([`identifiable-not-enough`](Stats.Pairs.MinimalExample.html#identifiable-not-enough)).
+Conversely, spanning is needed whenever the sums contain a box
+([`spanning-needed`](Stats.Pairs.Minimal.html#spanning-needed)).
+
+With a nuisance integrated out under a fixed prior, suppose the **marginal**
+likelihood of `N` data is `h · exp (η′ θ · Σ s − A′ θ)`, where `h` depends on
+the data only and `η′` spans
+([`MarginalFamilyAt`](Stats.Pairs.MinimalStatements.html#MarginalFamilyAt)).
+Then the sum of `s` is minimal and sufficient for the marginal posterior
+([`family-minimal`](Stats.Pairs.MarginalFamily.html#family-minimal),
+[`family-sufficient`](Stats.Pairs.MarginalFamily.html#family-sufficient)), so
+the hypothesis of the previous section is met. If this holds at every size,
+with the same `η′`, an embedder sufficient at one size `M ≥ 2 m` is sufficient
+at every size
+([`family-every-size`](Stats.Pairs.MarginalFamily.html#family-every-size)).
+This is a strong hypothesis. The Gaussian with its variance integrated out is
+minimal by another route. The only example of a marginal family so far is a
+known variance ([KnownVariance](Stats.Pairs.KnownVariance.html)).
+
+```agda
+open import Stats.Pairs.MinimalStatements lem₁ using (Spans; MinimalAt; MarginalFamilyAt)
+open import Stats.Pairs.Minimal lem₁ using (corollary-2-if; separates-spans; spanning-needed)
+open import Stats.Pairs.MinimalExample lem₁ using (identifiable-not-enough)
+open import Stats.Pairs.MarginalFamily lem₁ using (family-minimal; family-sufficient; family-every-size)
+open import Stats.Pairs.KnownVariance lem₁ using (known-variance-family)
+```
+
+## Other pools
+
+The pool need not be a sum. Let it be a product in any **commutative monoid**
+`M`, such as the maximum. Two data sets with equal pools are **linked** by
+exchanges of at most `d` data if one reaches the other by reordering, or by
+replacing up to `d` of them by as many others with the same pool.
+[`linked-theorem`](UAT.Exchange.Theorem.html#linked-theorem) says: if a
+posterior is **congruent** up to size `d` (sets of size up to `d` with the same
+posterior keep it when the same data are added to both), the embedder is
+sufficient up to size `d`, and data sets of size `n` with equal pools are
+linked, then it is sufficient at `n`.
+
+A marginal or profile answer is not congruent. But equal sums, or pools, of a
+minimal statistic are.
+[`one-size-minimal`](UAT.Exchange.Minimal.html#one-size-minimal) asks nothing
+of what the head learns: if a statistic `s` is minimal for it and the embedder
+sufficient for it at one size `K ≥ d`, the pool of `s` can be cancelled, and
+pools are **stably linked** (linked after adding the same data to both), then
+the pool of the embedder determines that of `s` at every such size.
+[`small-sizes-minimal`](UAT.Exchange.Minimal.html#small-sizes-minimal) drops
+cancellation. It asks for minimality and sufficiency at all sizes up to `d`,
+and for linked (not only stably linked) pools.
+Note that the conclusion is about pools. That `s` is then enough to give the
+head's answer is a separate hypothesis.
+
+[NuisanceHead](Stats.NuisanceHead.html) states these for marginal and profile
+heads. [MaxExample](Stats.MaxExample.html) meets the hypotheses with the
+maximum as the pool.
+
+```agda
+open import UAT.Exchange.Theorem using (linked-theorem)
+open import UAT.Exchange.Minimal using (one-size-minimal; small-sizes-minimal)
+open import Stats.NuisanceHead lem₁ using (marginal-one-size; profile-one-size)
+open import Stats.MaxExample lem₁ using (profile-for-embedder; marginal-for-embedder)
+```
+
+**From one size to every size.** [`join`](Stats.Join.html#join) combines these.
+The likelihoods are positive and independent. A head for all parameters is
+exact at one size `N`, under one prior that sees every point. And `N` is large
+enough for the embedder: any two data sets of equal size and pool are linked,
+after copying each a number of times, by exchanges of at most `N` data. Then
+the embedder is sufficient in every sense at every size: equal posteriors and
+marginal posteriors under every prior, equal profile likelihood ratios, and a
+factorisation of the likelihood. No single `N` serves all embeddings and
+models, even with three kinds of data
+([`not-enough`](Stats.JoinExample.html#not-enough)).
+
+```agda
+open import Stats.Join lem₁ using (join)
+open import Stats.JoinExample lem₁ using (not-enough)
+```
+
+## How to use it
+
+Give the family, the statistic, the embedder and its hypotheses as module
+parameters. Then apply the theorem. Here `pairs` is what training on pairs
+must deliver.
+
+```agda
+module Recipe
+  {Θ : QBS S} {k : ℕ} (η : Fin k → SgT Θ) (A-stat : SgT Θ) (finη : FinTs η) (finA : FinT A-stat)
+  {D : Set} (tstar : D → Vec k) {m : ℕ} (tω : D → Vec m)
+  (l u : Vec m) (l<u : ∀ i → l i <S u i) (box : ContainsBox tω l u) (connected : ChainConnected tω)
+  (pairs : SufficientAt {Θ} η A-stat finη finA tstar tω 2)
+  where
+
+  every-size : ∀ N → SufficientAt {Θ} η A-stat finη finA tstar tω N
+  every-size = connected-pairs-theorem {Θ} η A-stat finη finA tstar tω l<u box connected pairs
+```
+
+The parabola needs no hypothesis on the family: its embedder is its statistic.
+Here is `parabola-theorem` with its type written out.
+
+```agda
+parabola-every-size : ∀ {Θ : QBS S} (η : Fin 2 → SgT Θ) (A-stat : SgT Θ) (finη : FinTs η) (finA : FinT A-stat)
+  (N : ℕ) → SufficientAt {Θ} η A-stat finη finA parabola parabola N
+parabola-every-size = parabola-theorem
+```
+
+And the profiled Gaussian, for the `(x , x²)` example. Equal sums of the
+embedder give equal sums of `(x , x²)`
+([`SumsDetermine`](Stats.Pairs.MarginalStatements.html#SumsDetermine)) at every
+size. Again the content here is only that the hypotheses can all be met.
+
+```agda
+open import Stats.Pairs.MarginalStatements lem₁ using (SumsDetermine)
+open import Stats.Pairs.GaussNuisanceStatements lem₁ using (powers)
+open import Stats.Pairs.GaussProfileExample lem₁ using (value; parabola-example)
+
+profiled : SumsDetermine parabola (λ d → powers (value d))
+profiled = parabola-example
+```
+
+## What is not proved
+
+* **"Only if" in Corollary 2 of the paper**: that a finite minimal pool forces
+  an exponential family. This is a Koopman–Pitman–Darmois theorem. With a
+  nuisance integrated out it is false as stated. The counterexamples are by
+  hand, not checked by Agda.
+* **Approximate sufficiency.** There is no theorem that an embedder nearly
+  sufficient on pairs is nearly sufficient on larger sets.
+  `network-posteriors` shows that large networks can be nearly sufficient, with
+  an error growing with `N`. It says nothing about bounded width.
+* **Minimality with a nuisance** is proved only for the Gaussian mean with
+  unknown variance, for the maximum example, and where the marginal likelihood
+  is an exponential family. For other models you must supply it.
+* **Training.** Nothing here says that a training procedure finds an embedder
+  meeting these hypotheses.
+
+The plan and the record are in
+[UAT.md](https://github.com/cspollard/agda-nn/blob/main/UAT.md).

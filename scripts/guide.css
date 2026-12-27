@@ -1,0 +1,23 @@
+/* The guide (stats/Stats/Guide.lagda.md); loaded after Agda.css, which colours the code blocks. */
+body {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 3rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  line-height: 1.55;
+  color: #1a1a1a;
+  background: #fff;
+}
+h1, h2, h3 { line-height: 1.25; }
+h2 { margin-top: 2rem; border-bottom: 1px solid #ddd; }
+a { color: #0b57b0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #ddd; padding: 0.3rem 0.6rem; text-align: left; vertical-align: top; }
+code, pre { font-family: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 0.88em; }
+pre.Agda {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  background: #f6f6f6;
+  border-radius: 4px;
+  line-height: 1.4;
+}

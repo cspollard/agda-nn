@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Fast checks that the documents match the repository (`make docs-check`).
 
-1. Relative links and anchors in every tracked Markdown file resolve.
+1. Relative links and anchors in every tracked Markdown file resolve.  In a
+   literate Agda file (.lagda.md), a link to Some.Module.html is to the page
+   that `make html` writes for that module, so the module must exist (its
+   anchor is not checked).
 2. In the current documents, every backticked module name and source
    path exists.
 3. In the current documents, every `make` target named exists, and every
@@ -18,7 +21,8 @@ import subprocess
 import sys
 
 # The documents that describe the repository as it is now.
-CURRENT = ["README.md", "CLAUDE.md", "docs/STYLE.md"]
+CURRENT = ["README.md", "CLAUDE.md", "docs/STYLE.md",
+           "stats/Stats/Guide.lagda.md"]
 PATH_ROOTS = ("src/", "stats/", "test/", "scripts/", "docs/", "lib/",
               ".github/", ".githooks/")
 
@@ -26,6 +30,9 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 CODE = re.compile(r"`([^`]+)`")
 LINK = re.compile(r"\[(?:[^\[\]]|\[[^\]]*\])*\]\(\s*<?([^)\s>]+)>?[^)]*\)")
 MODULE = re.compile(r"[A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)+")
+# A link to the page of a module, as `make html` writes it.
+PAGE = re.compile(r"([A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)*)\.html(?:#.*)?")
+SUFFIXES = (".agda", ".lagda.md")
 
 
 def split_fences(text):
@@ -56,12 +63,18 @@ def anchors(text):
 
 def check_links(root, files):
     errors = []
+    pages = {name for name, _ in sources(root)}
     for name in files:
         here = root / name
         # Links can wrap over lines; code spans and blocks are not links.
         prose = CODE.sub("`x`", split_fences(here.read_text())[0])
         for target in LINK.findall(prose):
             if re.match(r"[a-z]+:", target):
+                continue
+            page = PAGE.fullmatch(target)
+            if page and name.endswith(".lagda.md"):
+                if page.group(1) not in pages:
+                    errors.append(f"{name}: no module for {target}")
                 continue
             path, _, anchor = target.partition("#")
             dest = here.parent / path if path else here
@@ -73,19 +86,27 @@ def check_links(root, files):
     return errors
 
 
-def modules(root):
-    """Module name to file, for this project, agda-reals and qbs."""
-    names = {}
+def sources(root):
+    """(Full module name, file), for this project, agda-reals and qbs."""
     for top in (root / "lib/agda-reals/src", root / "src",
                 root / "stats", root / "lib/qbs/src"):
-        for p in top.rglob("*.agda"):
-            parts = p.relative_to(top).with_suffix("").parts
-            # A document may drop leading components (`PL.Interval`), or
-            # name a directory of modules (`UAT.PL`).
-            for i in range(len(parts)):
-                names.setdefault(".".join(parts[i:]), []).append(p)
-                for j in range(i + 2, len(parts)):
-                    names.setdefault(".".join(parts[i:j]), [])
+        for suffix in SUFFIXES:
+            for p in top.rglob("*" + suffix):
+                name = str(p.relative_to(top)).removesuffix(suffix)
+                yield ".".join(name.split("/")), p
+
+
+def modules(root):
+    """Module name, or a part of one, to files."""
+    names = {}
+    for full, p in sources(root):
+        parts = full.split(".")
+        # A document may drop leading components (`PL.Interval`), or
+        # name a directory of modules (`UAT.PL`).
+        for i in range(len(parts)):
+            names.setdefault(".".join(parts[i:]), []).append(p)
+            for j in range(i + 2, len(parts)):
+                names.setdefault(".".join(parts[i:j]), [])
     return names
 
 
