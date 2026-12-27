@@ -524,10 +524,67 @@ size.
   marginal version holds with S(x) = x (`Stats.Pairs.KnownVariance`): there is
   no example yet in which it holds and the nuisance is random.
 
+**Corollary 2 of the paper, "only if", is false with a nuisance
+(2026-12-27), in `stats/`** (`Stats.Pairs.ConverseStatements`; proofs in
+`ConverseAlg`, `ConverseMinimal`, `ConverseFamily`, `ConverseExample`). The
+model is x | θ, ψ ~ N(θψ, ½), with ψ equal to 1 or 2 with equal weight, and ψ
+is integrated out.
+- Σx is sufficient for θ at every size (`sufficient`), and minimal if θ takes
+  two values θ₁ ≥ 2θ₀ > 0 (`minimal`). So (M) of the paper holds.
+- At no size N ≥ 2 is the marginal likelihood of the form
+  h(X) exp(⟨η′(θ), Σ S(xᵢ)⟩ − A(θ)), for any η′, any A, any h > 0 and any
+  statistic S of any dimension (`no-family`). It is enough that the data take
+  the values 0, u and 2u. (At N = 1 two parameter values always have that form.)
+- `counterexample` is a closed model: θ is 1 or 2, and the data are all numbers.
+  The first two results are for any space of parameters, so also for a
+  continuous one. The modules take 14 to 23 s.
+
+**Theorem 1 from almost every pair (2026-12-27), in `stats/`**
+(`Stats.Pairs.AlmostStatements`; proofs in `AlmostLimit`, `Almost`,
+`AlmostNull`). The paper assumes that the head gives the true posterior for
+almost every data set of size 2, not for every one. A head is a log-weight on Θ
+for each pooled embedding.
+- If the head is continuous in the pooled embedding, and right on a dense set
+  of data sets of size M, it is right on all of them, under every prior
+  (`dense-head`), and tω is sufficient at size M (`dense-sufficient`). With
+  M ≥ 2 and the hypotheses of `joined-pairs-theorem`, at every size
+  (`dense-pairs`). *Dense* means: every data set has good ones as near as wanted
+  in tω and in t*.
+- If the distribution of the data has full support, the complement of a null
+  set is dense (`null-dense`). So a continuous head that is right for almost
+  every pair gives every size (`almost-pairs`).
+- All of this also from one prior that sees every parameter
+  (`one-prior-pairs`, `almost-one-prior-pairs`).
+- The continuity of the head cannot be dropped for sets that are only dense: a
+  dense set of pairs may contain no two with equal sums. Whether almost every
+  pair is enough without it is open here. No example with a named distribution
+  of full support is given yet. The modules take 14 to 20 s.
+
 Still open: an example with a Gaussian in the plane with unknown mean and
 covariance (5 outputs, inputs of dimension 2, so m = 3 and sets of 6), and a
 theorem that gives weights or biases for which the Jacobians side by side
 have a right inverse.
+
+**Stability of the pair condition (2026-12-27), in `src/`**
+(`UAT.Pairs.StableStatements`; proofs in `StableDefect`, `StableInterval`,
+`StableBox`, `StableChain`): steps B2 to B4 of "Approximation quality under
+PAIRS training" below. f : D → A is any scalar function of a datum, tω the
+embedder with d outputs, and `Defect N δ` says that sets of size N with equal
+pools have sums of f within δ.
+- `defect-multiple`: `Defect (n M) δ` bounds n times the defect at M by δ.
+  `affine-defect`: if f is within η of an affine function of tω x, then
+  `Defect N (2Nη)` for every N.
+- `segment-stable`: on a segment, an error that vanishes at both ends and is
+  bounded is at most δ, the defect on pairs.
+- `box-stable`: if the embeddings fill a box and f is bounded on it, then there
+  f is within (2d − 1) δ of an affine function of tω x. Its coefficients
+  (`intercept`, `slope`) are finite combinations of values of f at d + 1 data.
+- `joined-stable`, `uniform-stable`: if every datum is joined to the box by a
+  chain of at most J steps, the bound is E = ((2d − 1) + J (4d − 1)) δ for all
+  data. `pairs-stable`: so `Defect N (2NE)` for every N.
+
+The field must be Archimedean; f needs no continuity. These are statements
+about one function f. That they bound posteriors is B1 and B5, not done.
 
 **The image of a network contains a box (2026-12-25), for general
 activations.** The hypothesis of the PAIRS theorem on the image, for
@@ -612,8 +669,9 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    and the logistic function. Not covered: networks of bounded width that only
    grow in depth, and a bound that does not grow with N.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
-   approximate form of PAIRS: needs a stability version of Cauchy's equation on
-   a box (Hyers–Ulam), which agda-reals does not have.
+   approximate form of PAIRS, and how good an embedder trained on pairs is:
+   planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
+   Steps B2 to B4 are done; B1 and B5 are next.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -640,25 +698,26 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    datum is a constant times a homomorphism from the monoid to ([0, ∞), ×).
    Also: a mean pool cannot learn a maximum. By hand so far.
    (k) *Corollary 2 of the paper, with and without a nuisance.* "If" is done
-   (2026-12-27; above). The rest is by hand, not yet in Agda. "Only if" (a
+   (2026-12-27; above), and so is the second counterexample here. "Only if" (a
    finite minimal pool forces an exponential family) is a
    Koopman–Pitman–Darmois theorem, so it needs data that are independent
    given θ alone. With a nuisance ψ shared by the data and integrated out it is
    false as stated, although Theorem 1 still holds:
    - x | θ, ψ ~ N(θ + ψ, 1), ψ ~ N(0, τ²). Σx is minimal for θ at every size N,
      but θ enters the likelihood ratio through θ Σx / (1 + N τ²): the natural
-     parameter depends on N, so no single η serves all sizes.
+     parameter depends on N, so no single η serves all sizes. By hand.
    - x | θ, ψ ~ N(θψ, 1), θ > 0, ψ ∈ {1, 2} with probability ½ each. Σx is
      again minimal at every size, but the log-likelihood ratio is not affine in
      Σx, so there is no exponential family even with an η for each size.
-   To do: the two counterexamples in Agda; "only if" for independent data
+     Done, with variance ½ (`counterexample`, above).
+   To do: the first counterexample in Agda; "only if" for independent data
    without a nuisance.
    (l) *Histograms as an approximating exponential family* (items 96–98 of
    qbs's `plans/ExpFam.md`, added 2026-12-27): the bin counts of independent
    data are the statistic of an exponential family, within L k^{−1/d} of the
    log-likelihood for k bins in d dimensions. To compare with Barron–Sheu
    bases and with learned embeddings. The proof belongs in qbs; the
-   comparison with embedders trained on pairs needs (b).
+   comparison with embedders trained on pairs is B7 and B10 of (b).
 1. *Any non-polynomial activation, for every architecture* (§4, phase 9).
    It is proved for one hidden layer (`leshno`). Deep networks have the
    transfer but not the corollary; deep sets, graph networks and
@@ -681,6 +740,68 @@ almost all weights is not stated. (5) An instance for the compiled networks.
 6. *Parts of this library in agda-reals* (§6).
 7. *Long term: generative models*, that is normalizing flows, flow
    matching and diffusion (§4, "Later").
+
+### Approximation quality under PAIRS training
+
+Planned on 2026-12-27, by hand. B2, B3 and B4 are done in Agda (2026-12-27;
+"Stability of the pair condition", above); the other steps are not.
+The question: an embedder tω with k outputs is trained on sets of size 2, and
+is good there but not perfect. How good is it at size N, and how does that
+compare with the best embedder with k outputs?
+
+**Setting.** N independent data, any log-likelihood s(θ, x) (no exponential
+family), tω : D → Aᵏ. For θ₀, θ₁ let f(x) = s(θ₀, x) − s(θ₁, x). The *defect* δ_N is
+the least bound on |Σ f(xᵢ) − Σ f(yᵢ)| over all θ₀, θ₁ and all sets xs, ys of size N
+with equal pools. It is 0 exactly if tω is sufficient at size N. If some head is
+within δ of the true log-odds on all sets of size N, then δ_N ≤ 2δ.
+
+**The main step** (stability of Cauchy's equation on a box, with no limits). Let
+the embeddings fill a box. On one edge, subtract from f the affine function that
+agrees with it at the two ends, and call the rest e. Every point u of the edge
+is the midpoint of an end and another point v, so 2e(u) = e(v) + (0 at the end),
+up to δ₂. So a bound B on |e| improves to (B + δ₂)/2, and |e| ≤ δ₂ by iteration.
+Joining k edges costs δ₂ each time. So
+  |f(x) − a − ⟨w, tω x⟩| ≤ (2k − 1) δ₂ for every x,
+with a and w explicit: differences of f at k + 1 data sent to a corner and its
+neighbours. It needs some bound B, and the Archimedean property. A small linear
+program on grids (k ≤ 3) found 1, 1, 2 for k = 1, 2, 3 where this proves 1, 3, 5: so
+the bound holds there, is sharp for k = 1, and may be improvable to about k − 1.
+
+| Step | Theorem | Needs | Where |
+|---|---|---|---|
+| B1 | *Linear heads.* If the head has the form N a(θ) + ⟨w(θ), pool⟩ and is within ε per datum at size 1, up to a function of x, it is within Nε at every N, so KL ≤ (Nε)². No box, no condition on k, constant 1 | `separated-posterior-sq` of qbs, which nearly is this | `stats/` |
+| B2, done (`defect-multiple`) | *The defect grows at least linearly*: n δ₂ ≤ δ_{2n}, by repeating a pair n times. So an error on pairs costs a factor N/2 in the worst case, and training on size 2n bounds δ₂ by δ_{2n}/n | nothing | `src/UAT/Pairs/` |
+| B3, done (`segment-stable`) | *Stability on an interval*: the main step for k = 1 | Archimedean field | `src/UAT/Pairs/` |
+| B4, done (`box-stable`, `joined-stable`) | *Stability on a box*: the bound (2k − 1) δ₂ if the embeddings fill a box; if they only contain one, each step of a chain to it adds at most (4k − 1) δ₂ | B3 | `src/UAT/Pairs/` |
+| B5 | *Approximate PAIRS.* With B4, s(θ, x) is within ε = (2k − 1) δ₂ of a(θ) + b(x) + ⟨w(θ), tω x⟩: the model is nearly an exponential family with statistic tω. So for every N some head has KL ≤ (Nε)², both ways, and δ_N ≤ 2Nε. With B2, δ_N is linear in N up to a factor of order k. `pairs-theorem` for a filled box is the case δ₂ = 0 | B1, B4; a and w are measurable in θ as they are finite sums of log-likelihoods | `stats/` |
+| B6 | *Sets of size M ≥ 2m*, if only sums of m embeddings contain a box | B4 on m-tuples, as in `UAT.Pairs.Tuples` | both |
+| B7 | *PAIRS is nearly optimal.* Let ε_k be the per-datum error of the best embedder with k outputs. It has δ₂ ≤ 8 ε_k. So an embedder whose defect on pairs is within η of the least possible is within (2k − 1)(8 ε_k + η) per datum, at every N | B5 | `stats/` |
+| B8 | *A perfect optimum of the loss*: E KL(true posterior ‖ head) = 0 gives the true posterior for almost all pairs, and by `almost-pairs` for all, if the head is continuous. Closes (A2) and (A4) of the paper | the equality case of Gibbs' inequality (qbs has `KL-nonneg` only) | qbs, then `stats/` |
+| B9 | *A small loss*: E KL ≤ κ on pairs gives a bound on δ₂. First for finitely many data (bins), each with probability ≥ p; then for Lipschitz log-likelihoods and heads | a lower bound of KL by squared log-odds, for bounded log-odds (Pinsker's inequality for two points); qbs has none | qbs, then `stats/` |
+| B10 | *Rates*: B7 with ε_k from a grid in θ (87), networks (88) and histograms (96), in qbs's `plans/ExpFam.md` | B7 and those items | both |
+| B11 | *On average*: E KL ≤ N E ε² in place of (Nε)² (97), and B4 in the mean square, so that B9 loses no power of κ | the chain rule for KL; a Poincaré inequality. Johnson and Barron have a bound of this kind for sums of independent variables (from memory, to be checked) | later |
+
+**Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
+libraries. Then B7, which is short, and B6. B8 and B9 need new results in qbs and
+join the theory to the training loss. B10 and B11 come last.
+
+**What the plan shows already.**
+- *Pairs are not enough for large k.* The embeddings fill a box only if k is at
+  most the dimension d of the data. Otherwise sets of size M ≥ 2m with m ≥ k/d are
+  needed (B6). For scalar x and tω x = (x, x²), equal pools of pairs are equal pairs,
+  so *every* model has δ₂ = 0, and training on pairs with a free head says nothing
+  about larger sets. So a larger k, to approximate better, asks for larger
+  training sets.
+- *Linear heads avoid this* (B1): the form of the head does the work of the box.
+- *The factor 2k − 1 matters for slow rates.* If ε_k falls like k^{−r/p}, B7 gives
+  k^{1−r/p}, which is useful only for r > p. For log-likelihoods analytic in θ,
+  ε_k is exponentially small and the factor is harmless.
+- *Histograms contain no box at all*, as their embeddings are finitely many
+  points. For them use B1.
+- *A nuisance.* B5 is for the posterior of (θ, ψ). A bound e on the
+  log-likelihoods passes to the marginal and to the profile likelihood, so
+  their ratios are within 2e. An embedder trained on the marginal posterior
+  alone needs a stable form of minimality, which is open.
 
 **Phase 7 is done (planned 2026-12-19; steps 1–10 done 2026-12-20): general
 activations** (§4). The full theorem of Leshno, Lin, Pinkus and Schocken, constructively: a
@@ -770,6 +891,8 @@ UAT
 │   │                    data are chain-connected                          (done)
 │   ├── Sizes            sufficiency on sets of size 2 gives it at every
 │   │                    size, with no continuity                          (done)
+│   ├── Stable*          a small defect on pairs ⇒ nearly affine, with an
+│   │                    explicit constant; the defect at every size         (done)
 │   ├── Tuples           the same from size 2m, if only the sums of m
 │   │                    embeddings cover a box                            (done)
 │   ├── Fold             the sum of φ over m inputs: its strict derivative

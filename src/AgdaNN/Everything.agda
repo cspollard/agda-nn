@@ -84,6 +84,11 @@ import UAT.Pairs.Newton
 import UAT.Pairs.Onto
 import UAT.Pairs.Pooled
 import UAT.Pairs.Sizes
+import UAT.Pairs.StableBox
+import UAT.Pairs.StableChain
+import UAT.Pairs.StableDefect
+import UAT.Pairs.StableInterval
+import UAT.Pairs.StableStatements
 import UAT.Pairs.Strict
 import UAT.Pairs.Tuples
 import UAT.Poly.Bernstein

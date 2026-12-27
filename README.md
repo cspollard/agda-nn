@@ -28,6 +28,7 @@ in Agda that they are universal approximators.
 | `embedder-affine` | `UAT.Pairs.Embedder` | An embedder whose image is a box and which is sufficient on sets of size 2 determines an affine statistic, if the statistic is uniformly continuous in the embedding (the embedder half of PAIRS; Wehenkel, Kagan, Heinrich and Pollard, 2026) |
 | `joined-affine`, `network-affine` | `UAT.Pairs.Connected` | The same if the image only contains a box and the data are joined to it by chains of small steps, for example the data in a box of inputs of a uniformly continuous network |
 | `every-posterior`, `pairs-to-sums` | `UAT.Pairs.Sizes` | Sufficiency on sets of size 2 gives it at every size, with no continuity of the statistic, if the image contains a box and the data are joined to it |
+| `box-stable`, `pairs-stable` | `UAT.Pairs.StableBox`, `UAT.Pairs.StableChain` | An approximate form: if sums of a function over pairs with equal pools agree within δ, the function is within (2d − 1) δ of an affine function of the d outputs, on a box they fill; if they only contain a box and the data are joined to it by chains of bounded length, the same with a larger constant. So the error at size N grows at most linearly in N |
 | `tuples-posterior`, `fold-box` | `UAT.Pairs.Tuples`, `UAT.Pairs.Fold` | If only the sums of m embeddings contain a box (and every m-tuple is joined to it), sufficiency at one size M ≥ 2m gives it at every size; the sum map at m inputs has a box in its image if their Jacobians side by side have a right inverse |
 | `strict⇒box` | `UAT.Pairs.Newton` | A map that is strictly differentiable at a point, with a derivative that has a right inverse, sends every neighbourhood of the point onto a box, with a section (Newton's iteration; needs Cauchy completeness) |
 | `jacobian-affine`, `regular-affine`, `nonpoly-affine` | `UAT.Pairs.Network` | The image of a deep network contains a box, and sufficiency on sets of size 2 determines an affine statistic on the inputs sent into it. For general activations: if the Jacobian has a right inverse at one interior input; if σ′ vanishes nowhere and every weight matrix has a right inverse; or, for suitable biases, if σ is differentiable and no polynomial and the product of the weights has a right inverse |
@@ -112,7 +113,15 @@ family is minimal sufficient at every size, if the differences of the natural
 parameter span (`corollary-2-if`, the "if" direction of the paper's Corollary 2;
 an injective natural parameter is not enough, `identifiable-not-enough`).
 `Stats.Pairs.MarginalFamily` has this with a nuisance integrated out, if the
-marginal likelihood is an exponential family.
+marginal likelihood is an exponential family. The "only if" direction is false
+with a nuisance: `Stats.Pairs.ConverseExample` has a model with a minimal
+sufficient sum at every size whose marginal likelihood is no exponential family
+at any size N ≥ 2, for any statistic (`counterexample`).
+
+`Stats.Pairs.AlmostNull` starts from a head that gives the true posterior for
+almost every data set of one size M ≥ 2, as the paper does. If the head is
+continuous in the pooled embedding and the data have full support, the embedder
+is sufficient at every size (`almost-pairs`).
 
 `Stats.Join` goes from one training size to every size: a head exact at size N
 on the joint posterior gives sufficiency in every sense at every size, if N is

@@ -80,6 +80,7 @@ open SignedOrderTotal lem₁ using (_<S_)
 | What if the image of the network is not a box? | [`connected-pairs-theorem`](Stats.Pairs.Theorem.html#connected-pairs-theorem) | [Theorem](Stats.Pairs.Theorem.html) |
 | Is the statistic affine in the embedding? | [`statistic-affine`](Stats.Pairs.Theorem.html#statistic-affine) | [Theorem](Stats.Pairs.Theorem.html) |
 | Is one training size and one prior enough? | [`one-size-one-prior`](Stats.Pairs.Corollaries.html#one-size-one-prior) | [Corollaries](Stats.Pairs.Corollaries.html) |
+| Is it enough to be right for almost every pair? | [`almost-pairs`](Stats.Pairs.AlmostNull.html#almost-pairs) | [AlmostNull](Stats.Pairs.AlmostNull.html) |
 | More embedder outputs than data dimensions? | [`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) | [Tuples](Stats.Pairs.Tuples.html) |
 | Do real networks meet the hypotheses? | [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs) | [Network](Stats.Pairs.Network.html) |
 | Are large networks nearly sufficient? | [`network-posteriors`](Stats.Pairs.Universal.html#network-posteriors) | [Universal](Stats.Pairs.Universal.html) |
@@ -162,6 +163,31 @@ left inverse. That needs at most as many outputs as the statistic has.
 ```agda
 open import Stats.Pairs.CorollaryStatements lem₁ using (Regular; Proper; SufficientUnder; EverySize)
 open import Stats.Pairs.Corollaries lem₁ using (one-size; one-size-one-prior; same-class)
+```
+
+## Almost every pair is enough
+
+`SufficientAt 2` speaks of all pairs. A trained network is a **head** on top of
+the embedder: for each pooled embedding it gives a log-weight on `Θ`. The most
+one can hope for is that its posterior is right for almost every pair. That is
+enough if the head is continuous in the pooled embedding
+([`HeadContinuous`](Stats.Pairs.AlmostStatements.html#HeadContinuous)).
+
+* If the head is right on a dense set of data sets of size `M`, it is right on
+  all of them ([`dense-head`](Stats.Pairs.Almost.html#dense-head)). So the
+  embedder is sufficient at size `M`, and with `M ≥ 2` and `Regular` at every
+  size ([`dense-pairs`](Stats.Pairs.Almost.html#dense-pairs)).
+* If the distribution of the data charges every neighbourhood, the complement
+  of a null set is dense
+  ([`null-dense`](Stats.Pairs.AlmostNull.html#null-dense)). This gives
+  [`almost-pairs`](Stats.Pairs.AlmostNull.html#almost-pairs), and
+  [`almost-one-prior-pairs`](Stats.Pairs.AlmostNull.html#almost-one-prior-pairs)
+  for a head trained under one prior.
+
+```agda
+open import Stats.Pairs.AlmostStatements lem₁ using (HeadContinuous)
+open import Stats.Pairs.Almost lem₁ using (dense-head; dense-pairs)
+open import Stats.Pairs.AlmostNull lem₁ using (null-dense; almost-pairs; almost-one-prior-pairs)
 ```
 
 ## More outputs than data dimensions
@@ -325,12 +351,22 @@ This is a strong hypothesis. The Gaussian with its variance integrated out is
 minimal by another route. The only example of a marginal family so far is a
 known variance ([KnownVariance](Stats.Pairs.KnownVariance.html)).
 
+The "only if" direction says that a minimal sum forces an exponential family.
+With a nuisance integrated out this is false
+([`counterexample`](Stats.Pairs.ConverseExample.html#counterexample)). The data
+are Gaussian with mean `θ ψ`, and `ψ` is 1 or 2 with equal weight. The sum of
+the data is sufficient and minimal for `θ` at every size, so PAIRS applies. But
+for `N ≥ 2` the marginal likelihood is no exponential family, whatever the
+statistic ([`no-family`](Stats.Pairs.ConverseFamily.html#no-family)).
+
 ```agda
 open import Stats.Pairs.MinimalStatements lem₁ using (Spans; MinimalAt; MarginalFamilyAt)
 open import Stats.Pairs.Minimal lem₁ using (corollary-2-if; separates-spans; spanning-needed)
 open import Stats.Pairs.MinimalExample lem₁ using (identifiable-not-enough)
 open import Stats.Pairs.MarginalFamily lem₁ using (family-minimal; family-sufficient; family-every-size)
 open import Stats.Pairs.KnownVariance lem₁ using (known-variance-family)
+open import Stats.Pairs.ConverseFamily lem₁ using (no-family)
+open import Stats.Pairs.ConverseExample lem₁ using (counterexample)
 ```
 
 ## Other pools
@@ -428,12 +464,13 @@ profiled = parabola-example
 
 ## What is not proved
 
-* **"Only if" in Corollary 2 of the paper**: that a finite minimal pool forces
-  an exponential family. This is a Koopman–Pitman–Darmois theorem. With a
-  nuisance integrated out it is false as stated. The counterexamples are by
-  hand, not checked by Agda.
-* **Approximate sufficiency.** There is no theorem that an embedder nearly
-  sufficient on pairs is nearly sufficient on larger sets.
+* **"Only if" in Corollary 2 of the paper, for independent data**: that a finite
+  minimal pool forces an exponential family. This is a Koopman–Pitman–Darmois
+  theorem. (With a nuisance integrated out it is false; see above.)
+* **Approximate sufficiency.** There is no theorem yet, for posteriors, that an
+  embedder nearly sufficient on pairs is nearly sufficient on larger sets. The
+  step for a single function of the data is proved (`pairs-stable` in
+  `UAT.Pairs.StableChain`): an error δ on pairs grows at most linearly with `N`.
   `network-posteriors` shows that large networks can be nearly sufficient, with
   an error growing with `N`. It says nothing about bounded width.
 * **Minimality with a nuisance** is proved only for the Gaussian mean with
