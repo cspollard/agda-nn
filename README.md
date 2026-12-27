@@ -142,7 +142,10 @@ at any size N ≥ 2, for any statistic (`counterexample`).
 `Stats.Pairs.AlmostNull` starts from a head that gives the true posterior for
 almost every data set of one size M ≥ 2, as the paper does. If the head is
 continuous in the pooled embedding and the data have full support, the embedder
-is sufficient at every size (`almost-pairs`).
+is sufficient at every size (`almost-pairs`). `Stats.Pairs.Perfect` starts from the
+training loss itself: if the mean KL divergence from the true posterior to the head's
+is 0 over simulated data sets of size M ≥ 2, the head is right for almost every one,
+so the same conclusion holds (`perfect-pairs`).
 
 `Stats.Pairs.TrainedPairs` is an approximate form, for any finite log-likelihood.
 If some head is within η of the true log-likelihood ratios on every pair, then for

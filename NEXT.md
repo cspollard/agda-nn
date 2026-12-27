@@ -30,7 +30,11 @@ Last written 2026-12-27.
   `agree-at`; it does not apply to approximate ones (B6), as "within δ" is not a congruence.
 - Merged on 2026-12-27, from `dev/tuples-approximate`: B6, the approximate theorems from sets of size
   M ≥ 2m (`UAT.Pairs.TuplesStable`, `TuplesRatio`, `TuplesSegments`, `Stats.Pairs.TuplesTrained*`, `TuplesExample`), 6 modules.
-  `TuplesExample` peaks at 1.8 GB. UAT.md, README.md and the guide record them.
+  UAT.md, README.md and the guide record them.
+- Merged on 2026-12-27, from `dev/perfect-optimum`: B8, a training loss of 0 gives every size
+  (`Stats.Pairs.PerfectGibbs`, `PerfectStatements`, `Perfect`, `PerfectLaw`, `PerfectExample`), 5 modules. `PerfectLaw` peaks at 1.8 GB.
+  UAT.md, README.md and the guide record them. With it, a fix for GitHub: `TuplesExample` ran out of heap there, though it passed
+  here, so its box is now `TuplesExampleBox` and the walk `joined-to-box` in `UAT.Pairs.TuplesSegments`.
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -43,6 +47,7 @@ nuisance ψ integrated or profiled out, and for pools in any commutative monoid.
 | Corollary 2 (⇐), η spanning | `corollary-2-if` | `family-minimal`, `family-every-size` | open | – |
 | Theorem 1 from almost every pair, continuous head | `almost-pairs` | open | open | – |
 | Corollary 2 (⇒) | open, i.i.d. data only | false: `counterexample` | – | – |
+| Theorem 1 from a training loss of 0, continuous head | `perfect-pairs`, `law-pairs` | open | open | – |
 | Approximate form, uniform error on pairs | `trained-pairs`, `approximate-pairs` | open | open | – |
 | The same from sets of size M ≥ 2m | `trained-tuples`, `approximate-tuples` | open | open | – |
 | Average form, mean square error on pairs | `average-bound`, `free-kl` (law not exhibited) | open | open | – |
@@ -50,35 +55,30 @@ nuisance ψ integrated or profiled out, and for pools in any commutative monoid.
 | Pairs fail for k > p | `not-sufficient` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
-## Next step: a perfect optimum of the loss gives every size (B8)
+## Next step: from a small training loss to every size, for any head (B9)
 
-The paper assumes that the head is exactly right on pairs (A2) and draws conclusions for all pairs (A4). Derive this from
-the loss: let μ be the prior and suppose the mean over simulated pairs of KL(true posterior ‖ head's posterior) is 0.
-Then the head's posterior is the true one at almost every pair, and if the head is continuous in the pool, with full
-support and the box, the embedder is sufficient at every size N.
-By hand:
-1. *Equality in Gibbs.* p log p − p + 1 ≥ 0, with equality only at p = 1. For probability measures Q and P = p Q, KL(P ‖ Q) is the
-   Q-mean of this, so KL = 0 gives p = 1 Q-almost everywhere, hence P = Q as measures. This is the one new lemma.
-2. *Mean 0.* KL ≥ 0 at every pair (`KL-nonneg`) and mean 0 give KL = 0 off a null set.
-3. So the head is right off a null set, under the one prior μ (`HeadRightOff`), and `AlmostOnePriorPairs` gives every size.
+`perfect-pairs` needs a loss of exactly 0, and `trained-pairs` a head within η on *every* pair. Join them: a loss κ on pairs gives
+such an η, with η → 0 as κ → 0. The hand proof is in UAT.md ("B9, by hand"). For Θ finite, with |λ| ≤ 1, every true posterior giving
+every θ mass at least c, errors L-Lipschitz in the data, and every ball of radius r around a pair of probability at least m(r):
+  η² m(η / (2L)) ≤ 64 κ / c.
 
-Done means: `stats/Stats/Pairs/Perfect*.agda` with the lemma of step 1 in a general form (it could move to qbs later; do not
-edit `lib/qbs`), the theorem, an example that meets the hypotheses if possible, and UAT.md, README.md and the guide updated.
-Read: `QBS.Continuous.KLDiv` (`KL-nonneg`) and `XLog` in `lib/qbs`; `Stats.Pairs.AlmostStatements`, `AlmostNull`;
-`Stats.Pairs.LossStatements` and `LossKL` (`pair-kl`: the loss is a KL divergence at almost every pair).
-Pitfalls: which of the two posteriors is the base measure; `OneProper` asks that μ sees every parameter; import
-nothing from `LossTheorem` (1.9 GB).
+Done means: step 3 as a lemma on its own (a mean square and a Lipschitz bound give a uniform bound); the theorem from κ to `TrainedHead`,
+and so to `trained-pairs`; an example with κ > 0 if possible; UAT.md, README.md and the guide updated.
+Read: `Stats.Pairs.LossSquare` and `ExpSquare` in `LossStatements` (t² ≤ 4 (t + e^{−t} − 1)), `LossKL`, `PerfectStatements` (`KLOf`, `LossIsKL`),
+`PerfectLaw` (`kl-measurable`), `TrainedStatements` (`TrainedHead`), `TrainedPairs`.
+Pitfalls: state the conclusion as "if η² m(η/(2L)) > 64 κ/c then the head is within η", which avoids a supremum; a statement about posteriors as a
+record can take over 2 GB, a nest of Σ does not (`KLOf`); import nothing from `LossTheorem` (1.9 GB), so prove its
+`exp-square` again in a small module.
 
 ## After that
 
 1. An instance of `Stats.NuisanceSettled` with a nuisance: the Gaussian of `gauss-minimal` (UAT.md, B20f). B11c: a Gaussian
    satisfies `Regular`, so that `free-kl` is not a conditional result only; B20e: when is the factor through the pool measurable?
-2. B9: from a small training loss to the defect, for heads that are not linear. For B9a: an example with κ > 0, and
-   that the log-ratio g of the evidences exists. New result needed: a lower bound of KL by squared log-odds.
+2. B9 for infinitely many parameters. For B9a: an example with κ > 0, and that the log-ratio g of the evidences exists.
 3. The goal, set by the user: a final theorem on how well PAIRS approximates the posterior or the profile
    likelihood ratio, (a) at the optimum and (b) after training (B12–B17; UAT.md, "The goal").
    On the way, B10: rates, with histograms and Barron–Sheu bases (items 96–98 of qbs's `plans/ExpFam.md`, item 87).
-4. An example of full support for `almost-pairs` (a named distribution such as a Gaussian).
+4. An example for `perfect-pairs` whose embedder is not the statistic itself, or with Gaussian data.
 5. The first counterexample of UAT.md (k), ψ ~ N(0, τ²): η′ depends on N; needs a Gaussian integral.
 6. Corollary 2 (⇒) for i.i.d. data without a nuisance (Koopman–Pitman–Darmois): large.
 7. Possible, not planned (the user's question of 2026-12-27): why embedders with more outputs than data dimensions often
@@ -88,6 +88,8 @@ nothing from `LossTheorem` (1.9 GB).
 
 ## Limits and lessons
 
+- GitHub's Linux machine needs more heap than this one: a module that needs over 1.7 GB here can fail there. The peak resident size
+  does not show it; check a heavy new module once with `-M1700M`, in place of `-M2G`, before a push.
 - `agda --library-file=$PWD/build/libraries +RTS -M2G -c -RTS FILE`, for stats/ from inside `stats/`;
   one process at a time, two at most (8 GB machine).
   Look at GitHub's workflow results once, just before a commit, and fix failures in it; do not poll after a push. `make $PWD/build/libraries` writes the file.

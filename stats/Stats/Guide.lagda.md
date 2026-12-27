@@ -83,6 +83,7 @@ open SignedOrderTotal lem₁ using (_<S_)
 | Is the statistic affine in the embedding? | [`statistic-affine`](Stats.Pairs.Theorem.html#statistic-affine) | [Theorem](Stats.Pairs.Theorem.html) |
 | Is one training size and one prior enough? | [`one-size-one-prior`](Stats.Pairs.Corollaries.html#one-size-one-prior) | [Corollaries](Stats.Pairs.Corollaries.html) |
 | Is it enough to be right for almost every pair? | [`almost-pairs`](Stats.Pairs.AlmostNull.html#almost-pairs) | [AlmostNull](Stats.Pairs.AlmostNull.html) |
+| Is a perfect optimum of the training loss enough? | [`perfect-pairs`](Stats.Pairs.Perfect.html#perfect-pairs) | [Perfect](Stats.Pairs.Perfect.html) |
 | And if training is not perfect? | [`trained-pairs`](Stats.Pairs.TrainedPairs.html#trained-pairs) | [TrainedPairs](Stats.Pairs.TrainedPairs.html) |
 | Is a nearly optimal embedder on pairs nearly optimal at every size? | [`near-optimal`](Stats.Pairs.TrainedOptimal.html#near-optimal) | [TrainedOptimal](Stats.Pairs.TrainedOptimal.html) |
 | What if the error is small only on average? | [`average-bound`](Stats.Pairs.AverageKL.html#average-bound) | [AverageKL](Stats.Pairs.AverageKL.html) |
@@ -198,6 +199,25 @@ enough if the head is continuous in the pooled embedding
 open import Stats.Pairs.AlmostStatements lem₁ using (HeadContinuous)
 open import Stats.Pairs.Almost lem₁ using (dense-head; dense-pairs)
 open import Stats.Pairs.AlmostNull lem₁ using (null-dense; almost-pairs; almost-one-prior-pairs)
+```
+
+**From the loss.** That the head is right almost everywhere need not be assumed. The training loss is,
+up to a constant, the mean KL divergence from the true posterior to the head's.
+[`perfect-pairs`](Stats.Pairs.Perfect.html#perfect-pairs) says: if this mean is 0 on data sets of one size `M ≥ 2`,
+their distribution charges every neighbourhood, the head is continuous and the embedder is `Regular`, then the
+embedder is sufficient at every size. Both posteriors must exist at every data set, and the prior must see every
+parameter.
+
+* The reason is [`kl-zero`](Stats.Pairs.PerfectGibbs.html#kl-zero): two probability measures whose divergence is 0 are equal.
+* [`law-pairs`](Stats.Pairs.PerfectLaw.html#law-pairs) is the same for data drawn from the prior and the likelihood. There the
+  divergence is shown to be a measurable function of the data set.
+* [`PerfectExample`](Stats.Pairs.PerfectExample.html) meets all the hypotheses, with two parameters and a head and an embedder that
+  are chosen exact. It does not show that training finds them.
+
+```agda
+open import Stats.Pairs.PerfectGibbs lem₁ using (kl-zero)
+open import Stats.Pairs.Perfect lem₁ using (perfect-right; perfect-head; perfect-pairs)
+open import Stats.Pairs.PerfectLaw lem₁ using (kl-measurable; law-support; law-pairs)
 ```
 
 ## More outputs than data dimensions
@@ -734,8 +754,8 @@ open import Stats.Pairs.LossKL lem₁ using (pair-kl)
 * **From the training loss to the posterior.** `trained-pairs` starts from a head
   that is close on every pair, and `average-bound` from a small mean square error of
   the log-likelihood. `loss-sizes` starts from the training loss, but only for heads
-  linear in the pool, under strong hypotheses. For other heads, that a small loss
-  gives either starting point is not proved.
+  linear in the pool, under strong hypotheses, and `perfect-pairs` needs a loss of exactly 0
+  above its least value. For other heads, that a small loss gives either starting point is not proved.
 * **A law of the embedding that satisfies `Regular`**, such as a Gaussian. Until
   then `free-kl` is a conditional result.
 * **Minimality with a nuisance** is proved only for the Gaussian mean with

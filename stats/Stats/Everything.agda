@@ -85,6 +85,11 @@ import Stats.Pairs.PairsFail
 import Stats.Pairs.PairsFailArithmetic
 import Stats.Pairs.PairsFailPools
 import Stats.Pairs.Parabola
+import Stats.Pairs.Perfect
+import Stats.Pairs.PerfectExample
+import Stats.Pairs.PerfectGibbs
+import Stats.Pairs.PerfectLaw
+import Stats.Pairs.PerfectStatements
 import Stats.Pairs.Profile
 import Stats.Pairs.ProfileStatements
 import Stats.Pairs.ProperPriors
@@ -102,6 +107,7 @@ import Stats.Pairs.TrainedSufficient
 import Stats.Pairs.TupleStatements
 import Stats.Pairs.Tuples
 import Stats.Pairs.TuplesExample
+import Stats.Pairs.TuplesExampleBox
 import Stats.Pairs.TuplesTrained
 import Stats.Pairs.TuplesTrainedStatements
 import Stats.Pairs.Universal

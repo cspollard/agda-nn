@@ -13,6 +13,9 @@
 --                            by exactly K + 3 steps of at most the
 --                            given widths, with K depending on the
 --                            widths only
+--   joined-to-box            so every pair is joined to one sent into a
+--                            box, in a number of steps that is the same
+--                            for all pairs
 --
 -- Route.  Both data move along their segments together.  K is such that
 -- 32/(K+1) is at most both widths (the Archimedean property).
@@ -37,13 +40,14 @@ open import Data.Nat.Base as ℕ using (ℕ; zero; suc; s≤s; z≤n) renaming (
 import Data.Nat.Properties as ℕP
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Data.Vec.Base using (Vec; []; _∷_)
+open import Function.Bundles using (module Equivalence)
 open import Level using () renaming (_⊔_ to _⊔ˡ_)
 open import Relation.Binary.Construct.Closure.ReflexiveTransitive using (Star; ε; _◅_)
 open import Relation.Binary.PropositionalEquality.Core as ≡ using (_≡_)
 
 open IsOrderedHeytingField F hiding (zero)
 open import UAT.Base F L using (Point)
-open import UAT.Pairs.Connected F L using (Near)
+open import UAT.Pairs.Connected F L using (Near; JoinedToBox)
 open import UAT.Pairs.StableStatements F L using (steps)
 open import Upstream.Continuity.Box F L using (common-ℕ)
 open import Data.Real.Abstract.Archimedean F using (IsArchimedean; fromℕ; fromℕ-zero; 0≤fromℕ; fromℕ-mono-≤)
@@ -52,7 +56,7 @@ open import Data.Real.Abstract.Derivative.Base F L using (_∈[_,_]; mk∈; modu
 open import Data.Real.Abstract.Field.Abs F L
   using (∣_∣; ∣∣≤-intro; ∣∣≤-resp-≈; ∣+∣≤; ∣-∣≤; ∣*∣≤; 0≤*0≤; ≤⇒0≤-; 0≤-⇒≤; 0≤⇒∣x∣≈x)
 open import Data.Real.Abstract.Field.Modulus F using (_⊗_; 0≤1/[1+]; 1/[1+]-half; 1/[1+]-anti; small-ℕ)
-open import Data.Real.Abstract.Field.Properties F using (*-mono-≤-nonneg; +-mono-≤-≤; -‿anti-≤)
+open import Data.Real.Abstract.Field.Properties F using (*-mono-≤-nonneg; +-mono-≤-≤; -‿anti-≤; x<y⇔0<y-x)
 
 private
   CR : CommutativeRing a ℓ
@@ -305,3 +309,27 @@ module Chains {e} {D : Set e} (value : D → A) (inside : ∀ x → value x ∈[
       in unmoved _ _ (same a b _ _ (sym (trans (at-node a c 0 ℕ.z≤n) (node-start K (value a) (value c))))
                                    (sym (trans (at-node b d 0 ℕ.z≤n) (node-start K (value b) (value d))))) ◅ p ,
          ≡.cong suc count
+
+----------------------------------------------------------------------
+-- The same with a box: if the pair (c , d) is sent into the box, every
+-- pair is joined to it within a number of steps that is the same for all.
+
+joined-to-box : ∀ {e} {D : Set e} (value : D → A) (inside : ∀ x → value x ∈[ - two , two ])
+  (datum : ∀ z → z ∈[ - two , two ] → D) (value-datum : ∀ z z∈ → value (datum z z∈) ≈ z)
+  (t : Vec D 2 → Point) →
+  (∀ x y → (t (x ∷ y ∷ []) 0 ≈ (value x + (value y + 0#)))
+         × (t (x ∷ y ∷ []) 1 ≈ ((value x * value x) + ((value y * value y) + 0#)))) →
+  IsArchimedean → (l u : Point) → (∀ i → i <ℕ 2 → l i < u i) →
+  (c d : D) → (∀ i → i <ℕ 2 → t (c ∷ d ∷ []) i ∈[ l i , u i ]) →
+  Σ[ J ∈ ℕ ] Σ[ joined ∈ JoinedToBox 2 t l u ] (∀ v → steps (proj₂ (proj₂ (joined v))) ≤ℕ J)
+joined-to-box value inside datum value-datum t t-is arch l u l<u c d cd∈ =
+  suc (suc (suc C.K)) , joined , short
+  where
+  module C = Chains value inside datum value-datum t (λ i → u i - l i)
+    (λ i i<2 → Equivalence.to x<y⇔0<y-x (l<u i i<2)) arch t-is
+
+  joined : JoinedToBox 2 t l u
+  joined (a ∷ b ∷ []) = c ∷ d ∷ [] , cd∈ , proj₁ (C.Walk.chain a b c d)
+
+  short : ∀ v → steps (proj₂ (proj₂ (joined v))) ≤ℕ suc (suc (suc C.K))
+  short (a ∷ b ∷ []) = ℕP.≤-reflexive (proj₂ (C.Walk.chain a b c d))
