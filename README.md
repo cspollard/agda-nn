@@ -29,7 +29,7 @@ in Agda that they are universal approximators.
 | `joined-affine`, `network-affine` | `UAT.Pairs.Connected` | The same if the image only contains a box and the data are joined to it by chains of small steps, for example the data in a box of inputs of a uniformly continuous network |
 | `every-posterior`, `pairs-to-sums` | `UAT.Pairs.Sizes` | Sufficiency on sets of size 2 gives it at every size, with no continuity of the statistic, if the image contains a box and the data are joined to it |
 | `box-stable`, `pairs-stable` | `UAT.Pairs.StableBox`, `UAT.Pairs.StableChain` | An approximate form: if sums of a function over pairs with equal pools agree within δ, the function is within (2d − 1) δ of an affine function of the d outputs, on a box they fill; if they only contain a box and the data are joined to it by chains of bounded length, the same with a larger constant. So the error at size N grows at most linearly in N |
-| `tuples-posterior`, `fold-box` | `UAT.Pairs.Tuples`, `UAT.Pairs.Fold` | If only the sums of m embeddings contain a box (and every m-tuple is joined to it), sufficiency at one size M ≥ 2m gives it at every size; the sum map at m inputs has a box in its image if their Jacobians side by side have a right inverse |
+| `tuples-posterior`, `fold-box` | `UAT.Pairs.Tuples`, `UAT.Pairs.Fold` | If only the sums of m embeddings contain a box (and every m-tuple is joined to it), sufficiency at one size M ≥ 2m gives it at every size (`tuple-stable` in `UAT.Pairs.TuplesStable` is the approximate form); the sum map at m inputs has a box in its image if their Jacobians side by side have a right inverse |
 | `strict⇒box` | `UAT.Pairs.Newton` | A map that is strictly differentiable at a point, with a derivative that has a right inverse, sends every neighbourhood of the point onto a box, with a section (Newton's iteration; needs Cauchy completeness) |
 | `jacobian-affine`, `regular-affine`, `nonpoly-affine` | `UAT.Pairs.Network` | The image of a deep network contains a box, and sufficiency on sets of size 2 determines an affine statistic on the inputs sent into it. For general activations: if the Jacobian has a right inverse at one interior input; if σ′ vanishes nowhere and every weight matrix has a right inverse; or, for suitable biases, if σ is differentiable and no polynomial and the product of the weights has a right inverse |
 | `continuous-affine` | `UAT.Pairs.Network` | The same for a σ that is only continuous and not constant, for example ReLU, for suitable biases, if every weight matrix has a right inverse. Assumes a total order (excluded middle) for the exact intermediate value theorem |
@@ -99,8 +99,8 @@ it, so users of `agda-nn` do not need qbs.
 The PAIRS argument itself needs no excluded middle and no measures. In `src/`,
 `UAT.Pairs.Ratio` has it for likelihood ratios and any finite log-likelihood: an embedder
 whose sums over pairs determine the ratios does so at every size (`box-sizes`,
-`one-size`, `tuple-sizes`). `UAT.Pairs.RatioStable` has the approximate form and
-`UAT.Pairs.RatioFail` the case where pairs fail. For exponential families
+`one-size`, `tuple-sizes`). `UAT.Pairs.RatioStable` has the approximate form,
+`UAT.Pairs.TuplesRatio` that from sets of size M ≥ 2m, and `UAT.Pairs.RatioFail` the case where pairs fail. For exponential families
 `Stats.Pairs.Ratios` proves that this agrees with sufficiency for posteriors.
 `UAT.Exchange.Syntactic` and its neighbours have the categorical view: a sufficient
 embedder is one through whose pool the answer factorises, and data sets modulo "same
@@ -150,7 +150,10 @@ every N one linear head has KL at most (N C η)² from the true posterior, and
 data sets of size N with equal pools have close posteriors (`trained-pairs`). C is
 explicit: it depends on the number of outputs and on how far the data are from a
 box in the image of the embedder. An embedder nearly as good on pairs as any other
-is nearly as good at every N (`Stats.Pairs.TrainedOptimal`, `near-optimal`).
+is nearly as good at every N (`Stats.Pairs.TrainedOptimal`, `near-optimal`). If only the
+sums of m embeddings contain a box, the head must be within η on sets of one size
+M ≥ 2m, and the bound on the KL is divided by m² (`Stats.Pairs.TuplesTrained`,
+`trained-tuples`); `Stats.Pairs.TuplesExample` is the case x ↦ (x, x²).
 
 `Stats.Pairs.AverageKL` needs only an average over the simulations. A normalised
 surrogate, linear in the pool, whose log-likelihood has mean square error κ on

@@ -101,5 +101,8 @@ import Stats.Pairs.TrainedStatements
 import Stats.Pairs.TrainedSufficient
 import Stats.Pairs.TupleStatements
 import Stats.Pairs.Tuples
+import Stats.Pairs.TuplesExample
+import Stats.Pairs.TuplesTrained
+import Stats.Pairs.TuplesTrainedStatements
 import Stats.Pairs.Universal
 import Stats.Pairs.Unseen

@@ -107,6 +107,9 @@ import UAT.Pairs.StableInterval
 import UAT.Pairs.StableStatements
 import UAT.Pairs.Strict
 import UAT.Pairs.Tuples
+import UAT.Pairs.TuplesRatio
+import UAT.Pairs.TuplesSegments
+import UAT.Pairs.TuplesStable
 import UAT.Poly.Bernstein
 import UAT.Poly.Ryser
 import UAT.ReLU.Box

@@ -89,6 +89,7 @@ open SignedOrderTotal lem₁ using (_<S_)
 | What does a small training loss on pairs give? | [`loss-sizes`](Stats.Pairs.LossTheorem.html#loss-sizes) | [LossTheorem](Stats.Pairs.LossTheorem.html) |
 | Can pairs fail? | [`not-sufficient`](Stats.Pairs.PairsFail.html#not-sufficient) | [PairsFail](Stats.Pairs.PairsFail.html) |
 | More embedder outputs than data dimensions? | [`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) | [Tuples](Stats.Pairs.Tuples.html) |
+| The same, when training is not perfect? | [`trained-tuples`](Stats.Pairs.TuplesTrained.html#trained-tuples) | [TuplesTrained](Stats.Pairs.TuplesTrained.html) |
 | Do real networks meet the hypotheses? | [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs) | [Network](Stats.Pairs.Network.html) |
 | Are large networks nearly sufficient? | [`network-posteriors`](Stats.Pairs.Universal.html#network-posteriors) | [Universal](Stats.Pairs.Universal.html) |
 | A nuisance integrated out? | [`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums) | [Marginal](Stats.Pairs.Marginal.html) |
@@ -483,7 +484,8 @@ parameters. No prior, measure or exponential family is mentioned.
 * [`box-sizes`](UAT.Pairs.Ratio.html#box-sizes): sufficient on pairs gives sufficient at every
   size, if the embeddings contain a box and every datum is joined to it.
   [`one-size`](UAT.Pairs.Ratio.html#one-size) and [`tuple-sizes`](UAT.Pairs.Ratio.html#tuple-sizes) start from one larger size.
-* [`trained-pairs`](UAT.Pairs.RatioStable.html#trained-pairs) is the approximate form.
+* [`trained-pairs`](UAT.Pairs.RatioStable.html#trained-pairs) is the approximate form, and
+  [`trained-tuples`](UAT.Pairs.TuplesRatio.html#trained-tuples) starts from sets of size `M ≥ 2 m`.
 * [`exp-large-sizes`](UAT.Pairs.RatioFail.html#exp-large-sizes) is the case `(x , eˣ)` where pairs fail.
 * [`active-sizes`](UAT.Pairs.Active.html#active-sizes): for a ReLU network, biases that keep every unit
   active are enough, if the product of the weights has a right inverse.
@@ -495,6 +497,7 @@ For an exponential family the two versions agree at every size:
 ```agda
 import UAT.Pairs.Ratio
 import UAT.Pairs.RatioStable
+import UAT.Pairs.TuplesRatio
 import UAT.Pairs.RatioFail
 import UAT.Pairs.Active
 open import Stats.Pairs.Ratios lem₁ using (here⇒sufficient; sufficient⇒here)
@@ -654,6 +657,23 @@ open import Stats.Pairs.TrainedStatements lem₁ using (TrainedHead)
 open import Stats.Pairs.TrainedHead lem₁ using (linear-head)
 open import Stats.Pairs.TrainedPairs lem₁ using (trained-pairs; in-box-pairs)
 open import Stats.Pairs.TrainedOptimal lem₁ using (near-optimal)
+```
+
+**More outputs than data dimensions.** Then the embeddings contain no box, but the
+sums of `m` of them may. [`trained-tuples`](Stats.Pairs.TuplesTrained.html#trained-tuples) asks for a head
+within `η` on every set of one size `M ≥ 2 m`
+([`TrainedAt`](Stats.Pairs.TuplesTrainedStatements.html#TrainedAt)), and for every `m`-tuple of data to be
+joined to the box in at most `J` steps. The conclusions are those of `trained-pairs`, with
+`ε = 2 ((2k − 1) + J (4k − 1)) η / m`. Data beyond `2 m` do not improve this bound; a larger `m` can.
+
+[`parabola-trained`](Stats.Pairs.TuplesExample.html#parabola-trained) is the case `x ↦ (x , x²)` on `[ −2 , 2 ]`, from
+sets of 4 or more: it applies to every log-likelihood whose ratios are bounded in `x`. There is one `J`
+for all of them, but the proof does not give its value in digits.
+
+```agda
+open import Stats.Pairs.TuplesTrainedStatements lem₁ using (TrainedAt)
+open import Stats.Pairs.TuplesTrained lem₁ using (trained-tuples)
+open import Stats.Pairs.TuplesExample lem₁ using (parabola-trained)
 ```
 
 **On average.** Training makes an average small, over parameters from the prior

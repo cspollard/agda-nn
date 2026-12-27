@@ -608,6 +608,26 @@ the embedder tω has k ≥ 1 outputs, and θ₀ is a fixed parameter.
 The hypotheses on pairs are uniform over all pairs and all θ. That is strong when
 Θ is unbounded, and a small average loss does not give it: that is B9. B11 needs only a mean square error.
 
+**Approximate PAIRS for sets of size M ≥ 2m (2026-12-27): step B6.** For an embedder whose image contains no box,
+but whose sums of m embeddings do. Let ε = ((2k − 1) + J (4k − 1)) δ / m.
+- *Scalar form* (`UAT.Pairs.TuplesStable`). `tuple-stable`: let f be a function of one datum, and let sets of size
+  M ≥ 2m with equal pools have sums of f within δ. If f is bounded on the m-tuples sent into the box, every m-tuple
+  is joined to it, and the tuples (x, …, x) in at most J steps, then f is within ε of a + ⟨w, tω x⟩ at every datum x.
+  `tuple-every-size`: so the defect at every size N is at most 2Nε. `tupleEps-one`: for m = 1 this is the
+  constant of `joined-stable`.
+- *Likelihood ratios* (`UAT.Pairs.TuplesRatio`): `approximate-tuples`, and `trained-tuples` from a head within η on all sets
+  of size M, with δ = 2η. No excluded middle.
+- *Posteriors* (`Stats.Pairs.TuplesTrainedStatements`, `TuplesTrained`): the same two names. One head for all N has
+  KL ≤ (Nε)² from the true posterior, and data sets with equal pools are within (2Nε)². Here J bounds all m-tuples.
+  `Stats.Pairs.TrainedPairs` is used with m-tuples as data, so a and w are measurable in θ with no new argument.
+- *Example* (`Stats.Pairs.TuplesExample`). `parabola-trained`: x in [−2, 2], tω x = (x, x²) and M ≥ 4, for any
+  log-likelihood whose ratios to θ₀ are bounded in x at each θ. One J serves all data, Θ and log-likelihoods, but
+  it is not a number one can read off, as the box comes from Newton's iteration. No particular model or head is given.
+
+The proof is the one planned: m-tuples are the data, and the constant tuple gives one datum after division by m. Data beyond
+2m are only padding, so a larger M helps only through a larger m with M ≥ 2m, if sums of that many embeddings are known to
+contain a box as well.
+
 **The image of a network contains a box (2026-12-25), for general
 activations.** The hypothesis of the PAIRS theorem on the image, for
 `Deep` networks of any widths and depth; nothing is specific to ReLU.
@@ -693,7 +713,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B5, B7, B9a, B11 and B18 to B20 (but B20e) are done; B6 is next.
+   Steps B1 to B7, B9a, B11a, B11b and B18 to B20 (but B20e) are done; B8 is next.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -787,7 +807,7 @@ Done on 2026-12-27; all in `src/`, with no excluded middle and no total order.
   need the Archimedean property. s need not come from an exponential family.
 - *Approximate* (`UAT.Pairs.RatioStable`). `trained-pairs`, `in-box-pairs` and `near-optimal`, with the constants of
   the posterior version. At size N equal pools give log-ratios to θ₀ within 2Nε, and one head affine
-  in the pool is within Nε of the true ones.
+  in the pool is within Nε of the true ones. `UAT.Pairs.TuplesRatio` starts from sets of size M ≥ 2m (B6).
 - *Where pairs fail* (`UAT.Pairs.RatioFail`). For (x, eˣ) and N ≥ 3 there are data sets with equal pools whose
   log-ratios are apart, which is more than "not sufficient" (`exp-large-sizes`).
 - *Agreement* (`Stats.Pairs.Ratios`). For an exponential family, sufficiency here and `SufficientAt` of
@@ -961,9 +981,9 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 | B3, done (`segment-stable`) | *Stability on an interval*: the main step for k = 1 | Archimedean field | `src/UAT/Pairs/` |
 | B4, done (`box-stable`, `joined-stable`) | *Stability on a box*: the bound (2k − 1) δ₂ if the embeddings fill a box; if they only contain one, each step of a chain to it adds at most (4k − 1) δ₂ | B3 | `src/UAT/Pairs/` |
 | B5, done (`approximate-pairs`, `trained-pairs`) | *Approximate PAIRS.* With B4, s(θ, x) is within ε = (2k − 1) δ₂ of a(θ) + b(x) + ⟨w(θ), tω x⟩: the model is nearly an exponential family with statistic tω. So for every N some head has KL ≤ (Nε)², both ways, and δ_N ≤ 2Nε. With B2, δ_N is linear in N up to a factor of order k. `pairs-theorem` for a filled box is the case δ₂ = 0 | B1, B4; a and w are measurable in θ as they are finite sums of log-likelihoods | `stats/` |
-| B6 | *Sets of size M ≥ 2m*, if only sums of m embeddings contain a box | B4 on m-tuples, as in `UAT.Pairs.Tuples` | both |
+| B6, done (`tuple-stable`, `trained-tuples`) | *Sets of size M ≥ 2m*, if only sums of m embeddings contain a box: B5 with the defect at size M, and ε divided by m | B4 on m-tuples, as in `UAT.Pairs.Tuples` | both |
 | B7, done (`near-optimal`) | *PAIRS is nearly optimal.* Let ε_k be the per-datum error of the best embedder with k outputs. It has δ₂ ≤ 8 ε_k. So an embedder whose defect on pairs is within η of the least possible is within (2k − 1)(8 ε_k + η) per datum, at every N | B5 | `stats/` |
-| B8 | *A perfect optimum of the loss*: E KL(true posterior ‖ head) = 0 gives the true posterior for almost all pairs, and by `almost-pairs` for all, if the head is continuous. Closes (A2) and (A4) of the paper | the equality case of Gibbs' inequality (qbs has `KL-nonneg` only) | qbs, then `stats/` |
+| B8 | *A perfect optimum of the loss*: E KL(true posterior ‖ head) = 0 gives the true posterior for almost all pairs, and by `almost-pairs` for all, if the head is continuous. Closes (A2) and (A4) of the paper | the equality case of Gibbs' inequality (qbs has `KL-nonneg` only); then `AlmostOnePriorPairs` | `stats/` |
 | B9 | *A small loss*: E KL ≤ κ on pairs gives a bound on δ₂. First for finitely many data (bins), each with probability ≥ p; then for Lipschitz log-likelihoods and heads | a lower bound of KL by squared log-odds, for bounded log-odds (Pinsker's inequality for two points); qbs has none | qbs, then `stats/` |
 | B9a, done (`loss-sizes`, `pair-kl`) | *A small loss, linear heads*: if the excess loss on pairs of a head linear in the pool is κ, then at every N some head linear in the pool, with the same slope, has E KL ≤ 4 (1 + C²) N κ. For likelihoods with p_θ ≤ C p_θ′ and a head within a factor e of the true posterior on every pair (below) | B11a (`renormalised-bound`) | `stats/` |
 | B10 | *Rates*: B7 with ε_k from a grid in θ (87), networks (88) and histograms (96), in qbs's `plans/ExpFam.md` | B7 and those items | both |
@@ -973,10 +993,12 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 | B18, done (`not-sufficient`, `sufficient-small`) | *Pairs can fail for k larger than the dimension of the data*: tω x = (x, eˣ) is sufficient at sizes 1 and 2 for N(μ, σ²) and at no size N ≥ 3 (by hand, below) | the exponential and logarithm in agda-reals or qbs | `stats/` |
 | B19, done (`box-sizes`, `here⇒sufficient`) | *Likelihood ratios*: the main theorems with no excluded middle, measures or priors (above) | `UAT.Pairs.*` | `src/`, a bridge in `stats/` |
 | B20, done but for measurable heads (B20e) | *The categorical view*: sufficiency as a factorisation through the pool, the minimal pool as a terminal object, and PAIRS as a congruence generated in degree 2 (above) | `UAT.Exchange.*` | `src/UAT/Exchange/`; measurable heads in `stats/` |
+| B21, possible later, not planned | *Why more outputs than data dimensions often work*: a wide random embedder has the statistic within ε of the span of its outputs with high probability, so `linear-head` gives a bound at every N (below) | random features and a concentration bound; `linear-head` | `stats/`, perhaps qbs |
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
-libraries; it is done, as are B7, B11a, B11b and B18. So are B19 and B20, and B9a, which
-joins B11a to the training loss. Next B6, then B11c. B8 and B9 need new results in qbs.
+libraries; it is done, as are B6, B7, B11a, B11b and B18. So are B19 and B20, and B9a, which
+joins B11a to the training loss. Next B8, whose one missing lemma can be proved in `stats/`, then B9 and B11c, which need
+more.
 Then B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence.
@@ -1082,7 +1104,7 @@ has no interior, which is where (A3) of the paper fails.
 **What the plan shows already.**
 - *Pairs are not enough for large k.* The embeddings fill a box only if k is at
   most the dimension d of the data. Otherwise sets of size M ≥ 2m with m ≥ k/d are
-  needed (B6). For scalar x and tω x = (x, x²), equal pools of pairs are equal pairs,
+  needed, and B6 is the approximate theorem for them. For scalar x and tω x = (x, x²), equal pools of pairs are equal pairs,
   so *every* model has δ₂ = 0, and training on pairs with a free head says nothing
   about larger sets. So a larger k, to approximate better, asks for larger
   training sets.
@@ -1096,6 +1118,23 @@ has no interior, which is where (A3) of the paper fails.
   log-likelihoods passes to the marginal and to the profile likelihood, so
   their ratios are within 2e. An embedder trained on the marginal posterior
   alone needs a stable form of minimality, which is open.
+
+**Does training find embedders that generalise when k exceeds the dimension d of the data?** (B21; noted on 2026-12-27 as a
+possible direction, not to be worked on now. Nothing here is proved unless a name is given.)
+- *The loss on pairs does not select them.* For k well above 2d a generic embedder determines each pair up to order, so
+  with a flexible head it is optimal on pairs whether or not it generalises. A preference must come from the
+  architecture, the initialisation or the optimiser.
+- *Evidence in the paper.* Its bivariate Gaussian has d = 2 and 128 outputs, and is trained on N ≤ 2 only. The box theorem does not apply, yet
+  it follows the exact posterior up to N = 10⁵, where 128 numbers cannot encode the data. Training on N = 1 only, which
+  rewards no additivity, does well on two of four tasks and badly on the others: a bias exists, but is not reliable.
+- *A possible reason.* For an exponential family it is enough, at every N, that the statistic is affine in the outputs, and more
+  outputs make that easier. (x, eˣ) has two, and x² is not in their span. A conjecture: simple heads favour such
+  embedders, as decoding a pair from its pool is badly conditioned.
+- *A statement to prove.* A wide random embedder, not trained, has the statistic within ε of its span with high probability;
+  then `linear-head` gives KL ≤ (Nε)². This grows with N, so an error too small to see on pairs can matter at large N. It says nothing
+  about trained features, which may lose directions that pairs do not need.
+- *Without any implicit bias:* a head linear in the pool (`loss-sizes`, under its hypotheses), or sets of size 2m with
+  m ≥ k/d (B6), which for the Gaussian above is 128.
 
 **Phase 7 is done (planned 2026-12-19; steps 1–10 done 2026-12-20): general
 activations** (§4). The full theorem of Leshno, Lin, Pinkus and Schocken, constructively: a
