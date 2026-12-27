@@ -11,6 +11,9 @@ Last written 2026-12-27.
   - stability of the pair condition (`UAT.Pairs.Stable*`): steps B2, B3, B4 of the plan
     "Approximation quality under PAIRS training" in UAT.md;
   - UAT.md, README.md and the guide record all three.
+- Merged on 2026-12-27, from `dev/pairs-approximate`:
+  - approximate PAIRS for posteriors (`Stats.Pairs.Trained*`, `trained-pairs`): steps B1 and B5 of that plan;
+  - three helper lemmas in `UAT.Pairs.StableBox`; the goal and steps B12–B17 in UAT.md; the docs.
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -23,44 +26,40 @@ nuisance ψ integrated or profiled out, and for pools in any commutative monoid.
 | Corollary 2 (⇐), η spanning | `corollary-2-if` | `family-minimal`, `family-every-size` | open | – |
 | Theorem 1 from almost every pair, continuous head | `almost-pairs` | open | open | – |
 | Corollary 2 (⇒) | open, i.i.d. data only | false: `counterexample` | – | – |
+| Approximate form, uniform error on pairs | `trained-pairs`, `approximate-pairs` | open | open | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
-## Proposed next step: approximate PAIRS for posteriors (B1, then B5)
+## Proposed next step: PAIRS is nearly optimal (B7), then linear heads on average (B11a)
 
-If an embedder is within δ on pairs, some head is good at every size N. The step for one function f is
-done; this carries it to posteriors, in `stats/`.
+B11a has its statement and hand proof in UAT.md, "B11a, by hand". B7:
 
-Setting: s x θ the log-likelihood (`SgT Θ` for each datum x), tω : D → Vec k, and a reference θ₀ : Pt Θ.
-For each θ let f_θ(x) = s x θ − s x θ₀. Hypotheses: `Defect k tω f_θ 2 δ` for every θ; the embeddings
-contain a box (`Filled`), with every datum joined to it in at most J steps; each f_θ is bounded on the box
-(the bound may depend on θ). Let ε = `chainBound J δ` = ((2k − 1) + J (4k − 1)) δ.
+An embedder whose defect on pairs is nearly the least possible is nearly as good at every N as the best embedder
+with k outputs. Short: it joins results that exist.
 
-- B1, linear heads: if s x θ is within ε of a(θ) + b(x) + ⟨w(θ), T x⟩ (qbs's `Separated`), the head
-  N a(θ) + ⟨w(θ), pool⟩ has KL ≤ (Nε)² both ways, for every N and prior. This is `separated-posterior-sq` of
-  qbs, with a head from `HeadExists`; mostly a restatement for `stats/`.
-- B5: the hypotheses above give `Separated s fin w a fw fa tω b ε` with a(θ) = `intercept` of f_θ,
-  w(θ) = `slope` of f_θ and b(x) = s x θ₀. So by B1 some head has KL ≤ (Nε)² at every N.
-  To do by hand first: show that a and w are measurable (elements of `SgT Θ`): they are finite sums of
-  s (datum) θ times constants, the inverse widths of the box.
+Statement, in the setting of `Stats.Pairs.TrainedStatements`. Let T* : D → Vec k be any embedder with
+`Separated s fin w a fw fa T* b ε` for some a, w, b. Then:
+- `PairsDefect` holds for T* with 8ε: each ratio θ is within 2ε of an affine function of T* x (b cancels),
+  and `affine-defect` at N = 2 gives 2 (2ε + 2ε).
+- If tω satisfies `PairsDefect` with δ + η whenever T* does with δ, then under the box and chain hypotheses for tω
+  it has `Posteriors` and `NearlySufficientAt` with `chainEps J (8ε + η)`.
+No least value over all embedders is needed: T* and ε are arbitrary, so the bound holds for the best one.
 
-Done means: statements and proofs in `stats/Stats/Pairs/`, each module under 60 s and 2 GB; the plan's table
-in UAT.md, the guide ("What is not proved") and README.md updated.
+Done means: statement and proof in `stats/Stats/Pairs/` (one module), UAT.md's table, the guide and README.md updated.
+Read: `TrainedStatements.agda`, `TrainedPairs.agda`, `affine-defect` in `src/UAT/Pairs/StableDefect.agda`.
 
-Read: `src/UAT/Pairs/StableStatements.agda` and the top of `StableChain.agda`;
-`lib/qbs/src/QBS/Inference/EmbeddingSizeStatements.agda` (`Separated`, `IsHead`, `KLWithin`);
-`lib/qbs/reals/QBS/Reals/EmbeddingSize.agda` (`separated-posterior-sq`);
-`stats/Stats/Pairs/Approximate.agda` and `Coordinates.agda` (how `stats/` applies `UAT.*` to qbs's signed values).
-
-Pitfalls: `slope` uses points ℕ → A, qbs uses `Fin k → Sg`; the box needs k ≥ 1; the Archimedean property of the
-signed values is `isArchimedean` in `QBS.Reals.SignedInstance`.
+Pitfalls (heap): a signed value is a record with eta, so give implicit arguments of `refl`, `FinT-constT`, `atSg-const`
+explicitly; keep inverses `abstract`; do algebra over the abstract field or a variable f, not over `ratio`.
+`TrainedPairs` is the heaviest module (about 33 s): add to it in a new module.
 
 ## After that
 
-1. B7 (PAIRS is nearly optimal among embedders with k outputs), then B6 (sets of size M ≥ 2m).
+1. B9 for linear heads: a small loss on pairs gives the surrogate that B11a needs. B11b, free heads on average, is
+   harder. B6 (sets of size M ≥ 2m) is independent.
 2. B8, B9: from the training loss to the defect. New results needed in qbs: the equality case of Gibbs'
    inequality, and a lower bound of KL by squared log-odds.
-3. B10, B11: rates, with histograms and Barron–Sheu bases (items 96–98 of qbs's `plans/ExpFam.md`, item 87), and
-   bounds on average.
+3. The goal, set by the user: a final theorem on how well PAIRS approximates the posterior or the profile
+   likelihood ratio, (a) at the optimum and (b) after training (B12–B17; UAT.md, "The goal").
+   On the way, B10: rates, with histograms and Barron–Sheu bases (items 96–98 of qbs's `plans/ExpFam.md`, item 87).
 4. An example of full support for `almost-pairs` (a named distribution such as a Gaussian).
 5. The first counterexample of UAT.md (k), ψ ~ N(0, τ²): η′ depends on N; needs a Gaussian integral.
 6. Corollary 2 (⇒) for i.i.d. data without a nuisance (Koopman–Pitman–Darmois): large.

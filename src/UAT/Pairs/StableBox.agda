@@ -137,6 +137,24 @@ module _ {e} {D : Set e} (d′ : ℕ) (tω : D → Point) (f : D → A)
                  (trans (*-cong refl (⁻¹-inverseˡ (width#0 d′ tω f l u l<u fill i p))) (*-identityʳ _))
     go (no ¬p) = ⊥-elim (¬p i<d)
 
+  -- The slope, intercept and residual in forms that a user with its own
+  -- operations (finite tests over qbs's signed values) can rebuild.
+  slope-inverse : ∀ i → i <ℕ d → ∀ v → ((u i - l i) * v) ≈ 1# → w i ≈ (v * (f (xᵢ i) - f x₀))
+  slope-inverse i i<d v inverse =
+    trans (sym (*-identityʳ (w i)))
+    (trans (*-cong refl (sym inverse))
+    (trans (sym (*-assoc (w i) (u i - l i) v))
+    (trans (*-cong (slope-width i i<d) refl) (*-comm _ v))))
+
+  intercept-with : ∀ (m : Point) → (∀ i → i <ℕ d → m i ≈ w i) → c ≈ (f x₀ - (Σ[< d ] (λ i → l i * m i)))
+  intercept-with m values =
+    +-cong refl (-‿cong (Σ-cong< d (λ i i<d → trans (*-comm (w i) (l i)) (*-cong refl (sym (values i i<d))))))
+
+  residual-with : ∀ a₀ (m : Point) → a₀ ≈ c → (∀ i → i <ℕ d → m i ≈ w i) → ∀ x →
+    r x ≈ (f x - (a₀ + (Σ[< d ] (λ i → m i * tω x i))))
+  residual-with a₀ m a₀-value values x =
+    +-cong refl (-‿cong (+-cong (sym a₀-value) (Σ-cong< d (λ i i<d → *-cong (sym (values i i<d)) refl))))
+
   l∈ : Box l
   l∈ i i<d = mk∈ ≤-refl (<⇒≤ (l<u i i<d))
 

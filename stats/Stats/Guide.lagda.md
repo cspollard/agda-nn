@@ -81,6 +81,7 @@ open SignedOrderTotal lem₁ using (_<S_)
 | Is the statistic affine in the embedding? | [`statistic-affine`](Stats.Pairs.Theorem.html#statistic-affine) | [Theorem](Stats.Pairs.Theorem.html) |
 | Is one training size and one prior enough? | [`one-size-one-prior`](Stats.Pairs.Corollaries.html#one-size-one-prior) | [Corollaries](Stats.Pairs.Corollaries.html) |
 | Is it enough to be right for almost every pair? | [`almost-pairs`](Stats.Pairs.AlmostNull.html#almost-pairs) | [AlmostNull](Stats.Pairs.AlmostNull.html) |
+| And if training is not perfect? | [`trained-pairs`](Stats.Pairs.TrainedPairs.html#trained-pairs) | [TrainedPairs](Stats.Pairs.TrainedPairs.html) |
 | More embedder outputs than data dimensions? | [`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) | [Tuples](Stats.Pairs.Tuples.html) |
 | Do real networks meet the hypotheses? | [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs) | [Network](Stats.Pairs.Network.html) |
 | Are large networks nearly sufficient? | [`network-posteriors`](Stats.Pairs.Universal.html#network-posteriors) | [Universal](Stats.Pairs.Universal.html) |
@@ -462,17 +463,41 @@ profiled : SumsDetermine parabola (λ d → powers (value d))
 profiled = parabola-example
 ```
 
+## When training is not perfect
+
+No trained network is exactly right on pairs. Suppose instead that some head is
+within `η` of the true log-likelihood ratios on every pair, at every parameter
+([`TrainedHead`](Stats.Pairs.TrainedStatements.html#TrainedHead)). The
+log-likelihood of a datum may be any finite one, not only an exponential
+family. As before, the embeddings must contain a box, on which the ratios are
+bounded, and every datum must be joined to it, now in at most `J` steps.
+
+* [`trained-pairs`](Stats.Pairs.TrainedPairs.html#trained-pairs) gives one head, a function of `N` and the
+  pool, whose posterior is within KL `(N ε)²` of the true one, in both directions,
+  for every `N`, data set and prior with positive, finite evidence. Here
+  `ε = 2 ((2k − 1) + J (4k − 1)) η` for `k` outputs.
+* It also bounds what the embedder loses: two data sets of `N` observations with
+  equal pools have true posteriors within KL `(2 N ε)²`.
+* [`in-box-pairs`](Stats.Pairs.TrainedPairs.html#in-box-pairs) has the smaller constant for an embedder whose
+  image is a box, and [`linear-head`](Stats.Pairs.TrainedHead.html#linear-head) needs no box if the
+  log-likelihood is already known to be nearly linear in the embedding.
+
+The head must be within `η` on **every** pair. A small average loss is not enough.
+
+```agda
+open import Stats.Pairs.TrainedStatements lem₁ using (TrainedHead)
+open import Stats.Pairs.TrainedHead lem₁ using (linear-head)
+open import Stats.Pairs.TrainedPairs lem₁ using (trained-pairs; in-box-pairs)
+```
+
 ## What is not proved
 
 * **"Only if" in Corollary 2 of the paper, for independent data**: that a finite
   minimal pool forces an exponential family. This is a Koopman–Pitman–Darmois
   theorem. (With a nuisance integrated out it is false; see above.)
-* **Approximate sufficiency.** There is no theorem yet, for posteriors, that an
-  embedder nearly sufficient on pairs is nearly sufficient on larger sets. The
-  step for a single function of the data is proved (`pairs-stable` in
-  `UAT.Pairs.StableChain`): an error δ on pairs grows at most linearly with `N`.
-  `network-posteriors` shows that large networks can be nearly sufficient, with
-  an error growing with `N`. It says nothing about bounded width.
+* **From the training loss to the posterior.** `trained-pairs` starts from a head
+  that is close on every pair. That a small average loss gives such a head, or a
+  bound on average, is not proved.
 * **Minimality with a nuisance** is proved only for the Gaussian mean with
   unknown variance, for the maximum example, and where the marginal likelihood
   is an exponential family. For other models you must supply it.

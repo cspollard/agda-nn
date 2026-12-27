@@ -123,6 +123,13 @@ almost every data set of one size M ≥ 2, as the paper does. If the head is
 continuous in the pooled embedding and the data have full support, the embedder
 is sufficient at every size (`almost-pairs`).
 
+`Stats.Pairs.TrainedPairs` is an approximate form, for any finite log-likelihood.
+If some head is within η of the true log-likelihood ratios on every pair, then for
+every N one linear head has KL at most (N C η)² from the true posterior, and
+data sets of size N with equal pools have close posteriors (`trained-pairs`). C is
+explicit: it depends on the number of outputs and on how far the data are from a
+box in the image of the embedder.
+
 `Stats.Join` goes from one training size to every size: a head exact at size N
 on the joint posterior gives sufficiency in every sense at every size, if N is
 enough for the model, as it is for all models when equal pools are linked by
