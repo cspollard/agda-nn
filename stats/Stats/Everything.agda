@@ -10,6 +10,7 @@ import Stats.JoinStatements
 import Stats.MaxExample
 import Stats.NuisanceHead
 import Stats.NuisanceHeadStatements
+import Stats.NuisanceSettled
 import Stats.Pairs.Affine
 import Stats.Pairs.AffineFactor
 import Stats.Pairs.Almost
@@ -59,6 +60,18 @@ import Stats.Pairs.GaussProfileSup
 import Stats.Pairs.GaussWeight
 import Stats.Pairs.KnownVariance
 import Stats.Pairs.Logistic
+import Stats.Pairs.LossAlg
+import Stats.Pairs.LossBase
+import Stats.Pairs.LossCentre
+import Stats.Pairs.LossExample
+import Stats.Pairs.LossKL
+import Stats.Pairs.LossMean
+import Stats.Pairs.LossNorm
+import Stats.Pairs.LossPairs
+import Stats.Pairs.LossSizes
+import Stats.Pairs.LossSquare
+import Stats.Pairs.LossStatements
+import Stats.Pairs.LossTheorem
 import Stats.Pairs.Marginal
 import Stats.Pairs.MarginalFamily
 import Stats.Pairs.MarginalStatements
@@ -75,6 +88,7 @@ import Stats.Pairs.Parabola
 import Stats.Pairs.Profile
 import Stats.Pairs.ProfileStatements
 import Stats.Pairs.ProperPriors
+import Stats.Pairs.Ratios
 import Stats.Pairs.ReLU
 import Stats.Pairs.Shear
 import Stats.Pairs.SpanAlg

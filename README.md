@@ -36,6 +36,7 @@ in Agda that they are universal approximators.
 | `continuous-pooled` | `UAT.Pairs.Pooled` | One such network whose mean over a data set is within ε of the mean of the target, for data sets of every size N at once (the sum within N ε) |
 | `linked-theorem`, `stably-linked-theorem` | `UAT.Exchange.Theorem` | Pooling in any commutative monoid: sufficiency on data sets of size ≤ d gives it at size n, if any two sets of size n with equal pools are linked by exchanges of at most d data (or are once the same data are added to both). For any posterior that respects adding the same data to two sets |
 | `submonoid-linked`, `idempotent-linked`, `selective-linked`, `product-linked` | `UAT.Exchange.Linked`, `UAT.Exchange.Product` | Pairs are enough at every size if the embeddings form a submonoid, if the pool is idempotent and the embeddings closed under it, for every maximum on a total order, and for products of these |
+| `small-sizes`, `one-size` | `UAT.Exchange.Settled` | The same with no statistic s: if data sets of the training sizes with the same answer keep it whatever data are added, an embedder that gives the answer there gives it at every linked size. The answer must be an equivalence, and for one training size cancellative |
 | `one-size-minimal`, `small-sizes-minimal` | `UAT.Exchange.Minimal` | The same for what a head learns, with no property asked of it (a posterior with nuisance parameters integrated or profiled out): if a statistic s is minimal for it at the training size, the pool of the embedder determines that of s at every linked size |
 | `box-sufficient` | `UAT.Exchange.Box` | Pairs are enough for sums in Aᵈ if the embeddings cover a box and the data are joined to it by small steps, with no continuity of the statistic |
 | `criterion`, `size-one`, `finite-data`, `no-size` | `UAT.Exchange.SizeCriterion`, `UAT.Exchange.SizeFinite`, `UAT.Exchange.SizeExamples` | Which training sizes N are enough for every size: exactly those for which sets with equal pools are linked by exchanges of at most N data. N = 1 if the pool determines the embeddings up to order; some N if there are finitely many kinds of data; for some embedders of infinitely many, none |
@@ -95,6 +96,20 @@ one network is within KL 2 N H ε of the true one, in both directions, for every
 and every prior with a finite, positive evidence (`network-posteriors`). Nothing in `src/` depends on
 it, so users of `agda-nn` do not need qbs.
 
+The PAIRS argument itself needs no excluded middle and no measures. In `src/`,
+`UAT.Pairs.Ratio` has it for likelihood ratios and any finite log-likelihood: an embedder
+whose sums over pairs determine the ratios does so at every size (`box-sizes`,
+`one-size`, `tuple-sizes`). `UAT.Pairs.RatioStable` has the approximate form and
+`UAT.Pairs.RatioFail` the case where pairs fail. For exponential families
+`Stats.Pairs.Ratios` proves that this agrees with sufficiency for posteriors.
+`UAT.Exchange.Syntactic` and its neighbours have the categorical view: a sufficient
+embedder is one through whose pool the answer factorises, and data sets modulo "same
+answer whatever is added" are the terminal one (`terminal`). `Stats.NuisanceSettled` uses
+this for a nuisance integrated or profiled out, with no minimal statistic to supply: it is
+enough that data sets of the training sizes with the same answer keep it when data are
+added, if every posterior can be normalised or every profile is positive and finite
+(`marginal-small-settled`, `profile-small-settled`).
+
 For a readable tour of these results, with every theorem linked to its statement
 and proof, see the guide [stats/Stats/Guide.lagda.md](stats/Stats/Guide.lagda.md)
 (`make html`).
@@ -142,6 +157,12 @@ by at most a factor e. `Stats.Pairs.AverageFreeKLAffine` has 2 N (1 + I R) κ fo
 heads of any form (`free-kl`), if the law of the embedding is regular; no law is
 shown to be so yet.
 
+`Stats.Pairs.LossTheorem` starts from the training loss. If the loss of a head linear in
+the pool is within κ of the least possible on pairs, in the mean over simulations, then the
+same head with a corrected intercept has mean KL at most 4 (1 + C²) N κ at every N
+(`loss-sizes`). It asks that no parameter makes a datum more than C times as likely
+as another does, and that the head is within a factor e of the true posterior on every pair.
+
 `Stats.Pairs.PairsFail` shows that pairs can fail: the embedder (x, eˣ) is
 sufficient for a normal law with unknown mean and variance at sizes 1 and 2 and at
 no larger size (`sufficient-small`, `not-sufficient`).
@@ -175,7 +196,7 @@ above. Register agda-reals once, at the commit pinned here.
 | Target | What it does |
 |---|---|
 | `make check` | Type-check everything (`src/AgdaNN/Everything.agda`), one Agda process per module ([scripts/check-each.py](scripts/check-each.py)), each capped at 2 GB of heap; modules unchanged since they last checked are skipped. From cold, with agda-reals, it takes about 9 minutes |
-| `make check-stats` | Type-check the library `stats/` and the modules of qbs that it imports, in the same way. Not part of `make check`. From cold it takes about 20 minutes (225 modules, 194 of them qbs's) |
+| `make check-stats` | Type-check the library `stats/` and the modules of qbs that it imports, in the same way. Not part of `make check`. From cold it takes about half an hour, much of it for qbs's modules |
 | `make html` | Write the site to `build/html/`: a landing page ([docs/index.md](docs/index.md)), the guide ([stats/Stats/Guide.lagda.md](stats/Stats/Guide.lagda.md)) and every module of both libraries as clickable HTML. Needs pandoc (`PANDOC=...`) |
 | `make profile` | Type-check this library from scratch with per-module times (each must be under 60 s) |
 | `make layout` | Check what the modules import (only the standard library, `Data.Real.*` and each other; in `stats/` also `QBS.*`), and that `AgdaNN.Everything` has those of `src/` all |

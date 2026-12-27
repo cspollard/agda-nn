@@ -86,6 +86,7 @@ open SignedOrderTotal lem₁ using (_<S_)
 | And if training is not perfect? | [`trained-pairs`](Stats.Pairs.TrainedPairs.html#trained-pairs) | [TrainedPairs](Stats.Pairs.TrainedPairs.html) |
 | Is a nearly optimal embedder on pairs nearly optimal at every size? | [`near-optimal`](Stats.Pairs.TrainedOptimal.html#near-optimal) | [TrainedOptimal](Stats.Pairs.TrainedOptimal.html) |
 | What if the error is small only on average? | [`average-bound`](Stats.Pairs.AverageKL.html#average-bound) | [AverageKL](Stats.Pairs.AverageKL.html) |
+| What does a small training loss on pairs give? | [`loss-sizes`](Stats.Pairs.LossTheorem.html#loss-sizes) | [LossTheorem](Stats.Pairs.LossTheorem.html) |
 | Can pairs fail? | [`not-sufficient`](Stats.Pairs.PairsFail.html#not-sufficient) | [PairsFail](Stats.Pairs.PairsFail.html) |
 | More embedder outputs than data dimensions? | [`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) | [Tuples](Stats.Pairs.Tuples.html) |
 | Do real networks meet the hypotheses? | [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs) | [Network](Stats.Pairs.Network.html) |
@@ -94,6 +95,8 @@ open SignedOrderTotal lem₁ using (_<S_)
 | A nuisance profiled out? | [`profile-sums`](Stats.Pairs.Profile.html#profile-sums) | [Profile](Stats.Pairs.Profile.html) |
 | When is the statistic minimal? | [`corollary-2-if`](Stats.Pairs.Minimal.html#corollary-2-if) | [Minimal](Stats.Pairs.Minimal.html) |
 | A pool that is not a sum? | [`one-size-minimal`](UAT.Exchange.Minimal.html#one-size-minimal) | [Minimal](UAT.Exchange.Minimal.html) |
+| Do the theorems need excluded middle or priors? | [`box-sizes`](UAT.Pairs.Ratio.html#box-sizes) | [Ratio](UAT.Pairs.Ratio.html) |
+| Is there a smallest sufficient embedder? | [`terminal`](UAT.Exchange.Syntactic.html#terminal) | [Syntactic](UAT.Exchange.Syntactic.html) |
 | From one size to every size, in every sense? | [`join`](Stats.Join.html#join) | [Join](Stats.Join.html) |
 
 ## The main theorem
@@ -424,6 +427,32 @@ open import Stats.NuisanceHead lem₁ using (marginal-one-size; profile-one-size
 open import Stats.MaxExample lem₁ using (profile-for-embedder; marginal-for-embedder)
 ```
 
+**Without a minimal statistic.** Finding `s` can be hard. Another hypothesis can
+replace it. Call a size [`Settled`](UAT.Exchange.Settled.html#Settled) if any two data sets of that size with the
+same answer for `θ` still have the same answer after adding any data to both. With a
+nuisance this can fail: the added data may tell more about `ψ`, and so
+separate sets that agreed.
+[`marginal-small-settled`](Stats.NuisanceSettled.html#marginal-small-settled) says: if all sizes up to `d` are settled, the
+embedder gives the marginal posterior at those sizes, and data sets of size `n` with
+equal pools are linked, then it gives the marginal posterior at `n`.
+[`marginal-one-settled`](Stats.NuisanceSettled.html#marginal-one-settled) needs one size `K ≥ d` only, but asks that added data can
+be cancelled. [`profile-small-settled`](Stats.NuisanceSettled.html#profile-small-settled) and
+[`profile-one-settled`](Stats.NuisanceSettled.html#profile-one-settled) are the same for the profile.
+
+* Every data set must have a posterior of `θ` that can be normalised, or a profile
+  that is positive and finite. Otherwise "same answer" is not transitive.
+* A minimal statistic that is sufficient for the answer at every size gives the
+  hypothesis ([`from-minimal`](UAT.Exchange.Settled.html#from-minimal)), so this asks no more of the head.
+* The conclusion is about `θ`. It does not say that the embedder is sufficient for
+  `(θ , ψ)`.
+* No example with a nuisance is worked out yet.
+
+```agda
+open import UAT.Exchange.Settled using (Settled; from-minimal; cancel-minimal)
+open import Stats.NuisanceSettled lem₁
+  using (marginal-small-settled; marginal-one-settled; profile-small-settled; profile-one-settled)
+```
+
 **From one size to every size.** [`join`](Stats.Join.html#join) combines these.
 The likelihoods are positive and independent. A head for all parameters is
 exact at one size `N`, under one prior that sees every point. And `N` is large
@@ -438,6 +467,69 @@ models, even with three kinds of data
 ```agda
 open import Stats.Join lem₁ using (join)
 open import Stats.JoinExample lem₁ using (not-enough)
+```
+
+## Without excluded middle or priors
+
+The main theorem speaks of posteriors, so it needs measures, and qbs builds
+those with excluded middle. The argument itself does not.
+[RatioStatements](UAT.Pairs.RatioStatements.html) states it for **likelihood
+ratios**, over any ordered field, for any type of parameters and any finite
+log-likelihood. An embedder is
+[`Sufficient`](UAT.Pairs.RatioStatements.html#Sufficient) at `N` if data sets of
+size `N` with equal pools have the same log-likelihood ratio between any two
+parameters. No prior, measure or exponential family is mentioned.
+
+* [`box-sizes`](UAT.Pairs.Ratio.html#box-sizes): sufficient on pairs gives sufficient at every
+  size, if the embeddings contain a box and every datum is joined to it.
+  [`one-size`](UAT.Pairs.Ratio.html#one-size) and [`tuple-sizes`](UAT.Pairs.Ratio.html#tuple-sizes) start from one larger size.
+* [`trained-pairs`](UAT.Pairs.RatioStable.html#trained-pairs) is the approximate form.
+* [`exp-large-sizes`](UAT.Pairs.RatioFail.html#exp-large-sizes) is the case `(x , eˣ)` where pairs fail.
+* [`active-sizes`](UAT.Pairs.Active.html#active-sizes): for a ReLU network, biases that keep every unit
+  active are enough, if the product of the weights has a right inverse.
+
+For an exponential family the two versions agree at every size:
+[`here⇒sufficient`](Stats.Pairs.Ratios.html#here⇒sufficient) and
+[`sufficient⇒here`](Stats.Pairs.Ratios.html#sufficient⇒here).
+
+```agda
+import UAT.Pairs.Ratio
+import UAT.Pairs.RatioStable
+import UAT.Pairs.RatioFail
+import UAT.Pairs.Active
+open import Stats.Pairs.Ratios lem₁ using (here⇒sufficient; sufficient⇒here)
+```
+
+## Sufficiency as a factorisation
+
+Data sets, up to order, form the **free commutative monoid** on the data: an
+embedder into a commutative monoid extends to them in one way, and that is the
+pool ([`free`](UAT.Exchange.Free.html#free)). Let `P` be any answer that ignores the order of the data,
+such as a posterior or a profile likelihood ratio.
+
+* An embedder is sufficient at `N` exactly if `P` **factorises** through the image
+  of the pool at size `N` ([`factors-iff`](UAT.Exchange.Factor.html#factors-iff)), and the factor is unique.
+* Call two data sets equivalent if they have the same size and the same answer
+  whatever data are added to both. This is the largest congruence that keeps
+  size and answer ([`largest`](UAT.Exchange.Syntactic.html#largest)).
+* The data sets modulo this equivalence form a commutative monoid, and it is the
+  **terminal** sufficient embedder: the pool, with the size, of every sufficient
+  embedder maps to it by exactly one homomorphism
+  ([`terminal`](UAT.Exchange.Syntactic.html#terminal)). This is the minimal sufficient statistic, for any
+  answer.
+* PAIRS says when the relation "same size and pool" is generated by data sets of
+  size at most 2 ([`generated`](UAT.Exchange.Generated.html#generated),
+  [`factorisation-theorem`](UAT.Exchange.Generated.html#factorisation-theorem)).
+
+[`pairs-factor`](UAT.Pairs.RatioFactor.html#pairs-factor) puts the two sections together, with the likelihood
+ratios as the answer. Whether the factor is measurable is open.
+
+```agda
+import UAT.Exchange.Free
+import UAT.Exchange.Factor
+import UAT.Exchange.Syntactic
+import UAT.Exchange.Generated
+import UAT.Pairs.RatioFactor
 ```
 
 ## How to use it
@@ -497,8 +589,8 @@ checked on the trained embedder; others cannot.
   `J` and a large constant.
 * **Check that the data are connected.** Labels, counts and other discrete
   features split the data into pieces, and the theorems do not cover that.
-* **Or use a head linear in the pool.** Then `average-bound`, below, needs no
-  rank and no connectedness.
+* **Or use a head linear in the pool.** Then `average-bound` and `loss-sizes`,
+  below, need no rank and no connectedness.
 * **With a nuisance**, train on the joint posterior of `(θ , ψ)` and integrate or
   profile afterwards. Training on the marginal posterior needs minimality as well.
 
@@ -562,6 +654,32 @@ open import Stats.Pairs.AverageKL lem₁ using (average-bound; per-datum-bound)
 open import Stats.Pairs.AverageFreeKLAffine lem₁ using (free-kl)
 ```
 
+**From the training loss.** The loss used to train a posterior is, up to a constant,
+the mean KL divergence from the true posterior to the head's. Let `κ` bound that mean on
+pairs. [`loss-sizes`](Stats.Pairs.LossTheorem.html#loss-sizes) says: for a head linear in the pool, there is a
+correction of the intercept, a function of `θ` only, after which the mean KL at every size `N`
+is at most `4 (1 + C²) N κ`. The embedder and the slope stay as trained. The hypotheses
+([`Loss`](Stats.Pairs.LossStatements.html#Loss)) are strong:
+
+* no parameter makes a datum more than `C` times as likely as another parameter
+  does. This fails for a Gaussian mean on the whole line; it can hold when
+  data and parameters are bounded;
+* the head's posterior density is within a factor `e` of the true one, both ways, at
+  every pair and parameter, also at pairs of two equal data;
+* the log of the ratio of the two evidences on pairs is given as a finite measurable
+  function.
+
+[`pair-kl`](Stats.Pairs.LossKL.html#pair-kl) shows that the loss in this theorem is the KL divergence between the
+two posteriors, at almost every pair. The correction depends on the true
+likelihood, and the theorem gives no way to estimate it from samples.
+[`LossExample`](Stats.Pairs.LossExample.html) meets the hypotheses, in a case where the data say
+nothing about `θ` and `κ = 0`.
+
+```agda
+open import Stats.Pairs.LossTheorem lem₁ using (loss-sizes; loss-finite)
+open import Stats.Pairs.LossKL lem₁ using (pair-kl)
+```
+
 ## What is not proved
 
 * **"Only if" in Corollary 2 of the paper, for independent data**: that a finite
@@ -569,7 +687,9 @@ open import Stats.Pairs.AverageFreeKLAffine lem₁ using (free-kl)
   theorem. (With a nuisance integrated out it is false; see above.)
 * **From the training loss to the posterior.** `trained-pairs` starts from a head
   that is close on every pair, and `average-bound` from a small mean square error of
-  the log-likelihood. That a small training loss gives either is not proved.
+  the log-likelihood. `loss-sizes` starts from the training loss, but only for heads
+  linear in the pool, under strong hypotheses. For other heads, that a small loss
+  gives either starting point is not proved.
 * **A law of the embedding that satisfies `Regular`**, such as a Gaussian. Until
   then `free-kl` is a conditional result.
 * **Minimality with a nuisance** is proved only for the Gaussian mean with

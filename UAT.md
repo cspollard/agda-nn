@@ -693,7 +693,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B5, B7, B11 and B18 are done; B19 is next.
+   Steps B1 to B5, B7, B9a, B11 and B18 to B20f are done; B20g (restatements) and B6 are next.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -772,21 +772,33 @@ The question: an embedder tω with k outputs is trained on sets of size 2, and
 is good there but not perfect. How good is it at size N, and how does that
 compare with the best embedder with k outputs?
 
-**B19: the likelihood version, without excluded middle** (asked for on 2026-12-27; next).
-`stats/` assumes excluded middle because qbs does, for its numbers and its integral. The PAIRS argument does not need it. So state the main theorems again in
-`src/`, over the abstract field, with no measures and no priors:
+**B19: the likelihood version, without excluded middle** (asked for on 2026-12-27).
+`stats/` assumes excluded middle because qbs does, for its numbers and its integral. The PAIRS
+argument does not need it. So the main theorems are stated again in `src/`, over the abstract
+field, with no measures and no priors (`UAT.Pairs.RatioStatements`):
 - data D, parameters Θ (any type), a log-likelihood s : Θ → D → A, an embedder tω : D → Aᵏ;
 - `SameRatios` xs ys: Σ s(θ₀, xᵢ) − Σ s(θ₁, xᵢ) is the same for ys, for all θ₀, θ₁;
 - sufficient at N: data sets of size N with equal pools have `SameRatios`.
 
-To state: pairs give every size (from `UAT.Pairs.Sizes`); the 2m version (`UAT.Pairs.Tuples`); any one size;
-the approximate form and B7, as bounds on the log-ratios (`UAT.Pairs.Stable*`); B18, where equality of
-reals is stable under double negation, so finitely many case splits need no excluded middle.
-s need not come from an exponential family. Then, in `stats/`, that `SameRatios` is qbs's
-`SamePosterior` for the family there, so that the two versions agree. Not included: KL, general priors, B11.
-Also try: biases for ReLU without the total order of `continuous-affine`, by keeping every unit active.
+Done on 2026-12-27; all in `src/`, with no excluded middle and no total order.
+- *Exact* (`UAT.Pairs.Ratio`). Pairs give every size: `box-sizes` (the embeddings contain a box and every
+  datum is joined to it), `filled-sizes`, `connected-sizes`, `box-data-sizes`. One size M ≥ 2 is enough (`one-size`),
+  or M ≥ 2m if only sums of m embeddings contain a box (`tuple-sizes`). The first two and the last two do not even
+  need the Archimedean property. s need not come from an exponential family.
+- *Approximate* (`UAT.Pairs.RatioStable`). `trained-pairs`, `in-box-pairs` and `near-optimal`, with the constants of
+  the posterior version. At size N equal pools give log-ratios to θ₀ within 2Nε, and one head affine
+  in the pool is within Nε of the true ones.
+- *Where pairs fail* (`UAT.Pairs.RatioFail`). For (x, eˣ) and N ≥ 3 there are data sets with equal pools whose
+  log-ratios are apart, which is more than "not sufficient" (`exp-large-sizes`).
+- *Agreement* (`Stats.Pairs.Ratios`). For an exponential family, sufficiency here and `SufficientAt` of
+  `Stats.Pairs.Theorem` imply each other at each size (`here⇒sufficient`, `sufficient⇒here`). So the
+  main theorem in `stats/` uses excluded middle only to speak of measures.
+- *ReLU* (`UAT.Pairs.Active`). `active-sizes`: if the product of the weights has a right inverse, some biases
+  keep every unit active on the box of inputs, and pairs give every size. This drops the total order of
+  `continuous-affine`, and asks nothing of the single weight matrices.
+Not included: KL, general priors, B11.
 
-**B20: the categorical view** (asked for on 2026-12-27; by hand, a plan and not a result).
+**B20: the categorical view** (asked for on 2026-12-27; B20a to d and f are done, B20e and g are open).
 A sufficient embedder is one through whose pool the posterior factorises:
   Xᴺ —tᴺ→ Mᴺ —multiply→ M —h_N→ posteriors,
 for a commutative monoid M, an embedder t : X → M and a head h_N for each N.
@@ -814,17 +826,51 @@ for a commutative monoid M, an embedder t : X → M and a head h_N for each N.
 
 | Part | Statement | Where |
 |---|---|---|
-| B20a | t̂ is the unique homomorphism that extends t (the universal property of F X) | `src/UAT/Exchange/` |
-| B20b | Sufficient at N if and only if P factorises through the image of t̂ at size N | the same |
-| B20c | ≈ is the largest congruence inside "same size, same posterior"; sufficient at every size if and only if equal size and pool give ≈; F X/≈ is terminal | the same |
-| B20d | `Linked d` is the congruence generated in degree ≤ d, so `linked-theorem` is the statement above | the same |
+| B20a, done (`free`) | t̂ is the unique homomorphism that extends t (the universal property of F X) | `src/UAT/Exchange/` |
+| B20b, done (`factors-iff`, `factor-unique`) | Sufficient at N if and only if P factorises through the image of t̂ at size N | the same |
+| B20c, done (`largest`, `sufficient-iff`, `terminal`) | ≈ is the largest congruence inside "same size, same posterior"; sufficient at every size if and only if equal size and pool give ≈; F X/≈ is terminal | the same |
+| B20d, done (`generated`, `factorisation-theorem`) | `Linked d` is the congruence generated in degree ≤ d, so `linked-theorem` is the statement above | the same |
 | B20e | The same in quasi-Borel spaces: t and h_N are morphisms. When has the factorisation a measurable head? | `stats/`, open |
+| B20f, done (`small-sizes`, `one-size`, `marginal-small-settled`) | *A nuisance, with no minimal statistic to supply* (below) | `UAT.Exchange.Settled`, `Stats.NuisanceSettled` |
+| B20g | *The main theorems restated categorically* (below), beside the proofs we have | `src/UAT/Exchange/`, `stats/`, the guide |
 
-a to d are algebra: no excluded middle, no measures, and they join B19 with P = the likelihood ratios.
+a to d are algebra: no excluded middle, no measures (`UAT.Exchange.Free`, `Factor`, `Syntactic`, `Generated`; the
+statements are in `CategoricalStatements`). The image of the pool is given as data sets that are equal when
+their pools are, so no choice is made. In c, P must not depend on the order of the data.
+`UAT.Pairs.RatioFactor` joins them to B19 with P = the likelihood ratios. Those add up over the data, so
+≈ is just "same size, same ratios" (`syntactic-ratios`); and for an embedder that is sufficient on pairs, with
+a box, they factorise through the pool at every size, by a unique map (`pairs-factor`).
 `src/` may not import agda-categories, so state the universal properties directly over the
 bundles of the standard library. F X is there: lists with `++` and permutation. Its quotients are setoids.
 Related: Zaheer et al. for sums (§7.2), and sufficient statistics in Markov categories (Fritz 2020,
 arXiv 1908.07021; not read for this plan, and to be compared before claiming novelty).
+
+*B20f.* Let P be the posterior of θ alone, or the profile, and say that size K is *settled* if two sets of size K with the
+same P still have the same P after adding any data, that is, if they are ≈. If the sizes ≤ d are settled and t is
+sufficient for P there, t is sufficient for P at every size n with `LinkedAt d n`. From one size K ≥ d it needs that ≈ is
+cancellative (it is not for a maximum). This replaces the minimal statistic s of `UAT.Exchange.Minimal`, which gives both
+hypotheses (`from-minimal`, `cancel-minimal`, where s is sufficient for P at every size). "Same P" must be an equivalence. With
+qbs's definitions it is one if every data set has a normalisable posterior of θ (`marginal-posterior`), or every
+profile is in (0, ∞) (`profile-posterior`). For the priors (δ_θ₀ + δ_θ₁) ⋉ ρ it is enough that the marginal likelihood is
+in (0, ∞) (`two-point`). The conclusion is about θ only, not about (θ, ψ). Not done: an instance with a nuisance. The maximum of
+`Stats.MaxExample` is not one, as its likelihood takes the value 0. The Gaussian of `gauss-minimal` should be: its marginal
+likelihoods are positive, but it is stated for all priors on θ and for `Fin N → D`, not for the two-point priors and lists.
+
+*B20g* (asked for on 2026-12-27). Not to replace the proofs we have; to give statements and proofs that are easier to read.
+Each theorem is split into *generation* (about the embedder only: which data sets generate "same size and pool") and
+*algebra* (a homomorphism, or a congruence, that agrees on generators agrees everywhere):
+1. *Theorem 1.* The log-likelihood ratios are a homomorphism from F X to a group. If the pairs generate the kernel of the pool,
+   up to cancellation, the ratios factor through the pool once they do on pairs, and the factor is itself a homomorphism.
+2. *The box.* Embeddings that fill or contain a box, with the data connected to it: the pairs generate. All topology is here.
+3. *One size, sets of size 2m, any monoid.* The same with generators in degree d.
+4. *Two sufficient, minimal embedders agree* up to an isomorphism of the images of their pools (`same-class`): a terminal
+   object is unique.
+5. *Exponential families.* A homomorphism on a box that is bounded is linear, so the ratios are linear in the pool.
+6. *When pairs fail.* (x, eˣ) has a relation in degree 3 that the pairs do not generate (B18).
+7. *A nuisance*: B20f.
+Done means: one module with 1 to 7 as statements, each proved in a few lines from B20a to f and the lemmas we have, the
+lengths compared with the present proofs, and a section of the guide that starts from the two halves. The approximate and
+average theorems stay as they are: "within ε" is not a congruence. For them, look for a stable form of 5, which B3 and B4 are.
 
 **The goal: a final PAIRS theorem** (set on 2026-12-27; all by hand, a plan and not a
 result). It should say how well PAIRS approximates the true posterior, or the
@@ -903,17 +949,18 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 | B7, done (`near-optimal`) | *PAIRS is nearly optimal.* Let ε_k be the per-datum error of the best embedder with k outputs. It has δ₂ ≤ 8 ε_k. So an embedder whose defect on pairs is within η of the least possible is within (2k − 1)(8 ε_k + η) per datum, at every N | B5 | `stats/` |
 | B8 | *A perfect optimum of the loss*: E KL(true posterior ‖ head) = 0 gives the true posterior for almost all pairs, and by `almost-pairs` for all, if the head is continuous. Closes (A2) and (A4) of the paper | the equality case of Gibbs' inequality (qbs has `KL-nonneg` only) | qbs, then `stats/` |
 | B9 | *A small loss*: E KL ≤ κ on pairs gives a bound on δ₂. First for finitely many data (bins), each with probability ≥ p; then for Lipschitz log-likelihoods and heads | a lower bound of KL by squared log-odds, for bounded log-odds (Pinsker's inequality for two points); qbs has none | qbs, then `stats/` |
+| B9a, done (`loss-sizes`, `pair-kl`) | *A small loss, linear heads*: if the excess loss on pairs of a head linear in the pool is κ, then at every N some head linear in the pool, with the same slope, has E KL ≤ 4 (1 + C²) N κ. For likelihoods with p_θ ≤ C p_θ′ and a head within a factor e of the true posterior on every pair (below) | B11a (`renormalised-bound`) | `stats/` |
 | B10 | *Rates*: B7 with ε_k from a grid in θ (87), networks (88) and histograms (96), in qbs's `plans/ExpFam.md` | B7 and those items | both |
 | B11a, done (`average-bound`) | *On average, linear heads*: mean square error κ of the log-likelihood on pairs gives E KL ≤ N κ/2 at every N. No box, and N in place of N² (the plan is below) | Gibbs' inequality, the joint measure and its powers (in qbs) | `stats/` |
 | B11b, done (`affine-bound`, `free-kl`) | *On average, free heads*: mean square error κ on pairs puts the log-likelihood ratio within 2 (1 + I R) κ of an affine function in mean square, so E KL ≤ 2 N (1 + I R) κ (the plan is below) | a score with E\|σ\|² ≤ I and a Poincaré constant R for the law of T x | `stats/` |
 | B11c | *A law that meets the hypotheses of B11b*: T x Gaussian, with R the largest variance. And derive that z, the log of the normaliser, is integrable, from E_θ r² − E_θ r ≥ z ≥ −E_θ r | integration by parts and the Poincaré inequality for a Gaussian, which qbs lacks | qbs, then `stats/` |
 | B18, done (`not-sufficient`, `sufficient-small`) | *Pairs can fail for k larger than the dimension of the data*: tω x = (x, eˣ) is sufficient at sizes 1 and 2 for N(μ, σ²) and at no size N ≥ 3 (by hand, below) | the exponential and logarithm in agda-reals or qbs | `stats/` |
-| B19 | *Likelihood ratios*: the main theorems with no excluded middle, measures or priors (above) | `UAT.Pairs.*` | `src/`, a bridge in `stats/` |
-| B20 | *The categorical view*: sufficiency as a factorisation through the pool, the minimal pool as a terminal object, and PAIRS as a congruence generated in degree 2 (above) | `UAT.Exchange.*` | `src/UAT/Exchange/`; measurable heads in `stats/` |
+| B19, done (`box-sizes`, `here⇒sufficient`) | *Likelihood ratios*: the main theorems with no excluded middle, measures or priors (above) | `UAT.Pairs.*` | `src/`, a bridge in `stats/` |
+| B20, done but for measurable heads and the restatements (B20e, B20g) | *The categorical view*: sufficiency as a factorisation through the pool, the minimal pool as a terminal object, and PAIRS as a congruence generated in degree 2 (above) | `UAT.Exchange.*` | `src/UAT/Exchange/`; measurable heads in `stats/` |
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
-libraries; it is done, as are B7, B11a, B11b and B18. Next B19 and B20. Then B9 for linear heads, which
-joins B11a to the training loss, B6 and B11c. B8 and B9 need new results in qbs.
+libraries; it is done, as are B7, B11a, B11b and B18. So are B19 and B20, and B9a, which
+joins B11a to the training loss. Next B20g, then B6 and B11c. B8 and B9 need new results in qbs.
 Then B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence.
@@ -933,7 +980,40 @@ the error of the linear head's log-likelihood for one datum. Expectations are ov
 
 Together: E KL ≤ N κ/2. The training loss on pairs sees r only up to a function of x,
 and the surrogate must be normalised; that a small loss gives such a surrogate is
-still B9.
+B9a, under its two hypotheses, and B9 in general.
+
+**B9a, by hand** (2026-12-27; proved in Agda with 4 for e, see below). From the loss on pairs to every size, for
+heads linear in the pool. Let q_θ(x) = exp(a(θ) + b(x) + ⟨w(θ), T x⟩) be positive weights, not normalised,
+and q(θ | xs) ∝ π(θ) Π q_θ(xᵢ) the head's posterior. The excess loss on pairs is
+κ = E KL(p(θ | x₁, x₂) ‖ q(θ | x₁, x₂)). Let r_θ = log p_θ − log q_θ and λ(θ, x₁, x₂) = log p(θ | x₁, x₂) − log q(θ | x₁, x₂),
+which is r_θ(x₁) + r_θ(x₂) + g(x₁, x₂). Assume, for all θ, θ′ and x,
+(i) p_θ(x) ≥ c p_θ′(x) with c > 0, and (ii) |λ| ≤ 1.
+1. *Loss to square.* The posterior q(θ | x₁, x₂) has mass 1, so E_{p(θ | x)} e^{−λ} = 1. As t + e^{−t} − 1 ≥ t²/e for |t| ≤ 1, E λ² ≤ e κ.
+2. *A second parameter.* Let θ′ ~ π be independent of (θ, x₁, x₂). By (i), p(θ′ | x₁, x₂) ≥ c² π(θ′), so
+   E λ(θ′, x₁, x₂)² ≤ c⁻² e κ. Then g cancels: with d = r_θ − r_θ′,
+   E (d(x₁) + d(x₂))² ≤ 2 (1 + c⁻²) e κ.
+3. *Pairs to one datum.* Given θ and θ′ the data are independent, so as in B11a, E d² ≤ (1 + c⁻²) e κ.
+4. *Choose b.* Let r̃_θ(x) = r_θ(x) − E_θ′ r_θ′(x). This only changes b(x), so not the head's posterior. By
+   Jensen E r̃² ≤ (1 + c⁻²) e κ. By (ii) at x₁ = x₂, |d| ≤ 1, so r̃ ≥ −1.
+5. *Every size.* B11a's `renormalised-bound` for r̃: E KL ≤ N E r̃² ≤ e (1 + c⁻²) N κ, for the head whose a(θ) is
+   shifted by the log of the normaliser.
+
+So a trained linear head need only have its intercept corrected to be good at every N. (i) is strong: it
+fails for a Gaussian mean on the whole line, and holds on a bounded range of data and parameters. κ is the
+excess over the least possible loss, which is not observable.
+
+**What B9a says in Agda** (2026-12-27; `Stats.Pairs.Loss*`, statements in `LossStatements`).
+- `loss-sizes` (`LossTheorem`): E KL ≤ N · 4 (1 + C²) κ at every N, for the surrogate p e^{−r̃−z}, which is normalised.
+  If the head is linear in the pool, so is the surrogate, with the same w and T, and its posterior depends on
+  the pool only (`LinearForm`). The bound itself holds for any finite r, linear or not.
+- The constant is 4 and not e, from e^{−t} ≥ (1 − t/2)². `all-sizes` takes any K with t² ≤ K (t + e^{−t} − 1) for |t| ≤ 1.
+- `pair-kl` (`LossKL`): the integrand of the loss is the KL divergence of the two posteriors at almost every pair.
+  `loss-finite`: its mean is finite, so κ exists; this is proved, not assumed.
+- Hypotheses (`Loss`): π and every p_θ have mass 1; p_θ ≤ C p_θ′ with C finite (C = 1/c); |λ| ≤ 1 at *every* pair, not
+  almost every, as step 4 uses x₁ = x₂; and a finite measurable g, the log of the ratio of the evidences, is given
+  and not constructed.
+- `LossExample` meets them, but only where the data do not depend on θ, so with κ = 0. Not proved: an example
+  with κ > 0, that g exists, and (ii) for almost every pair only.
 
 **B11b, by hand** (2026-12-27; after Johnson and Barron). Free heads, one θ at a time. Let
 Y = T x have, for x ~ p_θ, a law with score σ (the gradient of its log-density), E σ = 0,
