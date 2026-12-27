@@ -1,7 +1,6 @@
-# The guide to PAIRS (stats/Stats/Guide.lagda.md) and every module it reaches, as
-# clickable HTML on GitHub Pages: `make html` writes build/html, with the guide
-# in index.html.  Pages needs the source "GitHub Actions" in the repository
-# settings.
+# A landing page (docs/index.md), the guide to PAIRS (stats/Stats/Guide.lagda.md) and
+# every module, as clickable HTML on GitHub Pages: `make html` writes build/html.
+# Pages needs the source "GitHub Actions" in the repository settings.
 name: Deploy Agda HTML to GitHub Pages
 
 on:
@@ -67,10 +66,10 @@ jobs:
           } > ~/.agda/libraries
 
       # After the clones above, which need their directories to be empty.
-      # stats.yml's cache, read only: the guide's modules are among those it
-      # checks.  It runs on the same push, so this is what an earlier run saved,
-      # and only the modules changed since are checked here.  Without a cache,
-      # everything the guide reaches is checked from scratch.
+      # stats.yml's cache, read only.  It lacks the modules of src/ that stats/ does
+      # not use, so those are checked on every run.  stats.yml runs on the same
+      # push, so this is what an earlier run saved, and what changed since is
+      # checked here too.  Without a cache, everything is checked from scratch.
       - name: Restore Agda interfaces
         uses: actions/cache/restore@v4
         with:
@@ -82,11 +81,11 @@ jobs:
       - name: Typecheck and render build/html
         run: make html
 
-      # `make html` fails on a broken link of the guide's text; the links of the
-      # other pages are Agda's own.
+      # `make html` fails on a broken link in the landing page or the guide's
+      # text; the links of the other pages are Agda's own.
       - name: Check that the site is there
         run: |
-          for f in index.html Agda.css guide.css; do
+          for f in index.html Stats.Guide.html AgdaNN.Everything.html Stats.Everything.html Agda.css guide.css; do
             test -s "build/html/$f" || { echo "missing or empty: build/html/$f"; exit 1; }
           done
 

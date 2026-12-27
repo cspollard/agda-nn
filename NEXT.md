@@ -53,8 +53,14 @@ explicitly; keep inverses `abstract`; do algebra over the abstract field or a va
 
 ## After that
 
-1. B9 for linear heads: a small loss on pairs gives the surrogate that B11a needs. B11b, free heads on average, is
-   harder. B6 (sets of size M ≥ 2m) is independent.
+1. In progress on `dev/pairs-average`, in this order: B7, B11a, B11b (free heads on average), then B18, the
+   counterexample tω x = (x, eˣ): sufficient at sizes 1 and 2, at no N ≥ 3. Hand proofs of all are in UAT.md.
+   Then B9 for linear heads: a small loss on pairs gives the surrogate that B11a needs. B6 is independent.
+   Also a section "Checking this on a simulator" in the guide.
+   Then B19: the main theorems for likelihood ratios, in `src/`, without excluded middle or measures (UAT.md).
+   Then B20a–d: the categorical view, sufficiency as a factorisation through the pool (UAT.md).
+   Site: `docs/index.md` is now the landing page. When the new `Stats.Pairs.*` modules are reviewed, add them to
+   `stats/Stats/Everything.agda`, and let `test/layout.py` check that it lists all of `stats/`.
 2. B8, B9: from the training loss to the defect. New results needed in qbs: the equality case of Gibbs'
    inequality, and a lower bound of KL by squared log-odds.
 3. The goal, set by the user: a final theorem on how well PAIRS approximates the posterior or the profile

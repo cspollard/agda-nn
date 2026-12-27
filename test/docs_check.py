@@ -2,8 +2,8 @@
 """Fast checks that the documents match the repository (`make docs-check`).
 
 1. Relative links and anchors in every tracked Markdown file resolve.  In a
-   literate Agda file (.lagda.md), a link to Some.Module.html is to the page
-   that `make html` writes for that module, so the module must exist (its
+   literate Agda file (.lagda.md) and in docs/index.md, the site's landing
+   page, a link to Some.Module.html is to the page that `make html` writes for that module, so the module must exist (its
    anchor is not checked).
 2. In the current documents, every backticked module name and source
    path exists.
@@ -23,6 +23,8 @@ import sys
 # The documents that describe the repository as it is now.
 CURRENT = ["README.md", "CLAUDE.md", "docs/STYLE.md",
            "stats/Stats/Guide.lagda.md"]
+# The site's landing page (`make html`).
+LANDING = "docs/index.md"
 PATH_ROOTS = ("src/", "stats/", "test/", "scripts/", "docs/", "lib/",
               ".github/", ".githooks/")
 
@@ -72,7 +74,7 @@ def check_links(root, files):
             if re.match(r"[a-z]+:", target):
                 continue
             page = PAGE.fullmatch(target)
-            if page and name.endswith(".lagda.md"):
+            if page and (name.endswith(".lagda.md") or name == LANDING):
                 if page.group(1) not in pages:
                     errors.append(f"{name}: no module for {target}")
                 continue

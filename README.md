@@ -99,9 +99,8 @@ For a readable tour of these results, with every theorem linked to its statement
 and proof, see the guide [stats/Stats/Guide.lagda.md](stats/Stats/Guide.lagda.md)
 (`make html`).
 The workflow `.github/workflows/pages.yml` publishes the pages of `make html`
-to GitHub Pages on every push to `main`. The address of the site is
-<https://cspollard.github.io/agda-nn/>; it is there from the first successful
-run of the workflow.
+to GitHub Pages on every push to `main`: <https://cspollard.github.io/agda-nn/>
+has links to the guide, to every module and to these documents.
 
 `Stats.Pairs.Corollaries` weakens what training has to achieve: sufficiency at
 one size M ≥ 2 under one prior is enough, if the prior gives a posterior at
@@ -164,12 +163,12 @@ above. Register agda-reals once, at the commit pinned here.
 |---|---|
 | `make check` | Type-check everything (`src/AgdaNN/Everything.agda`), one Agda process per module ([scripts/check-each.py](scripts/check-each.py)), each capped at 2 GB of heap; modules unchanged since they last checked are skipped. From cold, with agda-reals, it takes about 9 minutes |
 | `make check-stats` | Type-check the library `stats/` and the modules of qbs that it imports, in the same way. Not part of `make check`. From cold it takes about 20 minutes (225 modules, 194 of them qbs's) |
-| `make html` | Write the guide ([stats/Stats/Guide.lagda.md](stats/Stats/Guide.lagda.md)) and every module it reaches as clickable HTML in `build/html/` (`index.html`). Needs pandoc (`PANDOC=...`) |
+| `make html` | Write the site to `build/html/`: a landing page ([docs/index.md](docs/index.md)), the guide ([stats/Stats/Guide.lagda.md](stats/Stats/Guide.lagda.md)) and every module of both libraries as clickable HTML. Needs pandoc (`PANDOC=...`) |
 | `make profile` | Type-check this library from scratch with per-module times (each must be under 60 s) |
 | `make layout` | Check what the modules import (only the standard library, `Data.Real.*` and each other; in `stats/` also `QBS.*`), and that `AgdaNN.Everything` has those of `src/` all |
 | `make upstream` | Check UPSTREAM.md against `src/Upstream/`: the import rule, every staged lemma listed and every row defined, none already in agda-reals |
 | `make docs-check` | Links, module names and `make` targets in the documents, then `layout` and `upstream`; seconds, no Agda |
-| `make test-harness` | `layout`, `docs-check` and the guide's links (`make html`) reject what they are there to find |
+| `make test-harness` | `layout`, `docs-check` and the site's links (`make html`) reject what they are there to find |
 | `make clean` | Remove `build/`, `_build/` and the `_build/` inside `stats/` |
 
 Before every commit the checklist in

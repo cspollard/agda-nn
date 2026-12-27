@@ -12,7 +12,8 @@ module Stats.Guide (lem₁ : LEM₁) where
 
 This page explains the theorems of
 [agda-nn](https://github.com/cspollard/agda-nn) about PAIRS (Wehenkel, Kagan,
-Heinrich and Pollard, "It Just Takes Two"). It is an Agda file, and it
+Heinrich and Pollard, "It Just Takes Two",
+[arXiv:2605.07972](https://arxiv.org/abs/2605.07972)). It is an Agda file, and it
 type-checks. Every name in a code block is a link to its definition, and from
 there to the statement and the proof.
 
@@ -22,14 +23,15 @@ A network maps each observation to a few numbers. This map is the
 **embedder**. The numbers of all observations in a data set are added up. This
 sum is the **pool**. A second network, the head, reads the pool and returns a
 posterior. The embedder is **sufficient at N** if any two data sets of N
-observations with equal pools have the same posterior. PAIRS says: an embedder
-that is sufficient on sets of 2 is sufficient on sets of every size. So one can
+observations with equal pools have the same posterior. PAIRS says: under a condition on the embedder (below), if it is
+sufficient on sets of 2, it is sufficient on sets of every size. So one can
 train on pairs and use the embedder on large sets. (The paper pools by the mean
 and passes N to the head. At a fixed N, equal means and equal sums are the
 same thing.)
 
-The theorems here are exact. They say nothing about how training finds an
-embedder, and they ask for exact sufficiency.
+Most theorems here ask for exact sufficiency. The section
+[When training is not perfect](#when-training-is-not-perfect) allows an error.
+None of them says how training finds an embedder.
 
 ## The setting
 

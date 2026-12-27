@@ -772,6 +772,61 @@ The question: an embedder tω with k outputs is trained on sets of size 2, and
 is good there but not perfect. How good is it at size N, and how does that
 compare with the best embedder with k outputs?
 
+**B19: the likelihood version, without excluded middle** (asked for on 2026-12-27; to do
+once B7, B11 and B18 are done). `stats/` assumes excluded middle because qbs does, for its numbers and its
+integral. The PAIRS argument does not need it. So state the main theorems again in
+`src/`, over the abstract field, with no measures and no priors:
+- data D, parameters Θ (any type), a log-likelihood s : Θ → D → A, an embedder tω : D → Aᵏ;
+- `SameRatios` xs ys: Σ s(θ₀, xᵢ) − Σ s(θ₁, xᵢ) is the same for ys, for all θ₀, θ₁;
+- sufficient at N: data sets of size N with equal pools have `SameRatios`.
+
+To state: pairs give every size (from `UAT.Pairs.Sizes`); the 2m version (`UAT.Pairs.Tuples`); any one size;
+the approximate form and B7, as bounds on the log-ratios (`UAT.Pairs.Stable*`); B18, where equality of
+reals is stable under double negation, so finitely many case splits need no excluded middle.
+s need not come from an exponential family. Then, in `stats/`, that `SameRatios` is qbs's
+`SamePosterior` for the family there, so that the two versions agree. Not included: KL, general priors, B11.
+Also try: biases for ReLU without the total order of `continuous-affine`, by keeping every unit active.
+
+**B20: the categorical view** (asked for on 2026-12-27; by hand, a plan and not a result).
+A sufficient embedder is one through whose pool the posterior factorises:
+  Xᴺ —tᴺ→ Mᴺ —multiply→ M —h_N→ posteriors,
+for a commutative monoid M, an embedder t : X → M and a head h_N for each N.
+- *Data sets* form the free commutative monoid F X: lists up to order, graded by size.
+  So t is the same as a homomorphism t̂ : F X → M, the pool. The posterior is only a map
+  P on F X, not a homomorphism.
+- *Sufficient at N* says that t̂ xs = t̂ ys gives P xs = P ys for sets of size N. That is a
+  factorisation of P through the *image* of t̂. A head on all of M needs an extension, and
+  in qbs it must also be a morphism, that is measurable.
+- *The size* belongs to the pool: x ↦ (1, t x) into ℕ × M turns the heads h_N into one.
+- *PAIRS* is a statement about the relation "same size and same pool", a congruence on F X.
+  Its pairs of sets of size ≤ d generate it at size n exactly when `LinkedAt d n` holds. So
+  `linked-theorem` says: if it is generated in degree 2, a posterior that respects adding
+  data factorises at every size once it does at sizes ≤ 2. Embeddings that fill a box
+  give degree 2, up to cancellation. (x, eˣ) does not: B18.
+- *The minimal pool.* Let xs ≈ ys if they have the same size and P (xs + zs) = P (ys + zs) for
+  every zs. This is the largest congruence inside "same size, same posterior" (the syntactic
+  congruence of P), and F X/≈ is a commutative monoid. t is sufficient at every size if and
+  only if equal size and pool imply ≈, that is, if ℕ × M, cut down to the image, maps onto F X/≈
+  by a homomorphism that commutes with the embedders. So x ↦ [x] is the terminal
+  sufficient embedder: the minimal sufficient statistic, for any P.
+- *With a nuisance* P does not respect adding data, but ≈ always does. So an embedder that
+  gives the marginal posterior of θ at every size must determine ≈, which may keep more than
+  that posterior does at one size.
+
+| Part | Statement | Where |
+|---|---|---|
+| B20a | t̂ is the unique homomorphism that extends t (the universal property of F X) | `src/UAT/Exchange/` |
+| B20b | Sufficient at N if and only if P factorises through the image of t̂ at size N | the same |
+| B20c | ≈ is the largest congruence inside "same size, same posterior"; sufficient at every size if and only if equal size and pool give ≈; F X/≈ is terminal | the same |
+| B20d | `Linked d` is the congruence generated in degree ≤ d, so `linked-theorem` is the statement above | the same |
+| B20e | The same in quasi-Borel spaces: t and h_N are morphisms. When has the factorisation a measurable head? | `stats/`, open |
+
+a to d are algebra: no excluded middle, no measures, and they join B19 with P = the likelihood ratios.
+`src/` may not import agda-categories, so state the universal properties directly over the
+bundles of the standard library. F X is there: lists with `++` and permutation. Its quotients are setoids.
+Related: Zaheer et al. for sums (§7.2), and sufficient statistics in Markov categories (Fritz 2020,
+arXiv 1908.07021; not read for this plan, and to be compared before claiming novelty).
+
 **The goal: a final PAIRS theorem** (set on 2026-12-27; all by hand, a plan and not a
 result). It should say how well PAIRS approximates the true posterior, or the
 true profile likelihood ratio, at every size N:
@@ -851,7 +906,10 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 | B9 | *A small loss*: E KL ≤ κ on pairs gives a bound on δ₂. First for finitely many data (bins), each with probability ≥ p; then for Lipschitz log-likelihoods and heads | a lower bound of KL by squared log-odds, for bounded log-odds (Pinsker's inequality for two points); qbs has none | qbs, then `stats/` |
 | B10 | *Rates*: B7 with ε_k from a grid in θ (87), networks (88) and histograms (96), in qbs's `plans/ExpFam.md` | B7 and those items | both |
 | B11a | *On average, linear heads*: mean square error κ of the log-likelihood on pairs gives E KL ≤ N κ/2 at every N. No box, and N in place of N² (the plan is below) | Gibbs' inequality, the joint measure and its powers (in qbs) | `stats/` |
-| B11b | *On average, free heads*: B4 in the mean square, so that B9 loses no power of κ | a Poincaré inequality and a finite Fisher information, or a grid. Johnson and Barron have a bound of this kind for sums of independent variables (from memory, to be checked) | later |
+| B11b | *On average, free heads*: mean square error κ on pairs puts the log-likelihood ratio within 2 (1 + I R) κ of an affine function in mean square, so E KL ≤ 2 N (1 + I R) κ (the plan is below) | a score with E\|σ\|² ≤ I and a Poincaré constant R for the law of T x | `stats/` |
+| B18 | *Pairs can fail for k larger than the dimension of the data*: tω x = (x, eˣ) is sufficient at sizes 1 and 2 for N(μ, σ²) and at no size N ≥ 3 (by hand, below) | the exponential and logarithm in agda-reals or qbs | `stats/` |
+| B19 | *Likelihood ratios*: the main theorems with no excluded middle, measures or priors (above) | `UAT.Pairs.*` | `src/`, a bridge in `stats/` |
+| B20 | *The categorical view*: sufficiency as a factorisation through the pool, the minimal pool as a terminal object, and PAIRS as a congruence generated in degree 2 (above) | `UAT.Exchange.*` | `src/UAT/Exchange/`; measurable heads in `stats/` |
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
 libraries. Then B7, which is short, and B6. B8 and B9 need new results in qbs and
@@ -874,9 +932,33 @@ the error of the linear head's log-likelihood for one datum. Expectations are ov
 
 Together: E KL ≤ N κ/2. The training loss on pairs sees r only up to a function of x,
 and the surrogate must be normalised; that a small loss gives such a surrogate is
-still B9. For free heads (B11b) a route is that of Johnson and Barron: integrate
-the head against the law of one embedding, move the derivative onto that law (its
-score), and use a Poincaré inequality. It needs a smooth law of tω x.
+still B9.
+
+**B11b, by hand** (2026-12-27; after Johnson and Barron). Free heads, one θ at a time. Let
+Y = T x have, for x ~ p_θ, a law with score σ (the gradient of its log-density), E σ = 0,
+E|σ|² ≤ I, and a Poincaré inequality Var G ≤ R E|∇G|². Let f be the log-likelihood ratio of
+one datum to a reference θ₀, and h the head's on pairs, with error
+e(x₁, x₂) = h(T x₁ + T x₂) − f(x₁) − f(x₂) and E e² ≤ κ.
+1. *Average the head.* G(y) = E h(y + Y₂). At y = T x₁ it is f(x₁) + E f + E₂ e(x₁, ·).
+2. *Move the derivative onto the law.* ∇G(y) = −E h(y + Y₂) σ(Y₂) = w − E₂ e σ(Y₂), with
+   w = −E f σ, as E σ = 0. By Cauchy–Schwarz, E|∇G − w|² ≤ I κ.
+3. *Poincaré* for G − ⟨w, ·⟩: G(Y) is within I R κ of an affine function of Y in mean square.
+4. So f is within (1 + √(I R))² κ ≤ 2 (1 + I R) κ of an affine function of T x in mean square.
+
+No box is used. Then B11a's step 2 without a normalised surrogate: for r ≥ −1,
+E r + log E e^{−r} ≤ E r + E e^{−r} − 1 ≤ E r². So E KL ≤ 2 N (1 + I R) κ at size N, with I and R
+bounds for every θ. The law of T x must be smooth, so k is at most the dimension of the data.
+
+**Pairs can fail when k exceeds the dimension of the data, by hand** (2026-12-27). Take
+x ~ N(μ, σ²), both unknown, with statistic (x, x²), and tω x = (x, eˣ).
+- *Sufficient at sizes 1 and 2.* With u = eˣ, v = eʸ, the pool gives u + v and u v = e^{x+y}, so
+  it gives the pair up to order.
+- *Not at size 3.* {log 1, log 5, log 8} and {log 2, log 2, log 10} have equal pools, as
+  1 + 5 + 8 = 2 + 2 + 10 and 1·5·8 = 2·2·10. Their sums of squares differ by
+  2 log 2 (3 log 2 − log 5) > 0. For N > 3, add equal data to both.
+
+So a perfect optimum on pairs need not be sufficient at larger sizes. The image is a curve: it
+has no interior, which is where (A3) of the paper fails.
 
 **What the plan shows already.**
 - *Pairs are not enough for large k.* The embeddings fill a box only if k is at
@@ -2404,6 +2486,19 @@ permutation):
 - Dym and Gortler ("Low-dimensional invariant embeddings for universal
   geometric learning"): injective invariant embeddings of dimension
   about 2·(intrinsic dimension)+1, for multisets in ℝᵈ, d > 1.
+- Syed, Nambiar and Siegel (2026, arXiv 2605.08377; its proof was read, not
+  checked in detail): for scalar targets on sets of n points in [0, 1]ᵈ, universality needs a
+  latent dimension of at least d(n − 1), even if φ may depend on the target. With φ fixed
+  it needs nd, as the pool must be injective on sets of n.
+  *For training on sets of size M* (by hand), with k outputs and data of dimension p:
+  - k ≤ M p / 2 is necessary for the 2m theorem: M ≥ 2m, with m p ≥ k;
+  - if k < M p, no continuous pool is injective on sets of M, so sufficiency at M always asks
+    something of the embedder;
+  - from k = 2 M p + 1 on (Dym and Gortler), and from k = M for p = 1, some pools are injective
+    on sets of M. Such an embedder is sufficient at size M for every model, and
+    training there says nothing about larger sets. (x, eˣ) at M = 2 is one.
+  At a fixed k no embedder is universal for all N, so PAIRS must assume a model near an
+  exponential family; it is not a gap in the proof.
 - *Constructive route.* Elements in ℝ, set size N: the power sums
   pₖ = Σ xᵢᵏ for k ≤ N determine the multiset (Newton's identities,
   algebraic). A continuous invariant f is uniformly approximated by

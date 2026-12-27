@@ -38,23 +38,26 @@ check: $(LIBS)
 check-stats: $(LIBS) $(QBS)
 	$(CHECK) $$(find stats/Stats -name '*.agda' -o -name '*.lagda.md' | sort) -- $(AGDA)
 
-# The guide (stats/Stats/Guide.lagda.md) and every module it reaches, as
-# clickable pages in build/html.  Its imports are checked first, one process
-# per module; then one process writes the pages.
+# The site, in build/html: the landing page docs/index.md, the guide
+# (stats/Stats/Guide.lagda.md), and every module as a clickable page.  The
+# modules are checked first, one process per module; then one process per
+# library writes its pages.
 PANDOC ?= pandoc
-GUIDE := Stats/Guide.lagda.md
 HTML := $(CURDIR)/build/html
+PAGES := $(AGDA) --html --html-highlight=auto --html-dir=$(HTML)
+RENDER := $(PANDOC) --standalone -f markdown -t html5 --css Agda.css --css guide.css
 
 html: $(LIBS) $(QBS)
 	@command -v $(PANDOC) >/dev/null || { echo "make html: pandoc not found (it renders the guide); install it or set PANDOC=..." >&2; exit 1; }
-	$(CHECK) stats/$(GUIDE) -- $(AGDA)
+	$(CHECK) src/AgdaNN/Everything.agda stats/Stats/Everything.agda -- $(AGDA)
 	rm -rf $(HTML)
-	cd stats && $(AGDA) --html --html-highlight=auto --html-dir=$(HTML) $(GUIDE)
-	$(PANDOC) --standalone -f markdown -t html5 --metadata pagetitle="PAIRS in Agda" \
-	  --css Agda.css --css guide.css -o $(HTML)/Stats.Guide.html $(HTML)/Stats.Guide.md
-	python3 -I scripts/guide-links.py $(HTML)/Stats.Guide.html
+	$(PAGES) src/AgdaNN/Everything.agda
+	cd stats && $(PAGES) Stats/Everything.agda
+	$(RENDER) --metadata pagetitle="PAIRS in Agda" -o $(HTML)/Stats.Guide.html $(HTML)/Stats.Guide.md
+	$(RENDER) --metadata pagetitle="agda-nn" -o $(HTML)/index.html docs/index.md
 	cp scripts/guide.css $(HTML)/guide.css
-	cp $(HTML)/Stats.Guide.html $(HTML)/index.html
+	python3 -I scripts/guide-links.py $(HTML)/Stats.Guide.html
+	python3 -I scripts/guide-links.py $(HTML)/index.html
 	rm $(HTML)/Stats.Guide.md
 
 # Per-module type-checking times, this library from scratch.

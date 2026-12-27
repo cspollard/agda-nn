@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Point the links of the guide's page at the definitions (`make html`).
+"""Point the links of the guide's page, or the landing page's, at the
+definitions (`make html`).
 
 The guide links to `Some.Module.html#name`.  Agda writes the anchor `name`
 for some definitions only (not for those of an inner module), and a
 position in the file for every one, so this replaces such a name by the
 position of its definition.  It fails if a linked page was not written
-(the guide must import the module) or does not define the name.
+(a library's Everything must import the module) or does not define the name.
 
 Usage: guide-links.py PAGE   (rewrites PAGE; the other pages are beside it)
 """
