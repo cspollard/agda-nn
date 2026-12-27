@@ -108,7 +108,10 @@ answer whatever is added" are the terminal one (`terminal`). `Stats.NuisanceSett
 this for a nuisance integrated or profiled out, with no minimal statistic to supply: it is
 enough that data sets of the training sizes with the same answer keep it when data are
 added, if every posterior can be normalised or every profile is positive and finite
-(`marginal-small-settled`, `profile-small-settled`).
+(`marginal-small-settled`, `profile-small-settled`). `UAT.Pairs.RatioRestated` proves the
+theorems for likelihood ratios again in this language, in fewer lines (`box-sizes′`), and
+adds that the ratios are a homomorphism of the pool (`box-factor`) and linear in it
+(`linear-ratios`).
 
 For a readable tour of these results, with every theorem linked to its statement
 and proof, see the guide [stats/Stats/Guide.lagda.md](stats/Stats/Guide.lagda.md)

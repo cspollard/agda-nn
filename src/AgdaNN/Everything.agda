@@ -47,6 +47,8 @@ import UAT.Exchange.Generated
 import UAT.Exchange.Linked
 import UAT.Exchange.Minimal
 import UAT.Exchange.Product
+import UAT.Exchange.Restated
+import UAT.Exchange.RestatedProofs
 import UAT.Exchange.Settled
 import UAT.Exchange.SizeCriterion
 import UAT.Exchange.SizeExamples
@@ -94,6 +96,7 @@ import UAT.Pairs.Ratio
 import UAT.Pairs.RatioFactor
 import UAT.Pairs.RatioFail
 import UAT.Pairs.RatioFailArithmetic
+import UAT.Pairs.RatioRestated
 import UAT.Pairs.RatioStable
 import UAT.Pairs.RatioStatements
 import UAT.Pairs.Sizes

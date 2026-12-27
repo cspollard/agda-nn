@@ -693,7 +693,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B5, B7, B9a, B11 and B18 to B20f are done; B20g (restatements) and B6 are next.
+   Steps B1 to B5, B7, B9a, B11 and B18 to B20 (but B20e) are done; B6 is next.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -798,7 +798,7 @@ Done on 2026-12-27; all in `src/`, with no excluded middle and no total order.
   `continuous-affine`, and asks nothing of the single weight matrices.
 Not included: KL, general priors, B11.
 
-**B20: the categorical view** (asked for on 2026-12-27; B20a to d and f are done, B20e and g are open).
+**B20: the categorical view** (asked for on 2026-12-27; done but for B20e).
 A sufficient embedder is one through whose pool the posterior factorises:
   Xᴺ —tᴺ→ Mᴺ —multiply→ M —h_N→ posteriors,
 for a commutative monoid M, an embedder t : X → M and a head h_N for each N.
@@ -832,7 +832,7 @@ for a commutative monoid M, an embedder t : X → M and a head h_N for each N.
 | B20d, done (`generated`, `factorisation-theorem`) | `Linked d` is the congruence generated in degree ≤ d, so `linked-theorem` is the statement above | the same |
 | B20e | The same in quasi-Borel spaces: t and h_N are morphisms. When has the factorisation a measurable head? | `stats/`, open |
 | B20f, done (`small-sizes`, `one-size`, `marginal-small-settled`) | *A nuisance, with no minimal statistic to supply* (below) | `UAT.Exchange.Settled`, `Stats.NuisanceSettled` |
-| B20g | *The main theorems restated categorically* (below), beside the proofs we have | `src/UAT/Exchange/`, `stats/`, the guide |
+| B20g, done (`agree-at`, `factor`, `box-sizes′`) | *The main theorems restated categorically* (below), beside the proofs we have | `UAT.Exchange.Restated`, `UAT.Pairs.RatioRestated` |
 
 a to d are algebra: no excluded middle, no measures (`UAT.Exchange.Free`, `Factor`, `Syntactic`, `Generated`; the
 statements are in `CategoricalStatements`). The image of the pool is given as data sets that are equal when
@@ -868,9 +868,25 @@ Each theorem is split into *generation* (about the embedder only: which data set
 5. *Exponential families.* A homomorphism on a box that is bounded is linear, so the ratios are linear in the pool.
 6. *When pairs fail.* (x, eˣ) has a relation in degree 3 that the pairs do not generate (B18).
 7. *A nuisance*: B20f.
-Done means: one module with 1 to 7 as statements, each proved in a few lines from B20a to f and the lemmas we have, the
-lengths compared with the present proofs, and a section of the guide that starts from the two halves. The approximate and
-average theorems stay as they are: "within ε" is not a congruence. For them, look for a stable form of 5, which B3 and B4 are.
+The approximate and average theorems stay as they are: "within ε" is not a congruence. For them, look for a stable form of 5,
+which B3 and B4 are.
+
+*What B20g says in Agda, and whether it is simpler* (2026-12-27; `UAT.Exchange.Restated`, `RestatedProofs`,
+`UAT.Pairs.RatioRestated`). Lines are counted without blanks, comments, imports and headers; both sides also use `box-linked`,
+`tuples-linked`, `smaller-sizes`, `to-lists` and `from-lists`, which are the hard part and do not change.
+
+| Statement | Before | Categorically | Verdict |
+|---|---|---|---|
+| 1 and 3. Right on pairs, at one size M ≥ 2 or at one M ≥ 2m, so right at every size, for ratios | `box-sizes`, `one-size`, `tuple-sizes`: 63 lines, and 15 generic (`stably-linked-theorem`) | `box-sizes′`, `one-size′`, `tuple-sizes′`: 36 lines, of which 2 for each theorem, and 31 generic (`agree-at`, `invariant`) | Simpler. The ratios are pooled in a group, so they ignore order, respect adding data and can be cancelled with no proof |
+| 1. There is exactly one homomorphism from the image of the pool to the ratios (`box-factor`, `one-size-factor`, `tuple-factor`; conversely `factor-sizes`) | – | about 40 generic lines more | A stronger conclusion, not a shorter proof |
+| 2. The pairs generate (`box-generates`) | `box-linked` | 3 lines from it | The same theorem in other words |
+| 4. Sufficient and minimal embedders have the same image (`same-images`) | `same-class` | 29 lines, no measures, no continuity | Another theorem: the images are isomorphic, but nothing is said of the embedders being affinely related |
+| 5. The ratios are linear in the pool (`linear-ratios`) | not stated in `src/` | the stability theorem B4 with defect 0; Archimedean, with ratios bounded on the box | No help from the categorical view |
+| 6. (x, eˣ): the pairs do not generate at any size N ≥ 3 (`exp-not-linked`) | `exp-large-sizes` | 7 lines from it | A corollary that explains the failure; it does not find the relation |
+| 7. A nuisance | `UAT.Exchange.Minimal` | B20f | Weaker hypotheses, about the same length |
+
+So the gain is in the algebra, when the answer is itself a homomorphism, as it is for ratios of independent data. For a general
+posterior, a marginal or a profile it is not, and the syntactic congruence (B20f) is what helps.
 
 **The goal: a final PAIRS theorem** (set on 2026-12-27; all by hand, a plan and not a
 result). It should say how well PAIRS approximates the true posterior, or the
@@ -956,11 +972,11 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 | B11c | *A law that meets the hypotheses of B11b*: T x Gaussian, with R the largest variance. And derive that z, the log of the normaliser, is integrable, from E_θ r² − E_θ r ≥ z ≥ −E_θ r | integration by parts and the Poincaré inequality for a Gaussian, which qbs lacks | qbs, then `stats/` |
 | B18, done (`not-sufficient`, `sufficient-small`) | *Pairs can fail for k larger than the dimension of the data*: tω x = (x, eˣ) is sufficient at sizes 1 and 2 for N(μ, σ²) and at no size N ≥ 3 (by hand, below) | the exponential and logarithm in agda-reals or qbs | `stats/` |
 | B19, done (`box-sizes`, `here⇒sufficient`) | *Likelihood ratios*: the main theorems with no excluded middle, measures or priors (above) | `UAT.Pairs.*` | `src/`, a bridge in `stats/` |
-| B20, done but for measurable heads and the restatements (B20e, B20g) | *The categorical view*: sufficiency as a factorisation through the pool, the minimal pool as a terminal object, and PAIRS as a congruence generated in degree 2 (above) | `UAT.Exchange.*` | `src/UAT/Exchange/`; measurable heads in `stats/` |
+| B20, done but for measurable heads (B20e) | *The categorical view*: sufficiency as a factorisation through the pool, the minimal pool as a terminal object, and PAIRS as a congruence generated in degree 2 (above) | `UAT.Exchange.*` | `src/UAT/Exchange/`; measurable heads in `stats/` |
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
 libraries; it is done, as are B7, B11a, B11b and B18. So are B19 and B20, and B9a, which
-joins B11a to the training loss. Next B20g, then B6 and B11c. B8 and B9 need new results in qbs.
+joins B11a to the training loss. Next B6, then B11c. B8 and B9 need new results in qbs.
 Then B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence.

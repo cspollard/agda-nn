@@ -22,7 +22,12 @@ Last written 2026-12-27.
   (`UAT.Pairs.Ratio*`, `Active`, `Stats.Pairs.Ratios`), and B20a–d, the categorical view (`UAT.Exchange.Free`, `Factor`,
   `Syntactic`, `Generated`, `CategoricalStatements`), 13 modules. Also B9a, from the training loss on pairs to every size for
   linear heads (`Stats.Pairs.Loss*`, `loss-sizes`), 12 modules; `LossTheorem` peaks at 1.9 GB, so add nothing to it.
-  And B20f, a nuisance with no minimal statistic (`UAT.Exchange.Settled`, `Stats.NuisanceSettled`), 2 modules. UAT.md, README.md and the guide record them.
+  And B20f, a nuisance with no minimal statistic (`UAT.Exchange.Settled`, `Stats.NuisanceSettled`), 2 modules. UAT.md,
+  README.md and the guide record them.
+- Merged on 2026-12-27, from `dev/categorical`: B20g, the main theorems restated categorically
+  (`UAT.Exchange.Restated`, `RestatedProofs`, `UAT.Pairs.RatioRestated`). UAT.md compares them with the earlier proofs: the algebra is
+  simpler for likelihood ratios, the box argument is unchanged. For exact theorems about ratios use
+  `agree-at`; it does not apply to approximate ones (B6), as "within δ" is not a congruence.
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -41,22 +46,7 @@ nuisance ψ integrated or profiled out, and for pools in any commutative monoid.
 | Pairs fail for k > p | `not-sufficient` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
-## Next step: the main theorems restated categorically (B20g)
-
-Asked for by the user on 2026-12-27; statements 1 to 7 are in UAT.md, "B20g". The proofs we have stay. Each theorem is split into
-generation (which data sets generate "same size and pool"; about the embedder only) and algebra (homomorphisms or congruences
-that agree on generators agree). The first statement to prove: with ratios : F X → (Θ → Θ → A) a homomorphism, if pools of (1, t) are
-stably linked in degree 2 and equal pools of pairs give equal ratios, there is exactly one homomorphism from the image of the
-pool to Θ → Θ → A that commutes with the embedders.
-
-Done means: a module of statements with short proofs in `src/UAT/Exchange/`, its use for likelihood ratios in `src/UAT/Pairs/`, the
-lengths compared with the present proofs, and a section of the guide that starts from the two halves.
-Read: `UAT.Exchange.CategoricalStatements`, `Syntactic` (`terminal`), `Generated`, `Settled`, `UAT.Pairs.RatioFactor` (`pairs-factor`),
-`UAT.Exchange.Box`, `UAT.Pairs.Tuples`.
-Pitfall: linking is only *stable* for a box, so the target must be cancellative; a group is. Annotate list types: `xs ++ zs` alone
-leaves the type of the data unsolved.
-
-## Then: the approximate form for sets of size M ≥ 2m (B6)
+## Next step: the approximate form for sets of size M ≥ 2m (B6)
 
 For embedders with more outputs than the data have dimensions, pairs can fail (B18) and sets of size M ≥ 2m are needed.
 Let f = s(θ₀, ·) − s(θ₁, ·), and let sums of m embeddings contain a box on which the sums of f are bounded, with every
@@ -70,12 +60,14 @@ Done means: a ratio form in `src/UAT/Pairs/` (no excluded middle), the form for 
 instance (the parabola embedder x ↦ (x, x²) with m = 2, `Stats.Pairs.Parabola`), and UAT.md, README.md and the guide updated.
 Read: `UAT.Pairs.RatioStable` (`approximate-pairs`, `trained-pairs`), `UAT.Pairs.Tuples`, `UAT.Pairs.StableBox`,
 `Stats.Pairs.Tuples`, `Stats.Pairs.TrainedPairs`.
-Pitfall: B4 is stated for a type of data, so take `Vec D m` for D, with `tuple-sum` of `UAT.Pairs.Tuples`; the head must be named, not unfolded.
+Pitfalls: B4 is stated for a type of data, so take `Vec D m` for D, with `tuple-sum` of `UAT.Pairs.Tuples`; the head must be
+named, not unfolded. An error η of the head at size M gives a defect 2η there, as in `head-defect`. In `stats/`, a and w must
+stay measurable in θ after the division by m: they are finite sums of log-likelihoods times a constant.
 
 ## After that
 
-1. An instance of `Stats.NuisanceSettled` with a nuisance: the Gaussian of `gauss-minimal` (UAT.md, B20f). B11c: a Gaussian satisfies `Regular`, so that `free-kl` is not a
-   conditional result only; B20e: when is the factor through the pool measurable?
+1. An instance of `Stats.NuisanceSettled` with a nuisance: the Gaussian of `gauss-minimal` (UAT.md, B20f). B11c: a Gaussian
+   satisfies `Regular`, so that `free-kl` is not a conditional result only; B20e: when is the factor through the pool measurable?
 2. B8, B9: from the training loss to the defect, for heads that are not linear. For B9a: an example with κ > 0, and
    that the log-ratio g of the evidences exists. New results needed in qbs: the equality case of Gibbs'
    inequality, and a lower bound of KL by squared log-odds.

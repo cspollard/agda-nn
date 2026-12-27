@@ -524,12 +524,38 @@ such as a posterior or a profile likelihood ratio.
 [`pairs-factor`](UAT.Pairs.RatioFactor.html#pairs-factor) puts the two sections together, with the likelihood
 ratios as the answer. Whether the factor is measurable is open.
 
+**The main theorem in two halves.** For independent data the log-likelihood ratios add up,
+so they are a homomorphism from data sets to a group. Then the proof has two parts.
+
+1. *About the embedder only.* If its image contains a box and the data are joined to it, the
+   pairs with equal pools **generate** all data sets with equal size and pool, up to
+   removing common data ([`box-generates`](UAT.Pairs.RatioRestated.html#box-generates)). This is the hard part.
+2. *Algebra.* Two homomorphisms that agree on generators agree. So ratios that are right
+   on pairs are right at every size ([`agree-at`](UAT.Exchange.RestatedProofs.html#agree-at)).
+
+Larger training sets change only the size of the generators:
+[`box-sizes′`](UAT.Pairs.RatioRestated.html#box-sizes′), [`one-size′`](UAT.Pairs.RatioRestated.html#one-size′) and
+[`tuple-sizes′`](UAT.Pairs.RatioRestated.html#tuple-sizes′) have the same two-line proof. There is more to say:
+
+* the ratios are given by exactly one homomorphism from the pools, with the size
+  ([`box-factor`](UAT.Pairs.RatioRestated.html#box-factor)), and it is linear if the ratios are bounded on the box
+  ([`linear-ratios`](UAT.Pairs.RatioRestated.html#linear-ratios));
+* two embedders that are sufficient and minimal have isomorphic images
+  ([`same-images`](UAT.Exchange.RestatedProofs.html#same-images));
+* pairs fail for `(x , eˣ)` because they do not generate the data sets of any size `N ≥ 3`
+  ([`exp-not-linked`](UAT.Pairs.RatioRestated.html#exp-not-linked)).
+
+This does not cover marginal posteriors and profiles, which are not homomorphisms, or approximate
+heads, as "nearly equal" is not an equivalence.
+
 ```agda
 import UAT.Exchange.Free
 import UAT.Exchange.Factor
 import UAT.Exchange.Syntactic
 import UAT.Exchange.Generated
 import UAT.Pairs.RatioFactor
+import UAT.Exchange.RestatedProofs
+import UAT.Pairs.RatioRestated
 ```
 
 ## How to use it
