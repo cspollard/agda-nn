@@ -131,7 +131,20 @@ If some head is within η of the true log-likelihood ratios on every pair, then 
 every N one linear head has KL at most (N C η)² from the true posterior, and
 data sets of size N with equal pools have close posteriors (`trained-pairs`). C is
 explicit: it depends on the number of outputs and on how far the data are from a
-box in the image of the embedder.
+box in the image of the embedder. An embedder nearly as good on pairs as any other
+is nearly as good at every N (`Stats.Pairs.TrainedOptimal`, `near-optimal`).
+
+`Stats.Pairs.AverageKL` needs only an average over the simulations. A normalised
+surrogate, linear in the pool, whose log-likelihood has mean square error κ on
+pairs has a posterior within N κ/2 of the true one, in mean KL, at every N
+(`average-bound`). It asks for no box, but the surrogate may exceed the likelihood
+by at most a factor e. `Stats.Pairs.AverageFreeKLAffine` has 2 N (1 + I R) κ for
+heads of any form (`free-kl`), if the law of the embedding is regular; no law is
+shown to be so yet.
+
+`Stats.Pairs.PairsFail` shows that pairs can fail: the embedder (x, eˣ) is
+sufficient for a normal law with unknown mean and variance at sizes 1 and 2 and at
+no larger size (`sufficient-small`, `not-sufficient`).
 
 `Stats.Join` goes from one training size to every size: a head exact at size N
 on the joint posterior gives sufficiency in every sense at every size, if N is

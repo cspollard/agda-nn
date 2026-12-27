@@ -20,6 +20,7 @@ GOOD = {
     "stats/Stats/S.agda": "import QBS.Core\nimport UAT.A\n"
                           "import Data.Real.Abstract.X\nimport Stats.T\n",
     "stats/Stats/T.agda": "import Level\n",
+    "stats/Stats/Everything.agda": "import Stats.G\nimport Stats.S\nimport Stats.T\n",
     # Only the code blocks of a literate module count.
     "stats/Stats/G.lagda.md": "Prose: import NN.MLP\n```text\nimport NN.MLP\n```\n"
                               "```agda\nimport Stats.T\n```\n",
@@ -51,6 +52,8 @@ BAD = [
     ("stats/Stats/S.agda", "import Stats.Gone", "Stats.Gone"),
     ("stats/Stats/S.agda", "import AgdaNN.Everything", "not allowed there"),
     ("stats/Other.agda", "", "not under Stats"),
+    ("stats/Stats/U.agda", "", "Stats.Everything does not import Stats.U"),
+    ("stats/Stats/Everything.agda", "import Stats.Gone", "which is not in stats"),
     ("stats/Stats/G.lagda.md", "```agda\nimport NN.MLP\n```\n", "NN.MLP"),
     ("stats/Stats/G.lagda.md", "```\nimport Stats.Gone\n```\n", "Stats.Gone"),
     ("stats/Other.lagda.md", "", "not under Stats"),

@@ -606,7 +606,7 @@ the embedder tω has k ≥ 1 outputs, and θ₀ is a fixed parameter.
 - `in-box-pairs`: if all embeddings lie in the box, ε = (2k − 1) δ.
 
 The hypotheses on pairs are uniform over all pairs and all θ. That is strong when
-Θ is unbounded, and a small average loss does not give it: that is B9 and B11.
+Θ is unbounded, and a small average loss does not give it: that is B9. B11 needs only a mean square error.
 
 **The image of a network contains a box (2026-12-25), for general
 activations.** The hypothesis of the PAIRS theorem on the image, for
@@ -693,7 +693,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B5 are done; B7 is next.
+   Steps B1 to B5, B7, B11 and B18 are done; B19 is next.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -765,16 +765,15 @@ almost all weights is not stated. (5) An instance for the compiled networks.
 
 ### Approximation quality under PAIRS training
 
-Planned on 2026-12-27, by hand. B1 to B5 are done in Agda (2026-12-27;
-"Stability of the pair condition" and "Approximate PAIRS for posteriors", above);
-the other steps are not.
+Planned on 2026-12-27, by hand. B1 to B5, B7, B11a, B11b and B18 are done in Agda
+(2026-12-27; "Stability of the pair condition" and "Approximate PAIRS for posteriors", above, and
+"What B7, B11 and B18 say in Agda", below); the other steps are not.
 The question: an embedder tω with k outputs is trained on sets of size 2, and
 is good there but not perfect. How good is it at size N, and how does that
 compare with the best embedder with k outputs?
 
-**B19: the likelihood version, without excluded middle** (asked for on 2026-12-27; to do
-once B7, B11 and B18 are done). `stats/` assumes excluded middle because qbs does, for its numbers and its
-integral. The PAIRS argument does not need it. So state the main theorems again in
+**B19: the likelihood version, without excluded middle** (asked for on 2026-12-27; next).
+`stats/` assumes excluded middle because qbs does, for its numbers and its integral. The PAIRS argument does not need it. So state the main theorems again in
 `src/`, over the abstract field, with no measures and no priors:
 - data D, parameters Θ (any type), a log-likelihood s : Θ → D → A, an embedder tω : D → Aᵏ;
 - `SameRatios` xs ys: Σ s(θ₀, xᵢ) − Σ s(θ₁, xᵢ) is the same for ys, for all θ₀, θ₁;
@@ -871,7 +870,7 @@ the simulated data and the order of the batches. In increasing strength:
 | B17 | *Profile likelihood ratios*: (a) and (b) for them. A bound e on the log-likelihoods, uniform in (θ, ψ), gives 2e for the ratios. The split is one for posteriors, so another loss is needed, e.g. a classifier's | B5; `Stats.Pairs.Profile`; a bound that is uniform and not only on average | `stats/` |
 
 Two points to settle early. B9 turns an *average* loss into a *uniform* defect, and
-loses a power of R in doing so; B11a avoids that for linear heads, and B11b would for free ones, and
+loses a power of R in doing so; B11a avoids that for linear heads and B11b for free ones, and
 (b) is where it matters most. And a mean of R says nothing by itself about the
 floor: that is the least loss with k outputs, from (a), so (a) comes first.
 
@@ -901,20 +900,22 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 | B4, done (`box-stable`, `joined-stable`) | *Stability on a box*: the bound (2k − 1) δ₂ if the embeddings fill a box; if they only contain one, each step of a chain to it adds at most (4k − 1) δ₂ | B3 | `src/UAT/Pairs/` |
 | B5, done (`approximate-pairs`, `trained-pairs`) | *Approximate PAIRS.* With B4, s(θ, x) is within ε = (2k − 1) δ₂ of a(θ) + b(x) + ⟨w(θ), tω x⟩: the model is nearly an exponential family with statistic tω. So for every N some head has KL ≤ (Nε)², both ways, and δ_N ≤ 2Nε. With B2, δ_N is linear in N up to a factor of order k. `pairs-theorem` for a filled box is the case δ₂ = 0 | B1, B4; a and w are measurable in θ as they are finite sums of log-likelihoods | `stats/` |
 | B6 | *Sets of size M ≥ 2m*, if only sums of m embeddings contain a box | B4 on m-tuples, as in `UAT.Pairs.Tuples` | both |
-| B7 | *PAIRS is nearly optimal.* Let ε_k be the per-datum error of the best embedder with k outputs. It has δ₂ ≤ 8 ε_k. So an embedder whose defect on pairs is within η of the least possible is within (2k − 1)(8 ε_k + η) per datum, at every N | B5 | `stats/` |
+| B7, done (`near-optimal`) | *PAIRS is nearly optimal.* Let ε_k be the per-datum error of the best embedder with k outputs. It has δ₂ ≤ 8 ε_k. So an embedder whose defect on pairs is within η of the least possible is within (2k − 1)(8 ε_k + η) per datum, at every N | B5 | `stats/` |
 | B8 | *A perfect optimum of the loss*: E KL(true posterior ‖ head) = 0 gives the true posterior for almost all pairs, and by `almost-pairs` for all, if the head is continuous. Closes (A2) and (A4) of the paper | the equality case of Gibbs' inequality (qbs has `KL-nonneg` only) | qbs, then `stats/` |
 | B9 | *A small loss*: E KL ≤ κ on pairs gives a bound on δ₂. First for finitely many data (bins), each with probability ≥ p; then for Lipschitz log-likelihoods and heads | a lower bound of KL by squared log-odds, for bounded log-odds (Pinsker's inequality for two points); qbs has none | qbs, then `stats/` |
 | B10 | *Rates*: B7 with ε_k from a grid in θ (87), networks (88) and histograms (96), in qbs's `plans/ExpFam.md` | B7 and those items | both |
-| B11a | *On average, linear heads*: mean square error κ of the log-likelihood on pairs gives E KL ≤ N κ/2 at every N. No box, and N in place of N² (the plan is below) | Gibbs' inequality, the joint measure and its powers (in qbs) | `stats/` |
-| B11b | *On average, free heads*: mean square error κ on pairs puts the log-likelihood ratio within 2 (1 + I R) κ of an affine function in mean square, so E KL ≤ 2 N (1 + I R) κ (the plan is below) | a score with E\|σ\|² ≤ I and a Poincaré constant R for the law of T x | `stats/` |
-| B18 | *Pairs can fail for k larger than the dimension of the data*: tω x = (x, eˣ) is sufficient at sizes 1 and 2 for N(μ, σ²) and at no size N ≥ 3 (by hand, below) | the exponential and logarithm in agda-reals or qbs | `stats/` |
+| B11a, done (`average-bound`) | *On average, linear heads*: mean square error κ of the log-likelihood on pairs gives E KL ≤ N κ/2 at every N. No box, and N in place of N² (the plan is below) | Gibbs' inequality, the joint measure and its powers (in qbs) | `stats/` |
+| B11b, done (`affine-bound`, `free-kl`) | *On average, free heads*: mean square error κ on pairs puts the log-likelihood ratio within 2 (1 + I R) κ of an affine function in mean square, so E KL ≤ 2 N (1 + I R) κ (the plan is below) | a score with E\|σ\|² ≤ I and a Poincaré constant R for the law of T x | `stats/` |
+| B11c | *A law that meets the hypotheses of B11b*: T x Gaussian, with R the largest variance. And derive that z, the log of the normaliser, is integrable, from E_θ r² − E_θ r ≥ z ≥ −E_θ r | integration by parts and the Poincaré inequality for a Gaussian, which qbs lacks | qbs, then `stats/` |
+| B18, done (`not-sufficient`, `sufficient-small`) | *Pairs can fail for k larger than the dimension of the data*: tω x = (x, eˣ) is sufficient at sizes 1 and 2 for N(μ, σ²) and at no size N ≥ 3 (by hand, below) | the exponential and logarithm in agda-reals or qbs | `stats/` |
 | B19 | *Likelihood ratios*: the main theorems with no excluded middle, measures or priors (above) | `UAT.Pairs.*` | `src/`, a bridge in `stats/` |
 | B20 | *The categorical view*: sufficiency as a factorisation through the pool, the minimal pool as a terminal object, and PAIRS as a congruence generated in degree 2 (above) | `UAT.Exchange.*` | `src/UAT/Exchange/`; measurable heads in `stats/` |
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
-libraries. Then B7, which is short, and B6. B8 and B9 need new results in qbs and
-join the theory to the training loss. Then B10, B11b and B12 complete part (a) of the
-goal, B13 and B14 give part (b) with the convergence of training as a hypothesis,
+libraries; it is done, as are B7, B11a, B11b and B18. Next B19 and B20. Then B9 for linear heads, which
+joins B11a to the training loss, B6 and B11c. B8 and B9 need new results in qbs.
+Then B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
+convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence.
 
 **B11a, by hand.** Let p_θ be the density of a datum, π the prior, and
@@ -959,6 +960,28 @@ x ~ N(μ, σ²), both unknown, with statistic (x, x²), and tω x = (x, eˣ).
 
 So a perfect optimum on pairs need not be sufficient at larger sizes. The image is a curve: it
 has no interior, which is where (A3) of the paper fails.
+
+**What B7, B11 and B18 say in Agda** (2026-12-27; all in `Stats.Pairs.*`, each module within
+2 GB and 60 s).
+- *B7* (`TrainedOptimal`). `near-optimal`: let T* be any embedder under which the log-likelihood is
+  separated within ε. If tω has defect δ + η on pairs whenever T* has δ, then under the box and
+  chain hypotheses on tω, `Posteriors` and `NearlySufficientAt` hold with `chainEps J (8ε + η)`.
+- *B11a* (`Average*`, statements in `AverageStatements`). `average-bound`: π, p_θ and q_θ = p_θ e^{−r_θ}
+  have mass 1, r ≥ −1 everywhere, and (r(x₁) + r(x₂))² has mean at most κ on pairs. Then at every N
+  2 E KL ≤ N κ. `per-datum-bound` is the form E KL ≤ N E r². Both posteriors exist for almost
+  every data set, and E KL + KL(m_p ‖ m_q) = N E r (`step-three`). r need not be bounded above. That q's
+  posterior depends on the pool only is `pool-posterior`, for q_θ(x) = exp(a θ + b x + ⟨w θ, T x⟩).
+- *B11b* (`AverageFree*`). `affine-bound` is steps 1 to 4 at one θ; `free-kl` is E KL ≤ 2 N (1 + I R) κ.
+  Hypotheses beyond the hand proof:
+  - I > 0, and I, R, κ are the same for every θ;
+  - f, σ and T x are square integrable, and so is the head on pairs, also with either datum fixed;
+  - z θ, the log of the normaliser, is integrable against the prior; r² is integrable;
+  - `Regular R` is one hypothesis for step 2's identity ∇G = −E h σ and step 3's Poincaré
+    inequality. It is about the head at hand. **No law is shown to satisfy it yet**: that is B11c.
+  And r ≥ −1 is asked of the residual of the affine function, not of the head.
+- *B18* (`PairsFail`). `sufficient-small`: (x, eˣ) is sufficient at sizes 1 and 2 for every exponential
+  family with statistic (x, x²). `not-sufficient`: at no N ≥ 3 for normal laws whose precision takes
+  two values; `example` is one. `no-box`: its image contains no box.
 
 **What the plan shows already.**
 - *Pairs are not enough for large k.* The embeddings fill a box only if k is at

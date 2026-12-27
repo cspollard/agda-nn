@@ -12,6 +12,7 @@ of modules is complete (`make layout`; seconds, no Agda).
   3. `AgdaNN.Everything` imports every other module.
   4. The modules of stats are `Stats.*`; they may also import qbs's
      `QBS.*` and each other.  Nothing in src may import either.
+  5. `Stats.Everything` imports every other module of stats.
 
 Usage: test/layout.py   (exit 1 on failure)
 """
@@ -28,6 +29,7 @@ STDLIB = {"Algebra", "Axiom", "Codata", "Data", "Effect", "Function",
 # What the modules under each prefix may import from this repository.
 OWN = {"UAT": {"UAT", "Upstream"}, "Upstream": {"Upstream"}}
 EVERYTHING = "AgdaNN.Everything"
+STATS_EVERYTHING = "Stats.Everything"
 STATS_OWN = {"Stats", "UAT", "Upstream"}
 
 IMPORT = re.compile(r"(?<![^\s;(){}])import\s+([^\s;(){}]+)")
@@ -103,6 +105,13 @@ def stats_verdict(target, stats, own, reals):
     return verdict("UAT", target, {}, reals)
 
 
+def unlisted(everything, imports, where):
+    """What is missing from, or wrong in, a library's list of modules."""
+    listed = set(imports.get(everything, []))
+    return ([f"{everything} does not import {m}" for m in imports if m != everything and m not in listed]
+            + [f"{everything} imports {t}, which is not in {where}" for t in sorted(listed - set(imports))])
+
+
 def check(root):
     own = modules(root / "src")
     reals = modules(root / "lib/agda-reals/src")
@@ -129,13 +138,10 @@ def check(root):
             why = stats_verdict(t, stats, own, reals)
             if why:
                 errors.append(f"{mod} imports {t}: {why}")
-    listed = set(imports.get(EVERYTHING, []))
-    for mod in own:
-        if mod != EVERYTHING and mod not in listed:
-            errors.append(f"{EVERYTHING} does not import {mod}")
-    for t in sorted(listed - set(own)):
-        errors.append(f"{EVERYTHING} imports {t}, which is not in src")
-    return errors
+    if stats:
+        stats_imports = {m: imports_of(p) for m, p in stats.items()}
+        errors += unlisted(STATS_EVERYTHING, stats_imports, "stats")
+    return errors + unlisted(EVERYTHING, imports, "src")
 
 
 def main():
@@ -147,7 +153,7 @@ def main():
         sys.exit(1)
     print(f"ok: the imports of {len(modules(root / 'src'))} modules, "
           f"all of them in {EVERYTHING}, "
-          f"and of {len(modules(root / 'stats'))} in stats")
+          f"and of {len(modules(root / 'stats'))} in stats, all in {STATS_EVERYTHING}")
 
 
 if __name__ == "__main__":

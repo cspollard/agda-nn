@@ -14,6 +14,10 @@ Last written 2026-12-27.
 - Merged on 2026-12-27, from `dev/pairs-approximate`:
   - approximate PAIRS for posteriors (`Stats.Pairs.Trained*`, `trained-pairs`): steps B1 and B5 of that plan;
   - three helper lemmas in `UAT.Pairs.StableBox`; the goal and steps B12–B17 in UAT.md; the docs.
+- Merged on 2026-12-27, from `dev/pairs-average`: B7 (`TrainedOptimal`), B11a and B11b
+  (`Average*`), B18 (`PairsFail*`), 21 modules in `stats/Stats/Pairs/`. UAT.md ("What B7, B11 and B18 say in Agda"), the
+  guide (with "Checking this on a simulator") and README.md record them; `test/layout.py` now requires
+  `Stats.Everything` to list all of `stats/`.
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -27,40 +31,32 @@ nuisance ψ integrated or profiled out, and for pools in any commutative monoid.
 | Theorem 1 from almost every pair, continuous head | `almost-pairs` | open | open | – |
 | Corollary 2 (⇒) | open, i.i.d. data only | false: `counterexample` | – | – |
 | Approximate form, uniform error on pairs | `trained-pairs`, `approximate-pairs` | open | open | – |
+| Average form, mean square error on pairs | `average-bound`, `free-kl` (law not exhibited) | open | open | – |
+| Pairs fail for k > p | `not-sufficient` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
-## Proposed next step: PAIRS is nearly optimal (B7), then linear heads on average (B11a)
+## Next step, in progress on `dev/pairs-ratios`: the main theorems for likelihood ratios (B19)
 
-B11a has its statement and hand proof in UAT.md, "B11a, by hand". B7:
+Asked for by the user; B20a–d follow on the same branch. In `src/`, over the abstract field, with no excluded middle, measures or priors (UAT.md, "B19").
+Data D, parameters Θ (any type), log-likelihood s : Θ → D → A, embedder tω : D → Aᵏ.
+`SameRatios` xs ys: for all θ₀ θ₁, Σ s θ₀ xᵢ − Σ s θ₁ xᵢ ≈ Σ s θ₀ yᵢ − Σ s θ₁ yᵢ.
+`Sufficient N`: data sets of size N with equal pools have `SameRatios`. Prove:
+- `Sufficient 2` gives `Sufficient N` for all N, if the image fills a box, or contains one and the data are connected;
+- the same from one size M ≥ 2m, if sums of m embeddings contain a box;
+- the approximate form and B7, as bounds on the log-ratios;
+- B18: (x, eˣ) is sufficient at 1 and 2 and at no N ≥ 3;
+- in `stats/`: `SameRatios` is qbs's `SamePosterior` for the family there.
 
-An embedder whose defect on pairs is nearly the least possible is nearly as good at every N as the best embedder
-with k outputs. Short: it joins results that exist.
-
-Statement, in the setting of `Stats.Pairs.TrainedStatements`. Let T* : D → Vec k be any embedder with
-`Separated s fin w a fw fa T* b ε` for some a, w, b. Then:
-- `PairsDefect` holds for T* with 8ε: each ratio θ is within 2ε of an affine function of T* x (b cancels),
-  and `affine-defect` at N = 2 gives 2 (2ε + 2ε).
-- If tω satisfies `PairsDefect` with δ + η whenever T* does with δ, then under the box and chain hypotheses for tω
-  it has `Posteriors` and `NearlySufficientAt` with `chainEps J (8ε + η)`.
-No least value over all embedders is needed: T* and ε are arbitrary, so the bound holds for the best one.
-
-Done means: statement and proof in `stats/Stats/Pairs/` (one module), UAT.md's table, the guide and README.md updated.
-Read: `TrainedStatements.agda`, `TrainedPairs.agda`, `affine-defect` in `src/UAT/Pairs/StableDefect.agda`.
-
-Pitfalls (heap): a signed value is a record with eta, so give implicit arguments of `refl`, `FinT-constT`, `atSg-const`
-explicitly; keep inverses `abstract`; do algebra over the abstract field or a variable f, not over `ratio`.
-`TrainedPairs` is the heaviest module (about 33 s): add to it in a new module.
+Done means: modules checked, UAT.md, README.md and the guide say what no longer needs excluded middle.
+Read: `UAT.Pairs.Sizes`, `Tuples`, `StableDefect`, `StableBox`; `Stats.Pairs.Theorem` for how they are used;
+`PairsFailArithmetic` (abstract already).
+Pitfall: equality of reals is stable under double negation, but this must be a lemma, not a use of `LEM₁`.
 
 ## After that
 
-1. In progress on `dev/pairs-average`, in this order: B7, B11a, B11b (free heads on average), then B18, the
-   counterexample tω x = (x, eˣ): sufficient at sizes 1 and 2, at no N ≥ 3. Hand proofs of all are in UAT.md.
+1. B20a–d: the categorical view, sufficiency as a factorisation through the pool (UAT.md).
    Then B9 for linear heads: a small loss on pairs gives the surrogate that B11a needs. B6 is independent.
-   Also a section "Checking this on a simulator" in the guide.
-   Then B19: the main theorems for likelihood ratios, in `src/`, without excluded middle or measures (UAT.md).
-   Then B20a–d: the categorical view, sufficiency as a factorisation through the pool (UAT.md).
-   Site: `docs/index.md` is now the landing page. When the new `Stats.Pairs.*` modules are reviewed, add them to
-   `stats/Stats/Everything.agda`, and let `test/layout.py` check that it lists all of `stats/`.
+   B11c: a Gaussian satisfies `Regular`, so that `free-kl` is not a conditional result only.
 2. B8, B9: from the training loss to the defect. New results needed in qbs: the equality case of Gibbs'
    inequality, and a lower bound of KL by squared log-odds.
 3. The goal, set by the user: a final theorem on how well PAIRS approximates the posterior or the profile

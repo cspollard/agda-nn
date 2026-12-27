@@ -84,6 +84,9 @@ open SignedOrderTotal lem₁ using (_<S_)
 | Is one training size and one prior enough? | [`one-size-one-prior`](Stats.Pairs.Corollaries.html#one-size-one-prior) | [Corollaries](Stats.Pairs.Corollaries.html) |
 | Is it enough to be right for almost every pair? | [`almost-pairs`](Stats.Pairs.AlmostNull.html#almost-pairs) | [AlmostNull](Stats.Pairs.AlmostNull.html) |
 | And if training is not perfect? | [`trained-pairs`](Stats.Pairs.TrainedPairs.html#trained-pairs) | [TrainedPairs](Stats.Pairs.TrainedPairs.html) |
+| Is a nearly optimal embedder on pairs nearly optimal at every size? | [`near-optimal`](Stats.Pairs.TrainedOptimal.html#near-optimal) | [TrainedOptimal](Stats.Pairs.TrainedOptimal.html) |
+| What if the error is small only on average? | [`average-bound`](Stats.Pairs.AverageKL.html#average-bound) | [AverageKL](Stats.Pairs.AverageKL.html) |
+| Can pairs fail? | [`not-sufficient`](Stats.Pairs.PairsFail.html#not-sufficient) | [PairsFail](Stats.Pairs.PairsFail.html) |
 | More embedder outputs than data dimensions? | [`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) | [Tuples](Stats.Pairs.Tuples.html) |
 | Do real networks meet the hypotheses? | [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs) | [Network](Stats.Pairs.Network.html) |
 | Are large networks nearly sufficient? | [`network-posteriors`](Stats.Pairs.Universal.html#network-posteriors) | [Universal](Stats.Pairs.Universal.html) |
@@ -212,6 +215,19 @@ have one, and sets of 4 are enough
 open import Stats.Pairs.TupleStatements lem₁ using (TupleBox)
 open import Stats.Pairs.Tuples lem₁ using (tuple-pairs; network-tuples; network-tuple-pairs)
 open import Stats.Pairs.Parabola lem₁ using (parabola; parabola-no-box; parabola-theorem)
+```
+
+**Pairs can fail here.** Take normal data with unknown mean and variance and the
+embedder `(x , eˣ)`. The sums over a pair give the pair up to order, so the
+embedder is sufficient at sizes 1 and 2
+([`sufficient-small`](Stats.Pairs.PairsFail.html#sufficient-small)). But `eˣ = 1 , 5 , 8`
+and `eˣ = 2 , 2 , 10` have equal pools and different sums of squares. So it is
+sufficient at no size `N ≥ 3`
+([`not-sufficient`](Stats.Pairs.PairsFail.html#not-sufficient)). Perfect training on
+pairs would not show this.
+
+```agda
+open import Stats.Pairs.PairsFail lem₁ using (sufficient-small; not-sufficient; no-box)
 ```
 
 ## Networks
@@ -465,6 +481,31 @@ profiled : SumsDetermine parabola (λ d → powers (value d))
 profiled = parabola-example
 ```
 
+## Checking this on a simulator
+
+A simulator gives samples and no likelihoods. Some hypotheses can still be
+checked on the trained embedder; others cannot.
+
+* **Count dimensions.** Let the data have `p` continuous dimensions, counting
+  only those in which their distribution extends. If the embedder has `k ≤ p`
+  outputs, pairs can be enough. If `k > p`, train on sets of `M ≥ 2 m` with
+  `m p ≥ k`. This is enough for the theorem if the next check passes. It is not
+  shown to be necessary, but pairs alone can fail (`not-sufficient`).
+* **Check the rank.** Take the Jacobian of `x₁ , … , x_m ↦ tω x₁ + ⋯ + tω x_m`, with
+  `m = 1` for pairs. If its rank is `k` at one point, a smooth embedder has a
+  box. Look at the singular values: a small one means a small box, so many steps
+  `J` and a large constant.
+* **Check that the data are connected.** Labels, counts and other discrete
+  features split the data into pieces, and the theorems do not cover that.
+* **Or use a head linear in the pool.** Then `average-bound`, below, needs no
+  rank and no connectedness.
+* **With a nuisance**, train on the joint posterior of `(θ , ψ)` and integrate or
+  profile afterwards. Training on the marginal posterior needs minimality as well.
+
+What no check gives is the error itself. The loss is the KL divergence plus an
+unknown constant, so its size does not tell how far the head is from the true
+posterior. Calibration tests at the sizes `N` of interest remain necessary.
+
 ## When training is not perfect
 
 No trained network is exactly right on pairs. Suppose instead that some head is
@@ -484,12 +525,41 @@ bounded, and every datum must be joined to it, now in at most `J` steps.
   image is a box, and [`linear-head`](Stats.Pairs.TrainedHead.html#linear-head) needs no box if the
   log-likelihood is already known to be nearly linear in the embedding.
 
-The head must be within `η` on **every** pair. A small average loss is not enough.
+* [`near-optimal`](Stats.Pairs.TrainedOptimal.html#near-optimal) compares with the best embedder. If some
+  embedder describes each datum within `ε`, and the trained one is worse than it
+  on pairs by at most `η`, the bounds above hold with `8 ε + η` for `2 η`.
+
+For these the head must be within `η` on **every** pair.
 
 ```agda
 open import Stats.Pairs.TrainedStatements lem₁ using (TrainedHead)
 open import Stats.Pairs.TrainedHead lem₁ using (linear-head)
 open import Stats.Pairs.TrainedPairs lem₁ using (trained-pairs; in-box-pairs)
+open import Stats.Pairs.TrainedOptimal lem₁ using (near-optimal)
+```
+
+**On average.** Training makes an average small, over parameters from the prior
+and data from the simulator. Let the surrogate for one datum be
+`q θ x = p θ x · e^(− r θ x)`, a probability density for every `θ`.
+[`average-bound`](Stats.Pairs.AverageKL.html#average-bound) says: if `(r θ x₁ + r θ x₂)²` has mean at most `κ`
+on simulated pairs and `r ≥ −1`, then at every size `N` the posteriors of `p` and `q`
+have mean KL at most `N κ / 2`. There is no box, and `N` replaces `N²`. If `log q` is
+linear in the embedding, its posterior depends on the pool only
+([`pool-posterior`](Stats.Pairs.AverageData.html#pool-posterior)). The condition `r ≥ −1` says that `q` is nowhere more
+than `e` times `p`, and it can fail in the tails.
+
+A head of any form is harder.
+[`free-kl`](Stats.Pairs.AverageFreeKLAffine.html#free-kl) compares the likelihood ratios with an affine function
+of the embedding, given by a formula. The surrogate built from it has mean KL at
+most `2 N (1 + I R) κ`, again if `r ≥ −1` for it. Here `κ` is the head's mean square error on pairs, `I` bounds
+the Fisher information of the law of the embedding, and `R` is its Poincaré
+constant. These enter through a hypothesis,
+[`Regular`](Stats.Pairs.AverageFreeStatements.html#Regular), that is not yet shown to hold for any law.
+
+```agda
+open import Stats.Pairs.AverageData lem₁ using (pool-posterior)
+open import Stats.Pairs.AverageKL lem₁ using (average-bound; per-datum-bound)
+open import Stats.Pairs.AverageFreeKLAffine lem₁ using (free-kl)
 ```
 
 ## What is not proved
@@ -498,8 +568,10 @@ open import Stats.Pairs.TrainedPairs lem₁ using (trained-pairs; in-box-pairs)
   minimal pool forces an exponential family. This is a Koopman–Pitman–Darmois
   theorem. (With a nuisance integrated out it is false; see above.)
 * **From the training loss to the posterior.** `trained-pairs` starts from a head
-  that is close on every pair. That a small average loss gives such a head, or a
-  bound on average, is not proved.
+  that is close on every pair, and `average-bound` from a small mean square error of
+  the log-likelihood. That a small training loss gives either is not proved.
+* **A law of the embedding that satisfies `Regular`**, such as a Gaussian. Until
+  then `free-kl` is a conditional result.
 * **Minimality with a nuisance** is proved only for the Gaussian mean with
   unknown variance, for the maximum example, and where the marginal likelihood
   is an exponential family. For other models you must supply it.
