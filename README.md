@@ -98,6 +98,10 @@ it, so users of `agda-nn` do not need qbs.
 For a readable tour of these results, with every theorem linked to its statement
 and proof, see the guide [stats/Stats/Guide.lagda.md](stats/Stats/Guide.lagda.md)
 (`make html`).
+The workflow `.github/workflows/pages.yml` publishes the pages of `make html`
+to GitHub Pages on every push to `main`. The address of the site is
+<https://cspollard.github.io/agda-nn/>; it is there from the first successful
+run of the workflow.
 
 `Stats.Pairs.Corollaries` weakens what training has to achieve: sufficiency at
 one size M ≥ 2 under one prior is enough, if the prior gives a posterior at

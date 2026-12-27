@@ -1,0 +1,105 @@
+# The guide to PAIRS (stats/Stats/Guide.lagda.md) and every module it reaches, as
+# clickable HTML on GitHub Pages: `make html` writes build/html, with the guide
+# in index.html.  Pages needs the source "GitHub Actions" in the repository
+# settings.
+name: Deploy Agda HTML to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # setup-agda ships a prebuilt Agda 2.7.0.1 binary for 22.04 only (not 24.04 / ubuntu-latest).
+    runs-on: ubuntu-22.04
+    env:
+      # The same as stats.yml's, or its cache is missed: the pins of qbs, which
+      # are part of the key, and the list of paths, in this order.
+      AGDA_VERSION: 2.7.0.1
+      STDLIB_VERSION: v2.3
+      CATEGORIES_COMMIT: 02be9337ad5bf0dedae84cefd58b11f25b18855a  # v0.3.0
+      CACHE_PATHS: |
+        _build
+        lib/agda-reals/_build
+        lib/qbs/_build
+        lib/qbs/reals/_build
+        stats/_build
+        ~/agda-stdlib/_build
+        ~/agda-categories/_build
+    steps:
+      # Not recursive: every library is registered once.
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: wenkokke/setup-agda@v2
+        with:
+          agda-version: ${{ env.AGDA_VERSION }}
+          agda-stdlib-version: none
+
+      # `make html` renders the guide with pandoc (the Ubuntu 22.04 package, pandoc 2.9).
+      - name: Install pandoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+
+      # setup-agda only knows stdlib <= 2.1.1, so fetch the pinned libraries ourselves.
+      - name: Install libraries
+        run: |
+          git clone --depth 1 --branch "$STDLIB_VERSION" https://github.com/agda/agda-stdlib.git ~/agda-stdlib
+          git clone https://github.com/agda/agda-categories.git ~/agda-categories
+          git -C ~/agda-categories checkout "$CATEGORIES_COMMIT"
+          sed -i 's/^depend: standard-library.*/depend: standard-library-'"${STDLIB_VERSION#v}"'/' ~/agda-categories/agda-categories.agda-lib
+          mkdir -p ~/.agda
+          {
+            echo ~/agda-stdlib/standard-library.agda-lib
+            echo ~/agda-categories/agda-categories.agda-lib
+          } > ~/.agda/libraries
+
+      # After the clones above, which need their directories to be empty.
+      # stats.yml's cache, read only: the guide's modules are among those it
+      # checks.  It runs on the same push, so this is what an earlier run saved,
+      # and only the modules changed since are checked here.  Without a cache,
+      # everything the guide reaches is checked from scratch.
+      - name: Restore Agda interfaces
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CACHE_PATHS }}
+          key: agda-stats-${{ runner.os }}-${{ env.AGDA_VERSION }}-${{ env.STDLIB_VERSION }}-${{ env.CATEGORIES_COMMIT }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: agda-stats-${{ runner.os }}-${{ env.AGDA_VERSION }}-${{ env.STDLIB_VERSION }}-${{ env.CATEGORIES_COMMIT }}-
+
+      # One Agda process per module, then one to write the pages (2 GB heap cap).
+      - name: Typecheck and render build/html
+        run: make html
+
+      # `make html` fails on a broken link of the guide's text; the links of the
+      # other pages are Agda's own.
+      - name: Check that the site is there
+        run: |
+          for f in index.html Agda.css guide.css; do
+            test -s "build/html/$f" || { echo "missing or empty: build/html/$f"; exit 1; }
+          done
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
