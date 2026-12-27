@@ -461,6 +461,37 @@ of the theorem, at one size M only: an integral can destroy it.
   integrand, and a Chebyshev inequality without Fubini) and the marginal
   likelihood G.
 
+**A head for θ alone, in any commutative monoid (2026-12-26), items 93 and
+94 of plan 07 in qbs, in `src/UAT/Exchange` and `stats/`.** What a head
+learns about θ is a relation ~ between data sets: "the same marginal
+posterior of θ" or "the same profile likelihood ratios of θ". Neither is a
+product over the data, so ~ need not respect adding or removing common data,
+and `linked-theorem` does not apply to it. "Equal pools of s", for a
+statistic s that is minimal for ~, does. Minimality is a hypothesis.
+- `UAT.Exchange.Minimal`, for any relation ~ at all: `one-size-minimal`, if
+  s has values in a cancellative monoid, is minimal for ~ at one size K ≥ d,
+  and t is sufficient for ~ at K, the pool of t determines that of s at every
+  size stably linked by exchanges of at most d data; `small-sizes-minimal`,
+  for s in any commutative monoid, with minimality and sufficiency at all
+  sizes up to d and linked pools; `from-statistic`, t is then sufficient for
+  ~ wherever s is.
+- `Stats.NuisanceHead` (statements in `Stats.NuisanceHeadStatements`): these
+  for the marginal and the profile head. `marginal-every-sense` and
+  `profile-every-sense`: if moreover the likelihoods are positive and s is
+  sufficient for (θ, ψ), a head for θ alone, exact at one size, makes t
+  sufficient in every sense at every size.
+- `Stats.MaxExample`, a pool that is no sum: whole numbers pooled by the
+  maximum, likelihood 1{x ≤ θ} w(ψ). The maximum is minimal for both heads at
+  every size, so every embedder that is sufficient for either up to size d,
+  with pools linked by exchanges of at most d data, determines the maximum
+  (`profile-for-embedder`, `marginal-for-embedder`). `profile-met` and
+  `marginal-met`: the hypotheses hold together, with d = 2.
+- `Stats.Pairs.Profile` (statements in `Stats.Pairs.ProfileStatements`): for
+  exponential families and sums, the profile version of
+  `Stats.Pairs.Marginal`: `profile-sums`, `profile-every-size`,
+  `profile-joint`, `joint-profiles`, `network-profile`. No prior occurs in
+  them. There is no example yet in which its minimality is proved.
+
 Still open: an example with a Gaussian in the plane with unknown mean and
 covariance (5 outputs, inputs of dimension 2, so m = 3 and sets of 6), and a
 theorem that gives weights or biases for which the Jacobians side by side
@@ -566,17 +597,32 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    proved for the Gaussian mean with the variance integrated out; for a known
    variance Σx is enough. Open: that minimality for other families with a
    nuisance.
-   (h) *A nuisance profiled out* (item 93). Still open. As (f), for the profile
-   likelihood ratio of θ, if a sum is minimal for it at one size.
-   Missing: the statement for the profile ratios of qbs, and the same example.
-   (i) *Any commutative monoid, with a nuisance* (item 94). (f) and (h) for a
-   pool in any commutative monoid, by `linked-theorem`, `stably-linked-theorem`
-   and `minimal-congruent` in place of the box; and an example whose pool is no
-   sum.
+   (h) *A nuisance profiled out* (item 93): done on 2026-12-26
+   (`Stats.Pairs.Profile`; above), with minimality as a hypothesis. Open: an
+   example that meets it, such as the Gaussian mean with the variance
+   profiled out.
+   (i) *Any commutative monoid, with a nuisance* (item 94): done on 2026-12-26
+   (`UAT.Exchange.Minimal`, `Stats.NuisanceHead`, `Stats.MaxExample`; above).
    (j) *Which monoids can occur* (item 95). For independent data with positive
    densities and embeddings that form a submonoid, the likelihood ratio of a
    datum is a constant times a homomorphism from the monoid to ([0, ∞), ×).
    Also: a mean pool cannot learn a maximum. By hand so far.
+   (k) *Corollary 2 of the paper, with and without a nuisance.* By hand, not
+   yet in Agda. "Only if" (a finite minimal pool forces an exponential family)
+   is a Koopman–Pitman–Darmois theorem, so it needs data that are independent
+   given θ alone. With a nuisance ψ shared by the data and integrated out it is
+   false as stated, although Theorem 1 still holds:
+   - x | θ, ψ ~ N(θ + ψ, 1), ψ ~ N(0, τ²). Σx is minimal for θ at every size N,
+     but θ enters the likelihood ratio through θ Σx / (1 + N τ²): the natural
+     parameter depends on N, so no single η serves all sizes.
+   - x | θ, ψ ~ N(θψ, 1), θ > 0, ψ ∈ {1, 2} with probability ½ each. Σx is
+     again minimal at every size, but the log-likelihood ratio is not affine in
+     Σx, so there is no exponential family even with an η for each size.
+   "If" (an exponential family gives minimality of Σ T) needs more than an
+   injective η: for η(θ) = (θ, θ) the sum S₁ + S₂ is enough, so (S₁, S₂) is
+   not minimal. The differences η(θ) − η(θ′) must span ℝᵏ. To do: "if" with
+   the spanning condition; the two counterexamples in Agda; "only if" for
+   independent data without a nuisance.
 1. *Any non-polynomial activation, for every architecture* (§4, phase 9).
    It is proved for one hidden layer (`leshno`). Deep networks have the
    transfer but not the corollary; deep sets, graph networks and

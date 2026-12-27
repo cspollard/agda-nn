@@ -35,6 +35,7 @@ in Agda that they are universal approximators.
 | `continuous-pooled` | `UAT.Pairs.Pooled` | One such network whose mean over a data set is within ε of the mean of the target, for data sets of every size N at once (the sum within N ε) |
 | `linked-theorem`, `stably-linked-theorem` | `UAT.Exchange.Theorem` | Pooling in any commutative monoid: sufficiency on data sets of size ≤ d gives it at size n, if any two sets of size n with equal pools are linked by exchanges of at most d data (or are once the same data are added to both). For any posterior that respects adding the same data to two sets |
 | `submonoid-linked`, `idempotent-linked`, `selective-linked`, `product-linked` | `UAT.Exchange.Linked`, `UAT.Exchange.Product` | Pairs are enough at every size if the embeddings form a submonoid, if the pool is idempotent and the embeddings closed under it, for every maximum on a total order, and for products of these |
+| `one-size-minimal`, `small-sizes-minimal` | `UAT.Exchange.Minimal` | The same for what a head learns, with no property asked of it (a posterior with nuisance parameters integrated or profiled out): if a statistic s is minimal for it at the training size, the pool of the embedder determines that of s at every linked size |
 | `box-sufficient` | `UAT.Exchange.Box` | Pairs are enough for sums in Aᵈ if the embeddings cover a box and the data are joined to it by small steps, with no continuity of the statistic |
 | `criterion`, `size-one`, `finite-data`, `no-size` | `UAT.Exchange.SizeCriterion`, `UAT.Exchange.SizeFinite`, `UAT.Exchange.SizeExamples` | Which training sizes N are enough for every size: exactly those for which sets with equal pools are linked by exchanges of at most N data. N = 1 if the pool determines the embeddings up to order; some N if there are finitely many kinds of data; for some embedders of infinitely many, none |
 | `wl-converse` | `UAT.Graph.GridNet` | A target with a modulus for colour refinement (1-WL) is approximated by message-passing targets |
@@ -71,7 +72,10 @@ embedder is sufficient for that posterior at M, its sums determine those of s at
 every size (`marginal-sums`). The minimality is proved for a Gaussian with unknown
 mean and its variance integrated out, where s = (x, x²) (`gauss-minimal`,
 `Stats.Pairs.GaussNuisance`; if the variance is known Σx is enough, `gauss-known`;
-`Stats.Pairs.GaussParabola` meets all the hypotheses). `Stats.Pairs.Network` proves
+`Stats.Pairs.GaussParabola` meets all the hypotheses). `Stats.Pairs.Profile` has the
+same theorems for the profile likelihood, the nuisance maximised out (`profile-sums`),
+and `Stats.NuisanceHead` both for a pool in any commutative monoid; for the maximum
+all hypotheses are met in `Stats.MaxExample`. `Stats.Pairs.Network` proves
 the theorem from size 2 for deep
 networks of any widths and depth with general activations: for the given
 biases if the Jacobian at one interior input has a right inverse
@@ -145,7 +149,7 @@ Before every commit the checklist in
 | `src/Upstream/` | Lemmas staged for agda-reals ([UPSTREAM.md](UPSTREAM.md)), in modules mirroring their targets |
 | `src/AgdaNN/Everything.agda` | Imports every module |
 | `lib/agda-reals/` | Submodule: constructive reals and abstract real structures |
-| `stats/Stats/` | The library `agda-nn-stats` (`stats/agda-nn-stats.agda-lib`): the PAIRS theorem (`Pairs/`), from one training size to all sizes (`Join`, `JoinExample`, with the statements in `JoinStatements`), and the Cauchy completeness of qbs's signed values (`Complete`) |
+| `stats/Stats/` | The library `agda-nn-stats` (`stats/agda-nn-stats.agda-lib`): the PAIRS theorem (`Pairs/`), from one training size to all sizes (`Join`, `JoinExample`, with the statements in `JoinStatements`), heads for the parameter of interest alone (`NuisanceHead`, `MaxExample`), and the Cauchy completeness of qbs's signed values (`Complete`) |
 | `lib/qbs/` | Submodule for `stats/`: quasi-Borel spaces, measures and statistics |
 | `test/`, `scripts/` | The checks behind the make targets |
 

@@ -41,6 +41,7 @@ import UAT.Exchange.Chains
 import UAT.Exchange.Dickson
 import UAT.Exchange.Examples
 import UAT.Exchange.Linked
+import UAT.Exchange.Minimal
 import UAT.Exchange.Product
 import UAT.Exchange.SizeCriterion
 import UAT.Exchange.SizeExamples
