@@ -4,7 +4,7 @@ and lib/qbs they import, one Agda process per module, in dependency order (after
 agda-reals' script of the same name).
 
 A single process keeps memory from every module it has checked, and a
-cold check of the whole tree can go over the 4 GB cap even though each
+cold check of the whole tree can go over the 2 GB cap even though each
 module stays under it.  With one process per module, a process only
 loads the interfaces of its dependencies.
 

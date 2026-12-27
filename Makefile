@@ -11,9 +11,9 @@ REALS := lib/agda-reals/agda-reals.agda-lib
 # Its own submodule lib/agda-reals stays empty: the one above is used.
 QBS := lib/qbs/qbs.agda-lib
 
-# Type-checking must fit in 4GB of heap; each module should check in
+# Type-checking must fit in 2 GB of heap; each module should check in
 # under a minute (see `make profile`).
-AGDA := agda --library-file=$(LIBS) +RTS -M4G -RTS
+AGDA := agda --library-file=$(LIBS) +RTS -M2G -c -RTS
 # One Agda process per module: a single process checking the tree from
 # cold keeps every module's memory and can exceed the cap.
 CHECK := python3 scripts/check-each.py

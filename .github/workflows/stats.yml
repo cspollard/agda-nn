@@ -69,7 +69,7 @@ jobs:
       - id: restored
         run: echo "records=${{ hashFiles('**/_build/check-each.json') }}" >> "$GITHUB_OUTPUT"
 
-      # stats/ and what it imports, one Agda process per module (4 GB heap cap).
+      # stats/ and what it imports, one Agda process per module (2 GB heap cap).
       - name: Typecheck
         run: make check-stats
 

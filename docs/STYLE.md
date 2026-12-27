@@ -42,8 +42,10 @@ rules, cut down to what applies to this library.
 
 ## Resource limits
 
-- Type-checking must fit in **4 GB of heap**. The Makefile passes
-  `+RTS -M4G`. The make targets check one module per Agda process
+- Type-checking must fit in **2 GB of heap**. The Makefile passes
+  `+RTS -M2G -c`; pass both to every `agda` that you call yourself
+  (`-c`, the compacting collector, needs no second copy of the live
+  data). The make targets check one module per Agda process
   (`scripts/check-each.py`), because one process keeps the memory of
   every module it has checked; do the same rather than checking
   `AgdaNN.Everything` from cold.

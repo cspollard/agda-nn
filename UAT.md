@@ -21,7 +21,7 @@ Before any change read [CLAUDE.md](CLAUDE.md) and
 [docs/STYLE.md](docs/STYLE.md). They are binding:
 - no `with`, no `rewrite`, no instance arguments, no postulates;
 - every module is `--without-K --safe`;
-- type-checking stays within 4 GB of heap, and every module checks in
+- type-checking stays within 2 GB of heap, and every module checks in
   under 60 s.
 
 ## 0. Where we are (2026-12-21)
