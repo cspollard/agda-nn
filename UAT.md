@@ -558,7 +558,26 @@ for each pooled embedding.
 - The continuity of the head cannot be dropped for sets that are only dense: a
   dense set of pairs may contain no two with equal sums. Whether almost every
   pair is enough without it is open here. `Stats.Pairs.PerfectExample` has a law of full
-  support (next record). The modules take 14 to 20 s.
+  support (see "A perfect optimum" below). The modules take 14 to 20 s.
+
+**The same with a nuisance that is never shown to the head (2026-12-28), in `stats/`**
+(`Stats.Pairs.AlmostMarginalStatements`; proofs in `AlmostMarginal`, `AlmostMarginalBounded`, `AlmostMarginalNull`): step B23. The
+model is a family in (θ, ψ), with any s-finite law of ψ given θ. The head is a log-weight on θ alone.
+- *Every pair from almost every pair* (`almost-marginal`). If the head is continuous in the pool, and its posterior is the marginal
+  posterior p(θ | xs) off a null set of a law of full support on data sets of size M, for each prior δ_θ₀ + δ_θ₁, it is right at
+  every data set under every prior of θ, and tω is marginally sufficient at M. From one prior that sees every θ:
+  `almost-one-prior-marginal`; from a dense set: `dense-marginal`, `one-prior-marginal`.
+- *Every size* (`almost-marginal-pairs`). With the hypotheses of `marginal-joint` (sums of m embeddings contain a box, connected
+  data, M ≥ 2m, t* marginally minimal at M), tω is sufficient at every size, for (θ, ψ) and for θ.
+- *The new hypothesis* is that the logarithm of the marginal likelihood is continuous in Σ t*. It holds if, for each θ, the
+  natural parameters are bounded in ψ and the marginal likelihoods are positive and finite (`bounded-continuous`): weights within a factor
+  e^a have integrals within it (`logs-within`). It is not shown for unbounded ones, such as the Gaussian of
+  `gauss-minimal`.
+- *Example* (`AlmostMarginalExample`). θ and ψ are each 1 or 2, with the exponent 2θψt − θ²ψ² of the converse, and the statistic
+  t = min(x, 1). The embedder is t itself and the head is right everywhere, so it shows only that the hypotheses can be met together.
+
+The argument is the one without a nuisance, now stated for any weights in `Stats.Pairs.AlmostWeights`, which `Almost` uses too. The
+modules take 15 to 31 s; `make check-stats` passes, and the heaviest of them at 1700M.
 
 **A perfect optimum of the training loss gives every size (2026-12-27), in `stats/`** (`Stats.Pairs.PerfectStatements`;
 proofs in `PerfectGibbs`, `Perfect`, `PerfectLaw`): step B8. The paper assumes that the head is right on pairs (A2, A4);
@@ -1052,8 +1071,8 @@ the simulated data and the order of the batches. In increasing strength:
 |---|---|---|---|
 | B12, done for finitely many θ (`split-law`, `best-head`) | *The split* above; so p(θ given pool) is the best head, and its mean KL is at most that of any head | that p(θ given pool) exists: a hypothesis | both |
 | B13, done for finitely many θ (`joined-final`, `grid-final`) | *Final theorem, parametric*: excess losses at most κ on pairs and κ_N at size N give a bound at size N in terms of N, k, κ, κ_N. Both may be functions of the training effort n | B5, B9, B12; B10 for the dependence on k | `stats/` |
-| B23, next | *Theorem 1 from almost every pair, with a nuisance*: a head that is continuous in the pool and gives the marginal posterior of θ for almost every data set of size M gives it for every one, and so sufficiency at every N. Asked for by the user on 2026-12-28, before B22; the paper assumes no more than "almost every" (A4) | `almost-pairs`, `marginal-sums`; the marginal likelihood continuous in the sum of t, which holds if the natural parameters are bounded in ψ | `stats/` |
-| B22, after B23 | *A nuisance that training does not observe*: B13 when ψ is shared by the whole data set and the loss sees θ only (below) | B6, B9, B12, B13; a quantitative form of minimality, as a hypothesis | both |
+| B23, done (`almost-marginal-pairs`, `bounded-continuous`) | *Theorem 1 from almost every pair, with a nuisance*: a head that is continuous in the pool and gives the marginal posterior of θ for almost every data set of size M gives it for every one, and so sufficiency at every N. Asked for by the user on 2026-12-28, before B22; the paper assumes no more than "almost every" (A4) | `almost-pairs`, `marginal-sums`; the marginal likelihood continuous in the sum of t, which holds if the natural parameters are bounded in ψ | `stats/` |
+| B22, next | *A nuisance that training does not observe*: B13 when ψ is shared by the whole data set and the loss sees θ only (below) | B6, B9, B12, B13; a quantitative form of minimality, as a hypothesis | both |
 | B14 | *The same for random training*: mean, and high probability, both without a nuisance (B13) and with one that training does not observe (B22). State it once, for any bound that holds run by run, and apply it to both | B13, B22; Markov's and Chebyshev's inequalities | `stats/` |
 | B15 | *Convergence for a linear head* on a frozen embedder: mean and variance of the excess loss under stochastic gradient descent, by its recursion | convexity of the log-partition function in the weights; conditional expectations along the run | qbs, or a library of its own |
 | B16 | *Convergence with the embedder trained too*, under a Polyak–Łojasiewicz inequality or for very wide networks | B15; gradients of the networks | open, long term |
@@ -1142,7 +1161,7 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
 libraries; it is done, as are B6, B7, B8, B11a, B11b and B18. So are B19 and B20, and B9a, which
-joins B11a to the training loss, and B9, B12 and B13 for finitely many parameters, and B10. Next is B23, then B22, then B14, which must cover B22 too.
+joins B11a to the training loss, and B9, B12 and B13 for finitely many parameters, and B10. So is B23. Next is B22, then B14, which must cover B22 too.
 B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence.

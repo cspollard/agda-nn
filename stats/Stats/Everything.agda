@@ -18,8 +18,15 @@ import Stats.Pairs.Affine
 import Stats.Pairs.AffineFactor
 import Stats.Pairs.Almost
 import Stats.Pairs.AlmostLimit
+import Stats.Pairs.AlmostMarginal
+import Stats.Pairs.AlmostMarginalBounded
+import Stats.Pairs.AlmostMarginalExample
+import Stats.Pairs.AlmostMarginalNull
+import Stats.Pairs.AlmostMarginalRight
+import Stats.Pairs.AlmostMarginalStatements
 import Stats.Pairs.AlmostNull
 import Stats.Pairs.AlmostStatements
+import Stats.Pairs.AlmostWeights
 import Stats.Pairs.ConverseAlg
 import Stats.Pairs.ConverseExample
 import Stats.Pairs.ConverseFamily

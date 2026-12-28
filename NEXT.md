@@ -51,6 +51,10 @@ Last written 2026-12-28.
   - `PairsDefectOf` moved from `TrainedOptimal` to `TrainedStatements`, so that statements need not import proofs.
   UAT.md, README.md and the guide record them. The guide now opens with the four main theorems in plain words.
   `make profile` (145 modules, slowest 20 s), `make check-stats` (36 min) and `make docs-check` pass.
+- On `main` since 2026-12-28: B23, Theorem 1 from almost every pair with a nuisance (`Stats.Pairs.AlmostMarginal*`, `AlmostWeights`: `almost-marginal-pairs`,
+  `bounded-continuous`), 7 modules. UAT.md, README.md and the guide record it. `make check`, `make profile`, `make check-stats` and `make docs-check` passed
+  in a copy without the B22 and B14 files, and the two roots and the heaviest new module at 1700M. With it, `check-each.py` skips unchanged modules in a copy too.
+- B22 and B14 are in progress and **uncommitted, all in the working tree of `main`**. See "Work in progress".
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -62,67 +66,73 @@ that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 | Theorem 1 | `pairs-theorem` | `marginal-sums`, `marginal-joint` | `profile-sums`, `profile-joint` | `linked-theorem`; with ψ `one-size-minimal`, `small-sizes-minimal` |
 | Minimality (M) shown in an example | `gauss-parabola-example` | `gauss-minimal` | `gauss-profile-minimal` | maximum: `Stats.MaxExample` |
 | Corollary 2 (⇐), η spanning | `corollary-2-if` | `family-minimal`, `family-every-size` | open | – |
-| Theorem 1 from almost every pair, continuous head | `almost-pairs` | next: B23 | open | – |
+| Theorem 1 from almost every pair, continuous head | `almost-pairs` | `almost-marginal-pairs` | open | – |
 | Corollary 2 (⇒) | open, i.i.d. data only | false: `counterexample` | – | – |
 | Theorem 1 from a training loss of 0, continuous head | `perfect-pairs`, `law-pairs` | open | open | – |
-| Approximate, from a small training loss, any head, finitely many θ | `small-loss-pairs` | next: B22 | open | – |
+| Approximate, from a small training loss, any head, finitely many θ | `small-loss-pairs` | in progress: B22 | open | – |
 | Approximate form, uniform error on pairs | `trained-pairs`, `approximate-pairs` | open | open | – |
 | The same from sets of size M ≥ 2m | `trained-tuples`, `approximate-tuples` | open | open | – |
 | Average form, mean square error on pairs | `average-bound`, `free-kl` (law not exhibited) | open | open | – |
 | From the training loss, linear heads | `loss-sizes` (bounded likelihood ratios, head within a factor e) | open | open | – |
 | Error split into the embedder's and the head's, any N, finitely many θ | `split-law`, `best-head` | – | – | – |
 | Rates: (1 + m)ᵈ outputs, error L/(1 + m) | `grid-rates`, `histogram-rates`; networks `grid-net-rates`, `hat-net-rates` | – | – | – |
-| One bound at size N from the excess losses, finitely many θ | `joined-final`, `grid-final`, `grid-net-final` | next: B22 | open | – |
-| The same for random training | planned: B14 | planned: B14, after B22 | open | – |
+| One bound at size N from the excess losses, finitely many θ | `joined-final`, `grid-final`, `grid-net-final` | in progress: B22 | open | – |
+| The same for random training | `joined-high-probability`, `joined-mean` (B14, uncommitted) | in progress: B14, needs B22 | open | – |
 | Pairs fail for k > p | `not-sufficient` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
-## Next step: almost every pair, with a nuisance (B23)
+## Work in progress
 
-Agreed with the user on 2026-12-28: this, then B22, then B14. The paper's (A4) says only that the head is right for almost every data set.
-`almost-pairs` covers that without a nuisance. To prove with ψ integrated out: a head on θ alone, continuous in the pool, whose posterior is the marginal one
-p(θ | xs) for almost every data set of size M ≥ 2m, is right for every one, so tω is marginally sufficient at M, and `marginal-sums` gives every size.
-New ingredient: the marginal likelihood is continuous in the sum of t. It is if |ηⱼ(θ, ψ)| ≤ H(θ), as weights within a factor e^{±a} have integrals within it.
-B22 needs the same lemma. Read `Stats.Pairs.Almost*`, `Marginal`, `MarginalStatements`, and qbs's `NuisanceStatements`.
-Done means: the theorem, the lemma for bounded η, and UAT.md, README.md and the guide updated.
+The user's request, still open: "finish the current step, including committing, merging into main, and pushing; then proceed to the new
+intermediate step [B23] and then steps B22 and B14. Use a sonnet agent for implementations. Run full checks after each step and then commit on
+main and push if checks pass." B23 has landed; land B22, then B14, one commit each. Statements are written in the main session, proofs by a Sonnet agent.
+`lit/` is the user's: leave it alone.
 
-## Then: a nuisance that training does not observe (B22)
+### Checks for one step only
 
-Chosen by the user on 2026-12-28: this before random training (B14), which must cover it too.
-ψ is *global*, one value for a whole data set. **PAIRS never reveals ψ to a head: not when the embedder is pretrained on small sets, and not when the
-head is trained at the final size N** (Algorithm 1 of the paper, stages 1 and 3). So the target of both is the marginal posterior p(θ | xs),
-and it is not obvious that training on small sets works: the marginal likelihood does not split into a term for each datum, and a small set may say
-too little about ψ. Taking (θ, ψ) as the parameter in `joined-final` does not answer this, as it needs heads trained on ψ. Do not propose it.
-κ is the excess loss on θ at size M and κ_N that of q, also on θ alone, at size N.
+`make layout` wants every module of `stats/` in a root, so B22 is checked in a copy without the B14 files, or with those moved away. To make one: `cp -Rc` of the
+repository (keep every `_build`), delete `Random*` in `stats/Stats/Pairs/`, delete `build/libraries` and run `make $PWD/build/libraries`.
+From cold, `make check` takes 14 min, `make profile` 18 and `make check-stats` 82 (with another agda running). `make profile` deletes `_build`. `make html` is not a pre-commit check
+(the user, 2026-12-28).
 
-To prove, for a family exp(⟨η(θ, ψ), t(x)⟩ − A(θ, ψ)) with Σⱼ |ηⱼ| ≤ H, finitely many θ and ψ, and training sets of size M ≥ 2m:
-- *Hypothesis, strong minimality at M*: marginal log-ratios within δ at every θ give sums of t within λ δ, for data sets of size M.
-- *Conclusion*: if the mean KL on θ at size M is at most κ, with 64 κ < c η² b (b the mass of the balls), then
-  E KL(p(θ | xs) ‖ q) ≤ (N H ζ)² + κ_N, with ζ = 2 C_J λ η / m.
-The five steps by hand are in UAT.md, "A nuisance that training does not observe", with an easier first case (`MarginalFamilyAt`, η′ spanning). Not yet checked in Agda: above all that the proof
-of `small-loss` carries over to a marginal likelihood of M data (step 2).
-Work: statements first (`Stats.Pairs.HiddenStatements`; the algebra, "integrating ψ out keeps the bound", in `src/UAT/Pairs/`), then a Sonnet agent.
-Read `Stats.Pairs.MarginalStatements`, `TuplesTrainedStatements`, `SmallStatements`, `SplitStatements`, `FinalStatements`, and
-`UAT.Pairs.TuplesStable`, `FinalStatements` (`kl-square`).
-Done means: the theorem, an example with a real nuisance that meets strong minimality, and UAT.md, README.md and the guide updated.
-Wanted with it: a counterexample, an embedder right for θ at size M and wrong at a larger N.
+### B22, a nuisance that training does not observe: one module was blocked, then the example
 
-## Then: random training (B14), without and with a nuisance
+PAIRS never reveals ψ to a head, neither in pretraining nor at size N; do not propose training on (θ, ψ). Statements: `Stats.Pairs.HiddenStatements`, for finitely many θ,
+any ψ and any law of it given θ. Result: E KL(p(θ | xs) ‖ q) ≤ (N H ζ)² + κ_N, ζ = C_J w / m, if 64 κ < c e² b.
 
-State it once for any bound that holds run by run, then apply it to `joined-final` *and* to B22, where both stages of training see θ only.
-H and λ of B22 belong to the model, so they are not random. In `joined-final` the excess losses κ (on pairs) and κ_N (at size N) are fixed numbers. After
-training they are random: they depend on the initial weights, the simulations and the order of the batches. Let ω ~ R be all of that,
-with R a law of mass 1. The trained tω, h and q, and so the divergence, depend on ω. To prove:
-- *High probability.* If E_R κ_N(ω) ≤ K_N, and κ(ω) ≤ κ off a set of R-mass v, then for every t > 0, off a set of mass at most
-  v + K_N/t: E KL(p ‖ q_ω) ≤ (N C_J 2η)² + t. This is `joined-final` at each ω and Markov's inequality.
-  If only E_R κ(ω) ≤ K is known, v ≤ K/κ, by Markov again.
-- *Mean.* If the hypotheses on pairs hold for almost every ω: E_R E KL(p ‖ q_ω) ≤ (N C_J 2η)² + K_N. On the bad set `joined-final` says
-  nothing, so a mean over all ω needs a bound there, as a hypothesis.
-C_J depends on ω through the box and the chains of tω: take one bound on it for all ω, as a hypothesis.
-Pitfall: ω ↦ E KL(p ‖ q_ω) must be measurable; assume it (a morphism to WQ), as `KLIs` does for the divergence.
-Work: statements first (`Stats.Pairs.RandomStatements`), then a Sonnet agent. Read `Stats.Pairs.FinalStatements`, `FinalRates`,
-`NetworkFinalStatements`, `SmallUniform`, and qbs's `QBS.Inference.WeakLaw` (`markov-ge`, `chebyshev`); UAT.md, "The goal".
-Done means: both theorems, each without a nuisance and with one that training does not observe, an example, and UAT.md, README.md and the guide updated.
+- The Sonnet agent was stopped in the middle of the proofs. Written: `HiddenLoss` (`set-loss`), `HiddenNear` (`head-near`), `HiddenMarginal`, `HiddenBound`,
+  `HiddenSums`, `HiddenHead`, `Hidden` (`near-loss`, `near-final`, `hidden-final`), and `src/UAT/Pairs/HiddenNearAlgebra`.
+- **Blocked: `HiddenHead.agda`** exhausts 1700M, and so `Hidden.agda`, which imports it, does too and has never checked. The culprit is the last lemma,
+  `head-close`. Without it the module passes in 18 s (1.2 GB). With the bound `between` replaced by a postulate it still fails, so the
+  cost is in applying `Surrogate.Log.logm-close`, not in `between`. Untried: make `everywhere` and `logm` abstract with full signatures; or prove `head-close` for one parameter,
+  over variables, in `HiddenMarginal`, and only apply it here.
+- `SmallPosterior.agda` (adds `log-evidence`) and `src/AgdaNN/Everything.agda` are changed for B22 and uncommitted.
+- `HiddenHead.agda` was restored from the agent's `build/scratch/HiddenHead.orig`; its bisection scripts (`build/scratch/bis*.py`)
+  overwrite the file with a version that has a postulate, so do not run them without restoring it.
+- Left after that: `HiddenExample` (Gaussian mean θψ, ψ ∈ {1, 2}, bounded data, θ₁ > 2θ₀; not started); list the modules in `Stats/EverythingTraining.agda`; the docs
+  (UAT.md, README.md, guide: links only); full checks at 1700M for the new modules; commit; push.
+- Done, for the same commit: the counterexample `UAT.Pairs.HiddenFail` (`possible`, `small`, `large`, `fills`), an embedder right for θ at sizes up to 2 and
+  wrong at 3. It checks (9 s) and is in `AgdaNN.Everything`, as is `HiddenNearAlgebra`.
+
+### B14, random training: proved but for one instantiation
+
+- Files `stats/Stats/Pairs/Random*.agda` (9): statements `RandomStatements`, `RandomFinalStatements`, `RandomHiddenStatements`, `RandomJoinedStatements`; proofs `Random`, `RandomFinal`,
+  `RandomJoined` (`joined-high-probability`, `joined-mean`), `RandomHidden`, `RandomExample`. The agent finished; each passed at 1700M.
+- Left: in `RandomHidden`, define `hidden-high-probability` and `hidden-mean` by passing `λ ω → hidden-final …` to the two `-from` lemmas, and change its header, which calls
+  `hidden-final` a hypothesis. Needs B22. Then list the modules in `EverythingTraining`, docs, full checks, commit, push.
+- `RandomJoined` and `RandomHidden` use 1720 MiB at 1700M, so add no imports to them. The bounds on the training losses are hypotheses: nothing says that training meets them.
+
+### Agents
+
+A Sonnet agent was started on 2026-12-28 on the B22 proofs, so the notes above on `HiddenHead`, `Hidden` and `HiddenExample` may be out of date: look at the files.
+B14's agent has finished. If the B22 agent is gone, the task for a new one is B22 from "Blocked" to `HiddenExample`:
+fix `HiddenHead`, check `Hidden`, write the example; it must not commit or change the statements. Check with
+`build/scratch/slot.sh Stats/Pairs/X.agda 1700M` (path from `stats/`; waits until at most one other agda runs).
+
+## Next step
+
+Land B22: `HiddenHead`, `Hidden` (`near-loss`, `near-final`, `hidden-final`) and `HiddenExample` check at 1700M; list the `Hidden*` modules in `Stats.EverythingTraining`;
+write the docs; run the full checks; look once at GitHub's results; commit and push. Then B14.
 
 ## After that
 
@@ -149,8 +159,8 @@ Done means: both theorems, each without a nuisance and with one that training do
 - One process loads every interface that a module imports, so a list of the whole of `stats/` outgrows the heap: `Stats.Everything` no longer
   passed at 1700M with B9. It is now three roots, checked and written to HTML by separate processes: `Stats.Everything` (exact theorems),
   `Stats.EverythingTraining` (approximation and training) and `Stats.Guide`. If one of them needs over 1700M, split it again.
-  `Stats.Guide` is at that limit: it passes at 1700M and fails at 1600M. It links to `Stats.Pairs.Rates` without importing it, as with that import it
-  failed at 1700M. Do the same for new modules, or split the guide into two pages; links need only that a root imports the module.
+  `Stats.Guide` links to the modules on training and `Almost*` without importing them, as it failed at 1700M with them (B23).
+  Do the same for new modules; links need only that a root imports the module.
 - `agda --library-file=$PWD/build/libraries +RTS -M2G -c -RTS FILE`, for stats/ from inside `stats/`;
   one process at a time, two at most (8 GB machine).
   Look at GitHub's workflow results once, just before a commit, and fix failures in it; do not poll after a push. `make $PWD/build/libraries` writes the file.
@@ -164,5 +174,9 @@ Done means: both theorems, each without a nuisance and with one that training do
   (`Stats.Pairs.SmallExamplePair`).
 - A hang can be a type error: between integrals of signed values, a `trans (sym e)` in the wrong direction made Agda unfold for minutes and
   reported nothing. Stub the body, then add the parts back under `timeout 100`.
+- `where` definitions without a type signature inside an `abstract` block can exhaust the heap; Agda only warns
+  (`MissingTypeSignatureForOpaque`). Write the signatures.
+- `check-each.py` skips unchanged modules in a copy of the repository too, since its keys leave out the checkout's path (2026-12-28; until then a
+  copy went through all of qbs, 20 min). So keep every `_build` when copying, `stats/_build` included, and delete only the interfaces to be rechecked.
 - `touch` does not force a recheck, as Agda compares contents. Delete that module's own `.agdai`, named
   exactly: a wildcard on `Converse*` also matches `UAT/Graph/Converse`.

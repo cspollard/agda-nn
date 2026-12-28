@@ -236,7 +236,8 @@ statement and its proof.
 | What it says | Theorem |
 |---|---|
 | If the head learns the posterior with the nuisance integrated out, one large enough training size still makes the pool determine the sum of a statistic at every size, if that statistic is minimal for this posterior. | [`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums) |
-| The same with the nuisance maximised over (the profile likelihood). | [`profile-sums`](Stats.Pairs.Profile.html#profile-sums) |
+| For that posterior too, the head need only be right for almost every training set, if it is continuous and the model keeps the nuisance under control. | [`almost-marginal-pairs`](Stats.Pairs.AlmostMarginalNull.html#almost-marginal-pairs) |
+| The same as the first line with the nuisance maximised over (the profile likelihood). | [`profile-sums`](Stats.Pairs.Profile.html#profile-sums) |
 | When the statistic is minimal: if the differences of the natural parameter span the whole space. | [`corollary-2-if`](Stats.Pairs.Minimal.html#corollary-2-if) |
 
 **More general forms**
@@ -342,11 +343,7 @@ enough if the head is continuous in the pooled embedding
   [`almost-one-prior-pairs`](Stats.Pairs.AlmostNull.html#almost-one-prior-pairs)
   for a head trained under one prior.
 
-```agda
-open import Stats.Pairs.AlmostStatements lem₁ using (HeadContinuous)
-open import Stats.Pairs.Almost lem₁ using (dense-head; dense-pairs)
-open import Stats.Pairs.AlmostNull lem₁ using (null-dense; almost-pairs; almost-one-prior-pairs)
-```
+With a nuisance the same holds: see [Nuisance parameters](#nuisance-parameters).
 
 **From the loss.** That the head is right almost everywhere need not be assumed. The training loss is,
 up to a constant, the mean KL divergence from the true posterior to the head's.
@@ -360,12 +357,6 @@ parameter.
   divergence is shown to be a measurable function of the data set.
 * [`PerfectExample`](Stats.Pairs.PerfectExample.html) meets all the hypotheses, with two parameters and a head and an embedder that
   are chosen exact. It does not show that training finds them.
-
-```agda
-open import Stats.Pairs.PerfectGibbs lem₁ using (kl-zero)
-open import Stats.Pairs.Perfect lem₁ using (perfect-right; perfect-head; perfect-pairs)
-open import Stats.Pairs.PerfectLaw lem₁ using (kl-measurable; law-support; law-pairs)
-```
 
 ## More outputs than data dimensions
 
@@ -474,6 +465,24 @@ minimal at `M` and the embedder is sufficient for the marginal posterior at
 statistic of the family, [`marginal-joint`](Stats.Pairs.Marginal.html#marginal-joint)
 says the embedder is even sufficient for `(θ , ψ)` at every size. The priors
 are a family `μs` that you choose.
+
+**Almost every training set is enough here too.** In practice one can only hope that the head is right for almost every
+simulated data set. [`almost-marginal-pairs`](Stats.Pairs.AlmostMarginalNull.html#almost-marginal-pairs) starts from that.
+
+* *Assumptions on training.* For almost every data set of size `M ≥ 2 m`, the head on `θ` alone gives the posterior of `θ`
+  with `ψ` integrated out, under each prior on two values of `θ`. The head is continuous in the pool, and the law of the
+  simulated data sets charges every neighbourhood.
+* *Assumptions on the embedder and the model.* Those of `marginal-joint` on the box, the connected data and the minimal statistic.
+  Also, the logarithm of the likelihood with `ψ` integrated out is continuous in the sum of the statistic.
+* *Conclusion.* The embedder is sufficient at every size, for `(θ , ψ)` and for `θ`. And the head is right for *every* data set of
+  size `M`, under every prior of `θ` ([`almost-marginal`](Stats.Pairs.AlmostMarginalNull.html#almost-marginal)).
+
+The new assumption, continuity, holds if for each `θ` the natural parameter is bounded in `ψ` and the integrated likelihood is
+positive and finite ([`bounded-continuous`](Stats.Pairs.AlmostMarginalBounded.html#bounded-continuous)). One prior that sees every
+`θ` can replace the priors on two values
+([`almost-one-prior-marginal-pairs`](Stats.Pairs.AlmostMarginalNull.html#almost-one-prior-marginal-pairs)).
+[AlmostMarginalExample](Stats.Pairs.AlmostMarginalExample.html) meets all hypotheses in a small model with two values each of `θ`
+and `ψ`; its embedder is the statistic itself.
 
 [`profile-sums`](Stats.Pairs.Profile.html#profile-sums) and
 [`profile-joint`](Stats.Pairs.Profile.html#profile-joint) are the same for the
@@ -833,13 +842,6 @@ bounded, and every datum must be joined to it, now in at most `J` steps.
 
 For these the head must be within `η` on **every** pair.
 
-```agda
-open import Stats.Pairs.TrainedStatements lem₁ using (TrainedHead)
-open import Stats.Pairs.TrainedHead lem₁ using (linear-head)
-open import Stats.Pairs.TrainedPairs lem₁ using (trained-pairs; in-box-pairs)
-open import Stats.Pairs.TrainedOptimal lem₁ using (near-optimal)
-```
-
 **More outputs than data dimensions.** Then the embeddings contain no box, but the
 sums of `m` of them may. [`trained-tuples`](Stats.Pairs.TuplesTrained.html#trained-tuples) asks for a head
 within `η` on every set of one size `M ≥ 2 m`
@@ -850,12 +852,6 @@ joined to the box in at most `J` steps. The conclusions are those of `trained-pa
 [`parabola-trained`](Stats.Pairs.TuplesExample.html#parabola-trained) is the case `x ↦ (x , x²)` on `[ −2 , 2 ]`, from
 sets of 4 or more: it applies to every log-likelihood whose ratios are bounded in `x`. There is one `J`
 for all of them, but the proof does not give its value in digits.
-
-```agda
-open import Stats.Pairs.TuplesTrainedStatements lem₁ using (TrainedAt)
-open import Stats.Pairs.TuplesTrained lem₁ using (trained-tuples)
-open import Stats.Pairs.TuplesExample lem₁ using (parabola-trained)
-```
 
 **On average.** Training makes an average small, over parameters from the prior
 and data from the simulator. Let the surrogate for one datum be
@@ -874,12 +870,6 @@ most `2 N (1 + I R) κ`, again if `r ≥ −1` for it. Here `κ` is the head's m
 the Fisher information of the law of the embedding, and `R` is its Poincaré
 constant. These enter through a hypothesis,
 [`Regular`](Stats.Pairs.AverageFreeStatements.html#Regular), that is not yet shown to hold for any law.
-
-```agda
-open import Stats.Pairs.AverageData lem₁ using (pool-posterior)
-open import Stats.Pairs.AverageKL lem₁ using (average-bound; per-datum-bound)
-open import Stats.Pairs.AverageFreeKLAffine lem₁ using (free-kl)
-```
 
 **From the training loss.** The loss used to train a posterior is, up to a constant,
 the mean KL divergence from the true posterior to the head's. Let `κ` bound that mean on
@@ -902,11 +892,6 @@ likelihood, and the theorem gives no way to estimate it from samples.
 [`LossExample`](Stats.Pairs.LossExample.html) meets the hypotheses, in a case where the data say
 nothing about `θ` and `κ = 0`.
 
-```agda
-open import Stats.Pairs.LossTheorem lem₁ using (loss-sizes; loss-finite)
-open import Stats.Pairs.LossKL lem₁ using (pair-kl)
-```
-
 **For a head of any form.** Let `θ` take finitely many values.
 [`small-loss`](Stats.Pairs.Small.html#small-loss) says: if `64 κ < c η² b`, the head is within `η` of the true
 log-likelihood ratio on *every* pair. Then
@@ -921,11 +906,6 @@ The step from a mean to every point is [`mean-to-uniform`](Stats.Pairs.SmallUnif
 measure and any function. [`SmallExample`](Stats.Pairs.SmallExample.html) meets the hypotheses with a loss that is not 0, but
 its head has the same error at all data, so it does not test that step.
 
-```agda
-open import Stats.Pairs.SmallUniform lem₁ using (mean-to-uniform)
-open import Stats.Pairs.Small lem₁ using (small-loss; small-loss-pairs; modulus-balls)
-```
-
 **What the embedder loses and what the head loses.** Take finitely many parameters. Let `p` be the true posterior, `r` the
 posterior given the pool, and `q` any head.
 [`split-law`](Stats.Pairs.Split.html#split-law) says
@@ -935,12 +915,6 @@ training of the head removes it. The second is 0 for `q = r`, so `r` is the best
 ([`nothing-lost`](Stats.Pairs.Split.html#nothing-lost)); [`loses`](Stats.Pairs.SplitExample.html#loses) is a small example where
 it is not. [`head-split`](Stats.Pairs.SplitModel.html#head-split) states it for a head whose weights are not normalised. That `r`
 exists is a hypothesis, [`PoolPosterior`](Stats.Pairs.SplitStatements.html#PoolPosterior).
-
-```agda
-open import Stats.Pairs.Split lem₁ using (split-law; best-head; unique; nothing-lost)
-open import Stats.Pairs.SplitModel lem₁ using (head-split)
-open import Stats.Pairs.SplitExample lem₁ using (loses)
-```
 
 **All of it in one bound.** This is theorem 4 above. Its general form,
 [`joined-final`](Stats.Pairs.FinalRates.html#joined-final), compares the training loss with the least that any given number of outputs

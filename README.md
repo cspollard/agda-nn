@@ -148,6 +148,9 @@ is sufficient at every size (`almost-pairs`). `Stats.Pairs.Perfect` starts from 
 training loss itself: if the mean KL divergence from the true posterior to the head's
 is 0 over simulated data sets of size M ≥ 2, the head is right for almost every one,
 so the same conclusion holds (`perfect-pairs`).
+`Stats.Pairs.AlmostMarginalNull` is `almost-pairs` with a nuisance integrated out that the head never sees
+(`almost-marginal-pairs`), if the marginal likelihood is continuous in the sum of the statistic; bounded natural
+parameters are enough for that (`bounded-continuous`).
 
 `Stats.Pairs.TrainedPairs` is an approximate form, for any finite log-likelihood.
 If some head is within η of the true log-likelihood ratios on every pair, then for
