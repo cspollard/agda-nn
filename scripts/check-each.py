@@ -15,8 +15,11 @@ hashes its source, the keys of its imports, the projects' .agda-lib
 files and the Agda command (without the path of the checkout) and version.
 File times play no part, so _build directories restored into a fresh checkout
 (CI) or copied with it still count.  The
-roots are never skipped, and Agda rechecks whatever its own hashes show
-to be stale, so a wrong skip costs memory, not soundness.
+roots are skipped like the rest.  To check a module again, remove its
+interface; to check everything again, remove the _build directories.
+
+Each module checked is printed with its time, and those that took over a
+minute are listed at the end (a warning: a busy machine is slower).
 
 The modules of stats/ and lib/qbs are checked from inside stats/, where
 Agda finds the library that sees qbs.  The modules of src/ and agda-reals have the same key
@@ -45,6 +48,7 @@ SOURCES = {TOP: TOP / "src",
 PROJECTS = list(SOURCES)
 BASE = PROJECTS[:2]
 IMPORT = re.compile(r"^\s*(?:open\s+)?import\s+([^\s;()]+)", re.M)
+LIMIT = 60  # seconds; see docs/STYLE.md
 SUFFIXES = (".agda", ".lagda.md")
 # The code blocks of a literate Markdown module; the rest is prose.
 BLOCK = re.compile(r"^[ \t]*```(?:agda)?[ \t]*\n(.*?)^[ \t]*```[ \t]*$|^[ \t]*```.*?^[ \t]*```[ \t]*$",
@@ -141,12 +145,12 @@ def main():
         visit(root)
     key = keys(agda)
     records = {p: load(p) for p in PROJECTS}
+    checked, slow = 0, []
     for src in order:
         rel = src.relative_to(TOP)
         project = project_of(src)
         name = str(src.relative_to(project))
-        if (src not in roots and records[project].get(name) == key[src]
-                and has_interface(src)):
+        if records[project].get(name) == key[src] and has_interface(src):
             continue
         start = time.time()
         code = subprocess.run(agda + [str(src)], capture_output=True, text=True,
@@ -155,9 +159,16 @@ def main():
             sys.stdout.write(code.stdout + code.stderr)
             print(f"FAILED: {rel}")
             sys.exit(code.returncode)
-        print(f"{time.time() - start:6.1f}s  {rel}", flush=True)
+        seconds = time.time() - start
+        print(f"{seconds:6.1f}s  {rel}", flush=True)
+        checked += 1
+        if seconds > LIMIT:
+            slow.append(f"{seconds:6.1f}s  {rel}")
         records[project][name] = key[src]
         save(project, records[project])
+    print(f"{checked} checked, {len(order) - checked} unchanged and skipped")
+    if slow:
+        print(f"WARNING: over {LIMIT} s:", *slow, sep="\n")
 
 
 main()

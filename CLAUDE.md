@@ -8,7 +8,7 @@ Key rules (details in STYLE.md):
 - No `with` clauses, no `rewrite`, no instance arguments, no postulates.
   Every module is `--without-K --safe`.
 - Type-checking stays within 2 GB of heap; every module checks in under 60 s
-  (`make profile`). Measure small inputs first, and run large jobs one at a time.
+  (`make check` and `make check-stats` skip unchanged modules and list slow ones). Measure small inputs first, and run large jobs one at a time.
 - Proofs are over abstract scalars; never use Agda floats for reals.
 - Import only the standard library, agda-reals' `Data.Real.*` and this library
   (`make layout`). Only `stats/`, a library of its own, may import qbs (`QBS.*`);

@@ -49,9 +49,12 @@ rules, cut down to what applies to this library.
   (`scripts/check-each.py`), because one process keeps the memory of
   every module it has checked; do the same rather than checking
   `AgdaNN.Everything` from cold.
-- **Every module must type-check in under 60 s.** Check with
-  `make profile`, which builds this library from scratch. Each time it
-  prints includes loading the module's dependencies.
+- **Every module must type-check in under 60 s.** `make check`
+  and `make check-stats` print the time of each module they check, loading
+  its dependencies included, and list those over the limit; time such a
+  module again alone, as a busy machine is slower. Unchanged modules are
+  skipped, so do not run `make profile` (this library from scratch) for a
+  change: it is for a new baseline, after a new Agda or new flags.
   On 2026-12-24 a cold check, agda-reals included, took 9 min and at most
   2.0 GB; the slowest module was `UAT.SetD` (15 s).
   Split a module that approaches the limit.
@@ -122,11 +125,10 @@ All of these must pass, and the results go in the commit message or
 in UAT.md:
 
 ```
-make check
+make check                   # what changed and what imports it; none over 60 s
 make docs-check              # links, module names, make targets, layout, upstream
 make test-harness            # the checks can fail
-make profile                 # every module < 60 s
-make check-stats             # if stats/, UAT.Pairs or a pin changed
+make check-stats             # the same for stats/ and qbs
 ```
 
 Then grep the changed Agda files for `with`, `rewrite`, `instance`,

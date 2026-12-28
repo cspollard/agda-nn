@@ -12,7 +12,7 @@ REALS := lib/agda-reals/agda-reals.agda-lib
 QBS := lib/qbs/qbs.agda-lib
 
 # Type-checking must fit in 2 GB of heap; each module should check in
-# under a minute (see `make profile`).
+# under a minute (check-each.py lists those that do not).
 AGDA := agda --library-file=$(LIBS) +RTS -M2G -c -RTS
 # One Agda process per module: a single process checking the tree from
 # cold keeps every module's memory and can exceed the cap.
@@ -62,7 +62,8 @@ html: $(LIBS) $(QBS)
 	python3 -I scripts/guide-links.py $(HTML)/index.html
 	rm $(HTML)/Stats.Guide.md
 
-# Per-module type-checking times, this library from scratch.
+# Per-module type-checking times, this library from scratch.  Only for a
+# new baseline: `make check` times each module that it checks.
 profile: $(LIBS)
 	rm -rf _build
 	$(CHECK) src/AgdaNN/Everything.agda -- $(AGDA)
@@ -85,6 +86,7 @@ test-harness:
 	python3 -I test/docs_check_test.py
 	python3 -I test/layout_test.py
 	python3 -I test/guide_links_test.py
+	python3 -I test/check_each_test.py
 
 clean:
 	rm -rf build _build stats/_build
