@@ -71,7 +71,8 @@ rules, cut down to what applies to this library.
 - **A new module** goes under `src/UAT/` or `src/Upstream/`, with an
   import in `src/AgdaNN/Everything.agda`; `make layout` reports one that
   is missing. A statement that needs qbs goes under `stats/Stats/`; put what
-  can be stated without it in `src/`.
+  can be stated without it in `src/`. Import it in `Stats.EverythingTraining` if it is
+  about approximation or training, else in `Stats.Everything`.
 - The versions are stdlib 2.3 and agda-reals as the pinned submodule
   `lib/agda-reals`. agda-categories must also be registered, because
   agda-reals' library file names it. They are found through the generated

@@ -100,6 +100,9 @@ import UAT.Pairs.RatioRestated
 import UAT.Pairs.RatioStable
 import UAT.Pairs.RatioStatements
 import UAT.Pairs.Sizes
+import UAT.Pairs.SmallArithmetic
+import UAT.Pairs.SmallSquare
+import UAT.Pairs.SmallStatements
 import UAT.Pairs.StableBox
 import UAT.Pairs.StableChain
 import UAT.Pairs.StableDefect

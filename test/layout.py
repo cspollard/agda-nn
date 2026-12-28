@@ -12,7 +12,9 @@ of modules is complete (`make layout`; seconds, no Agda).
   3. `AgdaNN.Everything` imports every other module.
   4. The modules of stats are `Stats.*`; they may also import qbs's
      `QBS.*` and each other.  Nothing in src may import either.
-  5. `Stats.Everything` imports every other module of stats.
+  5. `Stats.Everything` or `Stats.EverythingTraining` imports every other
+     module of stats, except the guide, whose page is written on its own:
+     no process may have to load the whole library.
 
 Usage: test/layout.py   (exit 1 on failure)
 """
@@ -29,7 +31,8 @@ STDLIB = {"Algebra", "Axiom", "Codata", "Data", "Effect", "Function",
 # What the modules under each prefix may import from this repository.
 OWN = {"UAT": {"UAT", "Upstream"}, "Upstream": {"Upstream"}}
 EVERYTHING = "AgdaNN.Everything"
-STATS_EVERYTHING = "Stats.Everything"
+STATS_LISTS = ("Stats.Everything", "Stats.EverythingTraining")
+STATS_GUIDE = "Stats.Guide"
 STATS_OWN = {"Stats", "UAT", "Upstream"}
 
 IMPORT = re.compile(r"(?<![^\s;(){}])import\s+([^\s;(){}]+)")
@@ -105,11 +108,13 @@ def stats_verdict(target, stats, own, reals):
     return verdict("UAT", target, {}, reals)
 
 
-def unlisted(everything, imports, where):
-    """What is missing from, or wrong in, a library's list of modules."""
-    listed = set(imports.get(everything, []))
-    return ([f"{everything} does not import {m}" for m in imports if m != everything and m not in listed]
-            + [f"{everything} imports {t}, which is not in {where}" for t in sorted(listed - set(imports))])
+def unlisted(lists, imports, where, alone=()):
+    """What is missing from, or wrong in, a library's lists of modules."""
+    listed = {t for e in lists for t in imports.get(e, [])}
+    return ([f"{' or '.join(lists)} does not import {m}"
+             for m in imports if m not in listed and m not in lists and m not in alone]
+            + [f"{e} imports {t}, which is not in {where}"
+               for e in lists for t in sorted(set(imports.get(e, [])) - set(imports))])
 
 
 def check(root):
@@ -140,8 +145,8 @@ def check(root):
                 errors.append(f"{mod} imports {t}: {why}")
     if stats:
         stats_imports = {m: imports_of(p) for m, p in stats.items()}
-        errors += unlisted(STATS_EVERYTHING, stats_imports, "stats")
-    return errors + unlisted(EVERYTHING, imports, "src")
+        errors += unlisted(STATS_LISTS, stats_imports, "stats", (STATS_GUIDE,))
+    return errors + unlisted((EVERYTHING,), imports, "src")
 
 
 def main():
@@ -153,7 +158,8 @@ def main():
         sys.exit(1)
     print(f"ok: the imports of {len(modules(root / 'src'))} modules, "
           f"all of them in {EVERYTHING}, "
-          f"and of {len(modules(root / 'stats'))} in stats, all in {STATS_EVERYTHING}")
+          f"and of {len(modules(root / 'stats'))} in stats, all in "
+          f"{' or '.join(STATS_LISTS)}")
 
 
 if __name__ == "__main__":

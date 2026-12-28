@@ -41,7 +41,9 @@ check-stats: $(LIBS) $(QBS)
 # The site, in build/html: the landing page docs/index.md, the guide
 # (stats/Stats/Guide.lagda.md), and every module as a clickable page.  The
 # modules are checked first, one process per module; then one process per
-# library writes its pages.
+# root writes the pages.  The statistical library has several roots, as one
+# process has no room for all of it.
+STATS_ROOTS := Stats/Everything.agda Stats/EverythingTraining.agda Stats/Guide.lagda.md
 PANDOC ?= pandoc
 HTML := $(CURDIR)/build/html
 PAGES := $(AGDA) --html --html-highlight=auto --html-dir=$(HTML)
@@ -49,10 +51,10 @@ RENDER := $(PANDOC) --standalone -f markdown -t html5 --css Agda.css --css guide
 
 html: $(LIBS) $(QBS)
 	@command -v $(PANDOC) >/dev/null || { echo "make html: pandoc not found (it renders the guide); install it or set PANDOC=..." >&2; exit 1; }
-	$(CHECK) src/AgdaNN/Everything.agda stats/Stats/Everything.agda -- $(AGDA)
+	$(CHECK) src/AgdaNN/Everything.agda $(STATS_ROOTS:%=stats/%) -- $(AGDA)
 	rm -rf $(HTML)
 	$(PAGES) src/AgdaNN/Everything.agda
-	cd stats && $(PAGES) Stats/Everything.agda
+	cd stats && for f in $(STATS_ROOTS); do $(PAGES) $$f || exit 1; done
 	$(RENDER) --metadata pagetitle="PAIRS in Agda" -o $(HTML)/Stats.Guide.html $(HTML)/Stats.Guide.md
 	$(RENDER) --metadata pagetitle="agda-nn" -o $(HTML)/index.html docs/index.md
 	cp scripts/guide.css $(HTML)/guide.css

@@ -171,6 +171,10 @@ the pool is within κ of the least possible on pairs, in the mean over simulatio
 same head with a corrected intercept has mean KL at most 4 (1 + C²) N κ at every N
 (`loss-sizes`). It asks that no parameter makes a datum more than C times as likely
 as another does, and that the head is within a factor e of the true posterior on every pair.
+`Stats.Pairs.Small` takes a head of any form, for finitely many parameters. If the mean KL
+on pairs is at most κ and 64 κ < c η² m, the head is within η of the truth on every pair,
+so `trained-pairs` applies (`small-loss`, `small-loss-pairs`). Here c is the least mass of a
+true posterior, and around each pair the error moves by at most η/2 on a set of mass m.
 
 `Stats.Pairs.PairsFail` shows that pairs can fail: the embedder (x, eˣ) is
 sufficient for a normal law with unknown mean and variance at sizes 1 and 2 and at
@@ -208,7 +212,7 @@ above. Register agda-reals once, at the commit pinned here.
 | `make check-stats` | Type-check the library `stats/` and the modules of qbs that it imports, in the same way. Not part of `make check`. From cold it takes about half an hour, much of it for qbs's modules |
 | `make html` | Write the site to `build/html/`: a landing page ([docs/index.md](docs/index.md)), the guide ([stats/Stats/Guide.lagda.md](stats/Stats/Guide.lagda.md)) and every module of both libraries as clickable HTML. Needs pandoc (`PANDOC=...`) |
 | `make profile` | Type-check this library from scratch with per-module times (each must be under 60 s) |
-| `make layout` | Check what the modules import (only the standard library, `Data.Real.*` and each other; in `stats/` also `QBS.*`), and that `AgdaNN.Everything` has those of `src/` all |
+| `make layout` | Check what the modules import (only the standard library, `Data.Real.*` and each other; in `stats/` also `QBS.*`), and that `AgdaNN.Everything` has those of `src/` all, and `Stats.Everything` with `Stats.EverythingTraining` those of `stats/` |
 | `make upstream` | Check UPSTREAM.md against `src/Upstream/`: the import rule, every staged lemma listed and every row defined, none already in agda-reals |
 | `make docs-check` | Links, module names and `make` targets in the documents, then `layout` and `upstream`; seconds, no Agda |
 | `make test-harness` | `layout`, `docs-check` and the site's links (`make html`) reject what they are there to find |

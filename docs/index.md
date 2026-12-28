@@ -20,6 +20,8 @@ In the pages of the modules every name links to its definition.
   of that theorem.
 - [Stats.Everything](Stats.Everything.html): the statistical library. Posteriors,
   nuisance parameters and PAIRS. It takes excluded middle as an argument.
+- [Stats.EverythingTraining](Stats.EverythingTraining.html): the rest of it. How well
+  PAIRS approximates, from errors on pairs and from the training loss.
 
 ## Documents
 

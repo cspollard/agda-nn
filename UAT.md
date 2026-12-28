@@ -577,7 +577,25 @@ here both follow from the loss. The model is an exponential family, as in the re
   head and the embedder are chosen exact, so this shows only that the hypotheses can be met together.
 
 The loss is the mean KL divergence, so it is the training loss less its least possible value. A trained network does not reach 0:
-that is B9.
+that is B9, next.
+
+**A small training loss on pairs gives every size (2026-12-27)** (`Stats.Pairs.SmallStatements`; proofs in `SmallUniform`,
+`SmallPosterior`, `Small`; the algebra in `UAT.Pairs.SmallStatements` and `SmallSquare`): step B9, for finitely many parameters and
+a head of any form. Let κ bound the mean of KL(true posterior ‖ head's) over pairs.
+- *From a mean to every point* (`mean-to-uniform`). Let P be any measure, f any function and w f² ≤ G almost everywhere, with
+  ∫ G dP ≤ K. If f stays within η/2 of v on a set of mass at least m, and 4 K < w η² m, then |v| ≤ η. No posteriors in it.
+- *The theorem* (`small-loss`). If 64 κ < c η² m, the head is within η of the true log-likelihood ratio on *every* pair, and so
+  (`small-loss-pairs`) `trained-pairs` bounds the KL divergence at every size N.
+- *Hypotheses.* Off a null set of pairs, every true posterior gives every θ mass at least c, and the log of its ratio to the
+  head's is at most 1. Around *every* pair there is a set of pairs of mass at least m on which the error moves by at most η/2 (`Balls`);
+  `modulus-balls` derives this from a modulus of continuity. P is any measure on pairs, meant to be the law of the simulated ones.
+- *Not assumed:* that the evidences exist (`evidence`) and that the loss is a measurable function (`kl-measurable`).
+- *Example* (`SmallExample`). The model of `PerfectExample`, with a head off by a small constant at one parameter. Its loss is not 0
+  (`loss-positive`), and `trained` gives η = 1. The error is the same at all data, so the sets of `Balls` are the whole space: this
+  shows that the hypotheses can be met with κ > 0, but step 3 is used in its trivial case only.
+
+Not proved: infinitely many parameters; `Balls` for a network, or in an example whose error varies with the data; that training
+reaches a given κ. The bound is not a rate: that needs m as a function of η.
 
 Still open: an example with a Gaussian in the plane with unknown mean and
 covariance (5 outputs, inputs of dimension 2, so m = 3 and sets of 6), and a
@@ -625,7 +643,7 @@ the embedder tω has k ≥ 1 outputs, and θ₀ is a fixed parameter.
 - `in-box-pairs`: if all embeddings lie in the box, ε = (2k − 1) δ.
 
 The hypotheses on pairs are uniform over all pairs and all θ. That is strong when
-Θ is unbounded, and a small average loss does not give it: that is B9. B11 needs only a mean square error.
+Θ is unbounded. For finitely many θ a small average loss gives it (`small-loss`, B9). B11 needs only a mean square error.
 
 **Approximate PAIRS for sets of size M ≥ 2m (2026-12-27): step B6.** For an embedder whose image contains no box,
 but whose sums of m embeddings do. Let ε = ((2k − 1) + J (4k − 1)) δ / m.
@@ -732,7 +750,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B8, B9a, B11a, B11b and B18 to B20 (but B20e) are done; B9 is next.
+   Steps B1 to B9, B9a, B11a, B11b and B18 to B20 (but B20e) are done; B12 is next.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -1003,7 +1021,7 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 | B6, done (`tuple-stable`, `trained-tuples`) | *Sets of size M ≥ 2m*, if only sums of m embeddings contain a box: B5 with the defect at size M, and ε divided by m | B4 on m-tuples, as in `UAT.Pairs.Tuples` | both |
 | B7, done (`near-optimal`) | *PAIRS is nearly optimal.* Let ε_k be the per-datum error of the best embedder with k outputs. It has δ₂ ≤ 8 ε_k. So an embedder whose defect on pairs is within η of the least possible is within (2k − 1)(8 ε_k + η) per datum, at every N | B5 | `stats/` |
 | B8, done (`perfect-pairs`, `kl-zero`) | *A perfect optimum of the loss*: E KL(true posterior ‖ head) = 0 gives the true posterior for almost all pairs, and by `almost-pairs` for all, if the head is continuous. Closes (A2) and (A4) of the paper | the equality case of Gibbs' inequality (qbs has `KL-nonneg` only); then `AlmostOnePriorPairs` | `stats/` |
-| B9 | *A small loss*: E KL ≤ κ on pairs gives a bound on δ₂. First for finitely many data (bins), each with probability ≥ p; then for Lipschitz log-likelihoods and heads | a lower bound of KL by squared log-odds, for bounded log-odds (Pinsker's inequality for two points); qbs has none | qbs, then `stats/` |
+| B9, done for finitely many θ (`small-loss`, `mean-to-uniform`) | *A small loss*: E KL ≤ κ on pairs with 64 κ < c η² m puts the head within η on every pair, so δ₂ ≤ 2η. c is the least posterior mass, m the mass of a set around each pair where the error moves by at most η/2 | a lower bound of KL by squared log-odds (`ratio-square`) | both |
 | B9a, done (`loss-sizes`, `pair-kl`) | *A small loss, linear heads*: if the excess loss on pairs of a head linear in the pool is κ, then at every N some head linear in the pool, with the same slope, has E KL ≤ 4 (1 + C²) N κ. For likelihoods with p_θ ≤ C p_θ′ and a head within a factor e of the true posterior on every pair (below) | B11a (`renormalised-bound`) | `stats/` |
 | B10 | *Rates*: B7 with ε_k from a grid in θ (87), networks (88) and histograms (96), in qbs's `plans/ExpFam.md` | B7 and those items | both |
 | B11a, done (`average-bound`) | *On average, linear heads*: mean square error κ of the log-likelihood on pairs gives E KL ≤ N κ/2 at every N. No box, and N in place of N² (the plan is below) | Gibbs' inequality, the joint measure and its powers (in qbs) | `stats/` |
@@ -1016,8 +1034,8 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
 libraries; it is done, as are B6, B7, B8, B11a, B11b and B18. So are B19 and B20, and B9a, which
-joins B11a to the training loss. Next B9, first for finitely many parameters (below), then B11c.
-Then B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
+joins B11a to the training loss, and B9 for finitely many parameters. Next B12, also for finitely many (below), then B11c.
+B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence.
 
@@ -1036,7 +1054,16 @@ the error of the linear head's log-likelihood for one datum. Expectations are ov
 
 Together: E KL ≤ N κ/2. The training loss on pairs sees r only up to a function of x,
 and the surrogate must be normalised; that a small loss gives such a surrogate is
-B9a, under its two hypotheses, and B9 in general.
+B9a, under its two hypotheses.
+
+**B12, by hand, for finitely many parameters** (2026-12-27; not proved in Agda). Let p(θ | xs) be the true posterior, T the pool, P the
+law of data sets of size N, and q(θ, z) and r(θ, z) two heads, functions of the pool, positive and with sum 1 over θ. Say that r is
+*the posterior given the pool* if E [p(θ | xs) g(T xs)] = E [r(θ, T xs) g(T xs)] for each θ and every g for which both sides are finite.
+1. log p/q = log p/r + log r/q at each θ and xs, so KL(p ‖ q) = KL(p ‖ r) + Σ_θ p(θ | xs) log (r/q)(θ, T xs).
+2. log (r/q)(θ, ·) is a function of the pool. Take it as g: the mean of the last sum is E Σ_θ r log (r/q) = E KL(r ‖ q).
+3. So E KL(p ‖ q) = E KL(p ‖ r) + E KL(r ‖ q) ≥ E KL(p ‖ r), by Gibbs' inequality: r is the best head.
+That r exists is a hypothesis: it is a conditional expectation, which qbs does not have. With tω sufficient the true posterior is a
+function of the pool, so r = p and the first term is 0.
 
 **B9a, by hand** (2026-12-27; proved in Agda with 4 for e, see below). From the loss on pairs to every size, for
 heads linear in the pool. Let q_θ(x) = exp(a(θ) + b(x) + ⟨w(θ), T x⟩) be positive weights, not normalised,
@@ -1058,7 +1085,7 @@ So a trained linear head need only have its intercept corrected to be good at ev
 fails for a Gaussian mean on the whole line, and holds on a bounded range of data and parameters. κ is the
 excess over the least possible loss, which is not observable.
 
-**B9, by hand** (2026-12-27; not proved in Agda). From a small loss on pairs, for any head, to the uniform error that `trained-pairs`
+**B9, by hand** (2026-12-27; proved in Agda, with weaker hypotheses: see the record of `small-loss` above). From a small loss on pairs, for any head, to the uniform error that `trained-pairs`
 needs. Let Θ be finite. Let λ(θ, xs) be the log of the ratio of the true posterior density to the head's at the pair xs, κ the mean of
 KL(true ‖ head) over simulated pairs, and assume |λ| ≤ 1 and that every true posterior gives every θ mass at least c > 0.
 1. *Loss to square.* As in B9a, E_θ|xs λ² ≤ 4 KL(xs). So |λ(θ, xs)|² ≤ 4 KL(xs) / c for each θ.

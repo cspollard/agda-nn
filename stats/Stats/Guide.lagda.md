@@ -88,6 +88,7 @@ open SignedOrderTotal lem₁ using (_<S_)
 | Is a nearly optimal embedder on pairs nearly optimal at every size? | [`near-optimal`](Stats.Pairs.TrainedOptimal.html#near-optimal) | [TrainedOptimal](Stats.Pairs.TrainedOptimal.html) |
 | What if the error is small only on average? | [`average-bound`](Stats.Pairs.AverageKL.html#average-bound) | [AverageKL](Stats.Pairs.AverageKL.html) |
 | What does a small training loss on pairs give? | [`loss-sizes`](Stats.Pairs.LossTheorem.html#loss-sizes) | [LossTheorem](Stats.Pairs.LossTheorem.html) |
+| The same, for a head of any form? | [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) | [Small](Stats.Pairs.Small.html) |
 | Can pairs fail? | [`not-sufficient`](Stats.Pairs.PairsFail.html#not-sufficient) | [PairsFail](Stats.Pairs.PairsFail.html) |
 | More embedder outputs than data dimensions? | [`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) | [Tuples](Stats.Pairs.Tuples.html) |
 | The same, when training is not perfect? | [`trained-tuples`](Stats.Pairs.TuplesTrained.html#trained-tuples) | [TuplesTrained](Stats.Pairs.TuplesTrained.html) |
@@ -746,6 +747,25 @@ open import Stats.Pairs.LossTheorem lem₁ using (loss-sizes; loss-finite)
 open import Stats.Pairs.LossKL lem₁ using (pair-kl)
 ```
 
+**For a head of any form.** Let `θ` take finitely many values.
+[`small-loss`](Stats.Pairs.Small.html#small-loss) says: if `64 κ < c η² m`, the head is within `η` of the true
+log-likelihood ratio on *every* pair. Then
+[`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) gives the bound of `trained-pairs` at every size. The hypotheses
+([`SmallLoss`](Stats.Pairs.SmallStatements.html#SmallLoss)):
+
+* at almost every pair, each `θ` has true posterior mass at least `c`, and that mass is at most `e` times the head's;
+* around every pair there is a set of pairs of mass at least `m` on which the error moves by at most `η/2`.
+  [`modulus-balls`](Stats.Pairs.Small.html#modulus-balls) derives this from a modulus of continuity.
+
+The step from a mean to every point is [`mean-to-uniform`](Stats.Pairs.SmallUniform.html#mean-to-uniform), which is about any
+measure and any function. [`SmallExample`](Stats.Pairs.SmallExample.html) meets the hypotheses with a loss that is not 0, but
+its head has the same error at all data, so it does not test that step.
+
+```agda
+open import Stats.Pairs.SmallUniform lem₁ using (mean-to-uniform)
+open import Stats.Pairs.Small lem₁ using (small-loss; small-loss-pairs; modulus-balls)
+```
+
 ## What is not proved
 
 * **"Only if" in Corollary 2 of the paper, for independent data**: that a finite
@@ -754,8 +774,9 @@ open import Stats.Pairs.LossKL lem₁ using (pair-kl)
 * **From the training loss to the posterior.** `trained-pairs` starts from a head
   that is close on every pair, and `average-bound` from a small mean square error of
   the log-likelihood. `loss-sizes` starts from the training loss, but only for heads
-  linear in the pool, under strong hypotheses, and `perfect-pairs` needs a loss of exactly 0
-  above its least value. For other heads, that a small loss gives either starting point is not proved.
+  linear in the pool, under strong hypotheses. `small-loss-pairs` takes any head, but needs finitely many
+  parameters, a loss that is small enough, and errors that vary slowly with the data. No example whose error
+  varies with the data has been worked out, and nothing is proved for infinitely many parameters.
 * **A law of the embedding that satisfies `Regular`**, such as a Gaussian. Until
   then `free-kl` is a conditional result.
 * **Minimality with a nuisance** is proved only for the Gaussian mean with

@@ -1,9 +1,12 @@
 {-# OPTIONS --without-K --safe #-}
 
--- Every module of the statistical library, for its pages (`make html`).
+-- The modules of the statistical library, for its pages (`make html`): the
+-- exact theorems.  Those about approximation and training are in
+-- Stats.EverythingTraining, and the guide is on its own.  One process loads
+-- all that a module imports, and the whole library does not fit in the heap
+-- that one process may use.
 module Stats.Everything where
 import Stats.Complete
-import Stats.Guide
 import Stats.Join
 import Stats.JoinExample
 import Stats.JoinStatements
@@ -17,24 +20,6 @@ import Stats.Pairs.Almost
 import Stats.Pairs.AlmostLimit
 import Stats.Pairs.AlmostNull
 import Stats.Pairs.AlmostStatements
-import Stats.Pairs.Approximate
-import Stats.Pairs.AverageAE
-import Stats.Pairs.AverageData
-import Stats.Pairs.AverageExp
-import Stats.Pairs.AverageFree
-import Stats.Pairs.AverageFreeAt
-import Stats.Pairs.AverageFreeBase
-import Stats.Pairs.AverageFreeKL
-import Stats.Pairs.AverageFreeKLAffine
-import Stats.Pairs.AverageFreeMoments
-import Stats.Pairs.AverageFreeOrder
-import Stats.Pairs.AverageFreePair
-import Stats.Pairs.AverageFreeStatements
-import Stats.Pairs.AverageKL
-import Stats.Pairs.AverageLemmas
-import Stats.Pairs.AverageLog
-import Stats.Pairs.AverageOne
-import Stats.Pairs.AverageStatements
 import Stats.Pairs.ConverseAlg
 import Stats.Pairs.ConverseExample
 import Stats.Pairs.ConverseFamily
@@ -60,18 +45,6 @@ import Stats.Pairs.GaussProfileSup
 import Stats.Pairs.GaussWeight
 import Stats.Pairs.KnownVariance
 import Stats.Pairs.Logistic
-import Stats.Pairs.LossAlg
-import Stats.Pairs.LossBase
-import Stats.Pairs.LossCentre
-import Stats.Pairs.LossExample
-import Stats.Pairs.LossKL
-import Stats.Pairs.LossMean
-import Stats.Pairs.LossNorm
-import Stats.Pairs.LossPairs
-import Stats.Pairs.LossSizes
-import Stats.Pairs.LossSquare
-import Stats.Pairs.LossStatements
-import Stats.Pairs.LossTheorem
 import Stats.Pairs.Marginal
 import Stats.Pairs.MarginalFamily
 import Stats.Pairs.MarginalStatements
@@ -85,11 +58,6 @@ import Stats.Pairs.PairsFail
 import Stats.Pairs.PairsFailArithmetic
 import Stats.Pairs.PairsFailPools
 import Stats.Pairs.Parabola
-import Stats.Pairs.Perfect
-import Stats.Pairs.PerfectExample
-import Stats.Pairs.PerfectGibbs
-import Stats.Pairs.PerfectLaw
-import Stats.Pairs.PerfectStatements
 import Stats.Pairs.Profile
 import Stats.Pairs.ProfileStatements
 import Stats.Pairs.ProperPriors
@@ -98,17 +66,7 @@ import Stats.Pairs.ReLU
 import Stats.Pairs.Shear
 import Stats.Pairs.SpanAlg
 import Stats.Pairs.Theorem
-import Stats.Pairs.TrainedCoefficients
-import Stats.Pairs.TrainedHead
-import Stats.Pairs.TrainedOptimal
-import Stats.Pairs.TrainedPairs
-import Stats.Pairs.TrainedStatements
-import Stats.Pairs.TrainedSufficient
 import Stats.Pairs.TupleStatements
 import Stats.Pairs.Tuples
-import Stats.Pairs.TuplesExample
-import Stats.Pairs.TuplesExampleBox
-import Stats.Pairs.TuplesTrained
-import Stats.Pairs.TuplesTrainedStatements
 import Stats.Pairs.Universal
 import Stats.Pairs.Unseen
