@@ -927,6 +927,15 @@ itself may have any number `k` of outputs, and that `k` is the one in `C`.
 first term is far larger than the true error. That training makes `κ` and `κN` small is not proved. Nor can they be read off from the
 usual cross-entropy loss, which also contains the unknown entropy of the true posterior; only differences between heads can.
 
+**With a nuisance that training does not observe.** Let one `ψ` be shared by the whole data set, and let no head see it, neither on small
+sets nor at size `N`. [`hidden-final`](Stats.Pairs.Hidden.html#hidden-final) bounds the mean KL divergence from the marginal posterior of `θ` to
+the head's by `(N H ζ)² + κN`, for finitely many `θ` and any law of `ψ`. Here `H` bounds the natural parameters, and `ζ = C w / m` is how far
+the statistic is from an affine function of the embedder. The new hypothesis is
+[`StrongMinimal`](Stats.Pairs.HiddenStatements.html#StrongMinimal): if two data sets of the training size have nearly the same marginal
+likelihood ratios of `θ`, their sums of the statistic are within `w`. Some such hypothesis is needed:
+[`HiddenFail`](UAT.Pairs.HiddenFail.html) has an embedder that is right for `θ` on up to 2 data and wrong on 3.
+[`HiddenExample`](Stats.Pairs.HiddenExample.html) meets all the hypotheses at every `N`, with the statistic as embedder and an exact head.
+
 ## What is not proved
 
 * **"Only if" in Corollary 2 of the paper, for independent data**: that a finite

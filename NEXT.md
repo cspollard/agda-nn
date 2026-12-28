@@ -54,7 +54,11 @@ Last written 2026-12-28.
 - On `main` since 2026-12-28: B23, Theorem 1 from almost every pair with a nuisance (`Stats.Pairs.AlmostMarginal*`, `AlmostWeights`: `almost-marginal-pairs`,
   `bounded-continuous`), 7 modules. UAT.md, README.md and the guide record it. `make check`, `make profile`, `make check-stats` and `make docs-check` passed
   in a copy without the B22 and B14 files, and the two roots and the heaviest new module at 1700M. With it, `check-each.py` skips unchanged modules in a copy too.
-- B22 and B14 are in progress and **uncommitted, all in the working tree of `main`**. See "Work in progress".
+- On `main` since 2026-12-28: B22, one bound at size N with a nuisance that training does not observe, for finitely many θ (`Stats.Pairs.Hidden*`: `near-loss`,
+  `near-final`, `hidden-final`; example `HiddenExample`; counterexample `UAT.Pairs.HiddenFail`), 16 modules. UAT.md, README.md and the guide record it.
+  With it, `make check` and `make check-stats` skip every unchanged module, roots included, and list those over 60 s;
+  `test/check_each_test.py` tests that. `make profile` is no longer a pre-commit check.
+- B14 is in progress and **uncommitted, in the working tree of `main`**. See "Work in progress".
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -69,15 +73,15 @@ that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 | Theorem 1 from almost every pair, continuous head | `almost-pairs` | `almost-marginal-pairs` | open | – |
 | Corollary 2 (⇒) | open, i.i.d. data only | false: `counterexample` | – | – |
 | Theorem 1 from a training loss of 0, continuous head | `perfect-pairs`, `law-pairs` | open | open | – |
-| Approximate, from a small training loss, any head, finitely many θ | `small-loss-pairs` | in progress: B22 | open | – |
+| Approximate, from a small training loss, any head, finitely many θ | `small-loss-pairs` | `set-loss`, `head-near` (ψ shared by the set, M ≥ 2m) | open | – |
 | Approximate form, uniform error on pairs | `trained-pairs`, `approximate-pairs` | open | open | – |
 | The same from sets of size M ≥ 2m | `trained-tuples`, `approximate-tuples` | open | open | – |
 | Average form, mean square error on pairs | `average-bound`, `free-kl` (law not exhibited) | open | open | – |
 | From the training loss, linear heads | `loss-sizes` (bounded likelihood ratios, head within a factor e) | open | open | – |
 | Error split into the embedder's and the head's, any N, finitely many θ | `split-law`, `best-head` | – | – | – |
 | Rates: (1 + m)ᵈ outputs, error L/(1 + m) | `grid-rates`, `histogram-rates`; networks `grid-net-rates`, `hat-net-rates` | – | – | – |
-| One bound at size N from the excess losses, finitely many θ | `joined-final`, `grid-final`, `grid-net-final` | in progress: B22 | open | – |
-| The same for random training | `joined-high-probability`, `joined-mean` (B14, uncommitted) | in progress: B14, needs B22 | open | – |
+| One bound at size N from the excess losses, finitely many θ | `joined-final`, `grid-final`, `grid-net-final` | `near-final`, `hidden-final` | open | – |
+| The same for random training | `joined-high-probability`, `joined-mean` (B14, uncommitted) | in progress: B14 | open | – |
 | Pairs fail for k > p | `not-sufficient` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
@@ -85,54 +89,28 @@ that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 
 The user's request, still open: "finish the current step, including committing, merging into main, and pushing; then proceed to the new
 intermediate step [B23] and then steps B22 and B14. Use a sonnet agent for implementations. Run full checks after each step and then commit on
-main and push if checks pass." B23 has landed; land B22, then B14, one commit each. Statements are written in the main session, proofs by a Sonnet agent.
+main and push if checks pass." B23 and B22 have landed; B14 is left, in a commit of its own. Statements are written in the main session, proofs by a Sonnet agent.
 `lit/` is the user's: leave it alone.
 
 ### Checks for one step only
 
-`make layout` wants every module of `stats/` in a root, so B22 is checked in a copy without the B14 files, or with those moved away. To make one: `cp -Rc` of the
+`make layout` wants every module of `stats/` in a root, so while B14 is not listed there, anything else is checked in a copy without its files. To make one: `cp -Rc` of the
 repository (keep every `_build`), delete `Random*` in `stats/Stats/Pairs/`, delete `build/libraries` and run `make $PWD/build/libraries`.
-From cold, `make check` takes 14 min, `make profile` 18 and `make check-stats` 82 (with another agda running). `make profile` deletes `_build`. `make html` is not a pre-commit check
-(the user, 2026-12-28).
-
-### B22, a nuisance that training does not observe: one module was blocked, then the example
-
-PAIRS never reveals ψ to a head, neither in pretraining nor at size N; do not propose training on (θ, ψ). Statements: `Stats.Pairs.HiddenStatements`, for finitely many θ,
-any ψ and any law of it given θ. Result: E KL(p(θ | xs) ‖ q) ≤ (N H ζ)² + κ_N, ζ = C_J w / m, if 64 κ < c e² b.
-
-- The Sonnet agent was stopped in the middle of the proofs. Written: `HiddenLoss` (`set-loss`), `HiddenNear` (`head-near`), `HiddenMarginal`, `HiddenBound`,
-  `HiddenSums`, `HiddenHead`, `Hidden` (`near-loss`, `near-final`, `hidden-final`), and `src/UAT/Pairs/HiddenNearAlgebra`.
-- **Blocked: `HiddenHead.agda`** exhausts 1700M, and so `Hidden.agda`, which imports it, does too and has never checked. The culprit is the last lemma,
-  `head-close`. Without it the module passes in 18 s (1.2 GB). With the bound `between` replaced by a postulate it still fails, so the
-  cost is in applying `Surrogate.Log.logm-close`, not in `between`. Untried: make `everywhere` and `logm` abstract with full signatures; or prove `head-close` for one parameter,
-  over variables, in `HiddenMarginal`, and only apply it here.
-- `SmallPosterior.agda` (adds `log-evidence`) and `src/AgdaNN/Everything.agda` are changed for B22 and uncommitted.
-- `HiddenHead.agda` was restored from the agent's `build/scratch/HiddenHead.orig`; its bisection scripts (`build/scratch/bis*.py`)
-  overwrite the file with a version that has a postulate, so do not run them without restoring it.
-- Left after that: `HiddenExample` (Gaussian mean θψ, ψ ∈ {1, 2}, bounded data, θ₁ > 2θ₀; not started); list the modules in `Stats/EverythingTraining.agda`; the docs
-  (UAT.md, README.md, guide: links only); full checks at 1700M for the new modules; commit; push.
-- Done, for the same commit: the counterexample `UAT.Pairs.HiddenFail` (`possible`, `small`, `large`, `fills`), an embedder right for θ at sizes up to 2 and
-  wrong at 3. It checks (9 s) and is in `AgdaNN.Everything`, as is `HiddenNearAlgebra`.
+From cold, `make check` takes 14 min and `make check-stats` 82 (with another agda running); normally only what changed is checked. Neither `make html` nor `make profile`
+(which deletes `_build`) is a pre-commit check (the user, 2026-12-28).
 
 ### B14, random training: proved but for one instantiation
 
-- Files `stats/Stats/Pairs/Random*.agda` (9): statements `RandomStatements`, `RandomFinalStatements`, `RandomHiddenStatements`, `RandomJoinedStatements`; proofs `Random`, `RandomFinal`,
-  `RandomJoined` (`joined-high-probability`, `joined-mean`), `RandomHidden`, `RandomExample`. The agent finished; each passed at 1700M.
-- Left: in `RandomHidden`, define `hidden-high-probability` and `hidden-mean` by passing `λ ω → hidden-final …` to the two `-from` lemmas, and change its header, which calls
-  `hidden-final` a hypothesis. Needs B22. Then list the modules in `EverythingTraining`, docs, full checks, commit, push.
+- Files `stats/Stats/Pairs/Random*.agda` (10): statements `RandomStatements`, `RandomFinalStatements`, `RandomHiddenStatements`, `RandomJoinedStatements`; proofs `Random`, `RandomFinal`,
+  `RandomJoined` (`joined-high-probability`, `joined-mean`), `RandomHidden`, `RandomExample`; and `RandomHiddenFinal`, which passes `hidden-final` to the two `-from`
+  lemmas of `RandomHidden` (`hidden-high-probability`, `hidden-mean`). All but the last passed at 1700M.
+- Left: check `RandomHiddenFinal` at 1700M; list the modules in `EverythingTraining`; docs (UAT.md, README.md, guide: links only); full checks; commit; push.
 - `RandomJoined` and `RandomHidden` use 1720 MiB at 1700M, so add no imports to them. The bounds on the training losses are hypotheses: nothing says that training meets them.
-
-### Agents
-
-A Sonnet agent was started on 2026-12-28 on the B22 proofs, so the notes above on `HiddenHead`, `Hidden` and `HiddenExample` may be out of date: look at the files.
-B14's agent has finished. If the B22 agent is gone, the task for a new one is B22 from "Blocked" to `HiddenExample`:
-fix `HiddenHead`, check `Hidden`, write the example; it must not commit or change the statements. Check with
-`build/scratch/slot.sh Stats/Pairs/X.agda 1700M` (path from `stats/`; waits until at most one other agda runs).
 
 ## Next step
 
-Land B22: `HiddenHead`, `Hidden` (`near-loss`, `near-final`, `hidden-final`) and `HiddenExample` check at 1700M; list the `Hidden*` modules in `Stats.EverythingTraining`;
-write the docs; run the full checks; look once at GitHub's results; commit and push. Then B14.
+Land B14: check `RandomHiddenFinal` with `build/scratch/slot.sh Stats/Pairs/RandomHiddenFinal.agda 1700M` (path from `stats/`; waits until at most one other agda runs),
+then the rest of the list above. Done when `make check`, `make check-stats`, `make docs-check` and `make test-harness` pass and it is on `main`.
 
 ## After that
 
@@ -167,6 +145,8 @@ write the docs; run the full checks; look once at GitHub's results; commit and p
 - Heap exhausted: often a written term compared with one out of an instantiated parameterised module.
   State a lemma over a variable inside that module (qbs `KL-value`), or make proofs `abstract`.
 - Look in the per-module logs (`_build/logs`) for failures of qbs's `make check`, not only its output.
+- An integral of logarithms that a parameterised module defines (`logm` in `HiddenMarginal`) should be `abstract` there: unfolding it
+  in `HiddenHead` exhausted the heap.
 - At the signed values of qbs, comparing terms with `1/[1+ m ]` in them can take minutes: prove such steps over
   an abstract field in `src/` first, as `tuple-transfer` in `UAT.Pairs.TuplesStable`.
 - A conversion between a name and its expansion at signed values (`κ` against `e *S exp 3`) can exhaust the heap. Make such
@@ -177,6 +157,6 @@ write the docs; run the full checks; look once at GitHub's results; commit and p
 - `where` definitions without a type signature inside an `abstract` block can exhaust the heap; Agda only warns
   (`MissingTypeSignatureForOpaque`). Write the signatures.
 - `check-each.py` skips unchanged modules in a copy of the repository too, since its keys leave out the checkout's path (2026-12-28; until then a
-  copy went through all of qbs, 20 min). So keep every `_build` when copying, `stats/_build` included, and delete only the interfaces to be rechecked.
+  copy went through all of qbs, 20 min), and roots like any other module. So keep every `_build` when copying, `stats/_build` included, and delete only the interfaces to be rechecked.
 - `touch` does not force a recheck, as Agda compares contents. Delete that module's own `.agdai`, named
   exactly: a wildcard on `Converse*` also matches `UAT/Graph/Converse`.

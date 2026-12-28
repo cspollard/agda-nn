@@ -198,7 +198,10 @@ loss on pairs be within κ of the least possible with (1 + n)ᵈ outputs, and le
 size N have an excess loss of κ_N. If 64 ((2L/(1 + n))² + κ) < c η² m, its mean KL
 divergence from the true posterior is at most (2 N C η)² + κ_N (`grid-final`,
 `joined-final`), with C, c, η, m and L as above. That training reaches a given κ is not proved.
-The bounds for imperfect training are for models with no nuisance; with one that training does not observe they are the next step.
+These bounds are for models with no nuisance. `Stats.Pairs.Hidden` has one for a nuisance ψ that is shared by the data set and
+never shown to a head: with a small loss on θ at size M ≥ 2m, the mean KL divergence from the marginal posterior is at most
+(N H ζ)² + κ_N (`hidden-final`). It assumes that the sum of the statistic is minimal at size M in a quantitative sense. Without some such
+hypothesis an embedder can be right for θ on up to 2 data and wrong on 3 (`UAT.Pairs.HiddenFail`).
 `Stats.Pairs.NetworkFinal` compares the loss with that of networks only (`grid-net-final`).
 
 `Stats.Join` goes from one training size to every size: a head exact at size N

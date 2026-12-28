@@ -90,6 +90,9 @@ import UAT.Pairs.FinalArithmetic
 import UAT.Pairs.FinalStatements
 import UAT.Pairs.Fold
 import UAT.Pairs.HatNet
+import UAT.Pairs.HiddenFail
+import UAT.Pairs.HiddenFailStatements
+import UAT.Pairs.HiddenNearAlgebra
 import UAT.Pairs.Jacobian
 import UAT.Pairs.Layers
 import UAT.Pairs.Network

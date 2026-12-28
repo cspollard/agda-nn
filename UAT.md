@@ -665,6 +665,26 @@ of data sets of size N, of mass 1, p the true posterior, r the posterior given t
 Not proved: that training reaches any κ or κ_N; that r exists (a hypothesis); infinitely many parameters; an example whose embedder
 loses something. The laws of the pairs and of the data sets need not be related, so nothing is gained if they are.
 
+**A nuisance that training does not observe (2026-12-28)** (`Stats.Pairs.HiddenStatements`; proofs in `HiddenLoss`, `HiddenNear`,
+`HiddenMarginal`, `HiddenBound`, `HiddenSums`, `HiddenHead`, `Hidden`, and the algebra in `UAT.Pairs.HiddenNearAlgebra`): step B22, for finitely many θ,
+any ψ and any law of ψ given θ. One ψ is shared by the whole data set; no head sees it, on small sets or at size N. The route is the one planned
+under "A nuisance that training does not observe" below.
+- *The bound* (`hidden-final`). Let the mean KL divergence from the marginal posterior to the head's be at most κ on sets of size M ≥ 2m, with
+  64 κ < c e² b. Let the sum of t be strongly minimal at M: if the marginal ratios of θ at two data sets are within 2e, each coordinate of the sums is within w.
+  Then, if Σⱼ |ηⱼ| ≤ H and the head used at size N has excess loss at most κ_N,
+    E KL(p(θ | xs) ‖ q) ≤ (N H ζ)² + κ_N, with ζ = C_J w / m and C_J the constant of B6.
+- *Its parts*: `set-loss` (a small loss puts the head within e of the marginal ratios on every set), `head-near` (then t is within ζ of an affine function
+  of tω), `near-loss` and `near-final` (from there to size N).
+- *Some such hypothesis is needed* (`UAT.Pairs.HiddenFail`): an embedder that is right for θ on sets of up to 2 data (`small`) and wrong on 3 (`large`), though its
+  values fill every box (`fills`). The two laws of ψ have the same first two moments and not the same third.
+- *Example* (`HiddenExample`; parts in `HiddenExampleModel`, `HiddenExampleMinimal`, `HiddenExampleBounds`, `HiddenExampleTraining`). Gaussian data with mean θψ, θ = 1 or 3,
+  ψ = 1 or 2, and the statistic min(x, 1), which is strongly minimal on pairs as 3 > 2 · 1. All the hypotheses hold at every N. The embedder is the
+  statistic itself and the head is exact (κ = 0), not trained, and the data sets are drawn from uniform laws, not from the model.
+- *Hypotheses, not results*: that training reaches κ and κ_N; that the posterior given the pool exists; strong minimality, except in the example.
+
+The modules take 14 to 50 s. `logm` in `HiddenMarginal` is abstract: otherwise Agda compares its values by unfolding the integrals, and
+`HiddenHead` runs out of heap.
+
 **Networks with a given number of outputs (2026-12-28)** (`Stats.Pairs.NetworkRatesStatements`, `NetworkFinalStatements`; proofs in
 `UAT.Pairs.HatNet`, `NetworkAlgebra`, `Stats.Pairs.NetworkGrid`, `NetworkHats`, `NetworkRates`, `NetworkFinal`): step B10 for networks, item
 88 of qbs's `plans/ExpFam.md`. The data lie in a box of Aᵖ, and h = 1/(1 + m).
@@ -836,7 +856,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B18 to B20 (but B20e) are done.
+   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B18 to B20 (but B20e), B22 and B23 are done.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -1044,7 +1064,7 @@ excess loss of the head at size N (B12).
 
 *With a nuisance ψ, PAIRS shows it to neither head* (Algorithm 1 of the paper: the losses of stage 1, the pretraining of the embedder, and of
 stage 3, the training of the head at size N, are functions of θ and the pool). So in all that follows p(θ | xs) is the marginal
-posterior, and R and R_N are excess losses on θ alone. What is proved so far (B1–B13) is for models with no nuisance; B22 is the step for the others.
+posterior, and R and R_N are excess losses on θ alone. B1–B13 are for models with no nuisance; B22 is the step for the others.
 
 For (a) the second term is 0, and the first is at most (Nε)², as the best head is
 no worse than the linear one of B5. If "best embedder" means least loss on pairs,
@@ -1072,13 +1092,14 @@ the simulated data and the order of the batches. In increasing strength:
 | B12, done for finitely many θ (`split-law`, `best-head`) | *The split* above; so p(θ given pool) is the best head, and its mean KL is at most that of any head | that p(θ given pool) exists: a hypothesis | both |
 | B13, done for finitely many θ (`joined-final`, `grid-final`) | *Final theorem, parametric*: excess losses at most κ on pairs and κ_N at size N give a bound at size N in terms of N, k, κ, κ_N. Both may be functions of the training effort n | B5, B9, B12; B10 for the dependence on k | `stats/` |
 | B23, done (`almost-marginal-pairs`, `bounded-continuous`) | *Theorem 1 from almost every pair, with a nuisance*: a head that is continuous in the pool and gives the marginal posterior of θ for almost every data set of size M gives it for every one, and so sufficiency at every N. Asked for by the user on 2026-12-28, before B22; the paper assumes no more than "almost every" (A4) | `almost-pairs`, `marginal-sums`; the marginal likelihood continuous in the sum of t, which holds if the natural parameters are bounded in ψ | `stats/` |
-| B22, next | *A nuisance that training does not observe*: B13 when ψ is shared by the whole data set and the loss sees θ only (below) | B6, B9, B12, B13; a quantitative form of minimality, as a hypothesis | both |
+| B22, done for finitely many θ (`hidden-final`) | *A nuisance that training does not observe*: B13 when ψ is shared by the whole data set and the loss sees θ only (below) | B6, B9, B12, B13; a quantitative form of minimality, as a hypothesis | both |
 | B14 | *The same for random training*: mean, and high probability, both without a nuisance (B13) and with one that training does not observe (B22). State it once, for any bound that holds run by run, and apply it to both | B13, B22; Markov's and Chebyshev's inequalities | `stats/` |
 | B15 | *Convergence for a linear head* on a frozen embedder: mean and variance of the excess loss under stochastic gradient descent, by its recursion | convexity of the log-partition function in the weights; conditional expectations along the run | qbs, or a library of its own |
 | B16 | *Convergence with the embedder trained too*, under a Polyak–Łojasiewicz inequality or for very wide networks | B15; gradients of the networks | open, long term |
 | B17 | *Profile likelihood ratios*: (a) and (b) for them. A bound e on the log-likelihoods, uniform in (θ, ψ), gives 2e for the ratios. The split is one for posteriors, so another loss is needed, e.g. a classifier's | B5; `Stats.Pairs.Profile`; a bound that is uniform and not only on average | `stats/` |
 
-**A nuisance that training does not observe** (B22; asked for by the user on 2026-12-28; by hand, a plan and not a result).
+**A nuisance that training does not observe** (B22; asked for by the user on 2026-12-28; the plan, now carried out: see
+"A nuisance that training does not observe (2026-12-28)" above. The easier first case below was not needed).
 Let ψ be *global*: one ψ for all the data of a set. The simulator draws (θ, ψ) and then the data, but training sees only θ and the
 data. The loss −log q(θ | pool) then has as its target the marginal posterior p(θ | xs), with ψ integrated out under the
 simulator's prior. This is so in both stages: when the embedder is pretrained at size M and when the head q is trained at the final size N.
@@ -1111,8 +1132,7 @@ h · exp(⟨η′(θ), S⟩ − A′(θ)), with the same η′ at every N (`Marg
 coefficients of the spanning, step 5 needs no integral, and H bounds η′. But the hypothesis is strong: `counterexample` has a minimal sum
 and no such family.
 
-Also wanted: an example that meets strong minimality with a real nuisance; and a counterexample, an embedder that is right for θ at size M and
-wrong at a larger N, to show that some such hypothesis is needed. Not covered: a t for which no family is known (as `Stats.NuisanceSettled`
+The example with a real nuisance and the counterexample are done (above). Not covered: a t for which no family is known (as `Stats.NuisanceSettled`
 does for the exact theorem), and profiles (B17), whose training needs another loss.
 
 Two points to settle early. B9 turns an *average* loss into a *uniform* defect, and
@@ -1161,7 +1181,7 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
 libraries; it is done, as are B6, B7, B8, B11a, B11b and B18. So are B19 and B20, and B9a, which
-joins B11a to the training loss, and B9, B12 and B13 for finitely many parameters, and B10. So is B23. Next is B22, then B14, which must cover B22 too.
+joins B11a to the training loss, and B9, B12 and B13 for finitely many parameters, and B10. So are B23 and B22. Next is B14, which must cover B22 too.
 B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence.

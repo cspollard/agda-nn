@@ -8,6 +8,7 @@
 --                  the logarithm of Σ e^{a}
 --   kl-measurable  KL (true posterior ‖ head's posterior) is a measurable
 --                  function on the space of pairs
+--   log-evidence   the same with no model (used by Stats.Pairs.HiddenLoss)
 --   klOf-mean      klOf is the mean it abbreviates, as an equation to
 --                  substitute with (used by SmallExamplePair)
 --
@@ -144,6 +145,9 @@ private
     e≃ : expS u ≃ z
     e≃ = mk≃ 0# Is-0 (+-cong (+-cong (exp-log (pos z) pz (pos-fin z)) nz) refl)
 
+log-evidence : ∀ {n} (a : Fin n → Sg) → Fin n → Σ[ u ∈ Sg ] Normalises a u
+log-evidence a i₀ = _ , log-normalises a (sumᶠ (λ i → expS (a i))) refl-S (sum-positive a i₀) (neg-sum a)
+
 module _ {δ} {Θ : QBS S} {D : Set δ} (s : D → SgT Θ) (fin′ : ∀ x → FinT (s x))
          (d′ : ℕ) (tω : D → Vec (suc d′)) (θ₀ : Pt Θ)
          (h : Vec (suc d′) → SgT Θ) (hfin : ∀ z → FinT (h z))
@@ -158,7 +162,7 @@ module _ {δ} {Θ : QBS S} {D : Set δ} (s : D → SgT Θ) (fin′ : ∀ x → F
     klOf-mean x₁ x₂ u v = Eq.refl
 
   evidence : Evidence s fin′ d′ tω θ₀ h hfin θs α
-  evidence a i₀ = _ , log-normalises a (sumᶠ (λ i → expS (a i))) refl-S (sum-positive a i₀) (neg-sum a)
+  evidence = log-evidence
 
   module _ (𝒳 : QBS S) (x₁ x₂ : Pt 𝒳 → D)
            (Aᵗ Bᵗ : Fin n → SgT 𝒳) (finA : ∀ i → FinT (Aᵗ i)) (finB : ∀ i → FinT (Bᵗ i)) where
