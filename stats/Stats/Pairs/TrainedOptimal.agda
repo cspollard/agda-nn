@@ -107,21 +107,15 @@ module _ {δ} {Θ : QBS S} {D : Set δ} (s : D → SgT Θ) (fin : ∀ x → FinT
   ----------------------------------------------------------------------
   -- Statements
 
-  -- PairsDefect of TrainedStatements, for an embedder with any number of
-  -- outputs.  At k = 1 + d′ it is that definition.
-  PairsDefectOf : ∀ {k} → (D → Vec k) → Sg → Set (δ ⊔ˡ lsuc 0ℓ)
-  PairsDefectOf {k} T η =
-    ∀ θ → Defect k (λ x → ext (T x)) (λ x → at s fin x θ +S (-S at s fin x θ₀)) 2 η
-
   SeparatedPairs : Set (δ ⊔ˡ lsuc 0ℓ)
   SeparatedPairs = ∀ {k} (T* : D → Vec k) (a : SgT Θ) (w : Fin k → SgT Θ) (fa : FinT a) (fw : FinTs w)
-    (b : D → Sg) (ε : Sg) → Separated s fin w a fw fa T* b ε → PairsDefectOf T* (fromℕ 8 *S ε)
+    (b : D → Sg) (ε : Sg) → Separated s fin w a fw fa T* b ε → PairsDefectOf s fin θ₀ T* (fromℕ 8 *S ε)
 
   NearOptimal : Set (δ ⊔ˡ lsuc 0ℓ)
   NearOptimal = ∀ {k} (T* : D → Vec k) (a : SgT Θ) (w : Fin k → SgT Θ) (fa : FinT a) (fw : FinTs w)
     (b : D → Sg) (ε : Sg) → Separated s fin w a fw fa T* b ε →
     (d′ : ℕ) (tω : D → Vec (suc d′)) (η : Sg) →
-    (∀ δ₂ → PairsDefectOf T* δ₂ → PairsDefect s fin d′ tω θ₀ (δ₂ +S η)) →
+    (∀ δ₂ → PairsDefectOf s fin θ₀ T* δ₂ → PairsDefect s fin d′ tω θ₀ (δ₂ +S η)) →
     (l u : Point) (box : Box s fin d′ tω θ₀ l u) →
     (joined : JoinedToBox (suc d′) (tωᴾ s fin d′ tω θ₀) l u) →
     ∀ J → Short s fin d′ tω θ₀ l u box joined J →

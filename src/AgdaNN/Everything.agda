@@ -85,10 +85,15 @@ import UAT.Pairs.Affine
 import UAT.Pairs.Bias
 import UAT.Pairs.Connected
 import UAT.Pairs.Embedder
+import UAT.Pairs.FinalAlgebra
+import UAT.Pairs.FinalArithmetic
+import UAT.Pairs.FinalStatements
 import UAT.Pairs.Fold
+import UAT.Pairs.HatNet
 import UAT.Pairs.Jacobian
 import UAT.Pairs.Layers
 import UAT.Pairs.Network
+import UAT.Pairs.NetworkAlgebra
 import UAT.Pairs.Newton
 import UAT.Pairs.Onto
 import UAT.Pairs.Pooled

@@ -52,7 +52,6 @@ open import UAT.Base F L′ using (Point)
 open import UAT.Pairs.Connected F L′ using (JoinedToBox)
 
 open import Stats.Pairs.TrainedStatements lem₁
-open import Stats.Pairs.TrainedOptimal lem₁ using (PairsDefectOf)
 
 module _ {δ} {Θ : QBS S} {D : Set δ} (s : D → SgT Θ) (fin : ∀ x → FinT (s x)) (θ₀ : QBS.∣_∣ Θ) where
 

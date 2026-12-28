@@ -320,7 +320,7 @@ Fisher and Neyman (qbs's `SufficientEverySense`).
 - *No N for all* (`not-enough`, `Stats.JoinExample`): for every N there are three
   kinds of data, an embedding into ℕ and a two-point parameter with a posterior
   exact at N and an embedding that is not sufficient at N + 1.
-- A head for θ alone is not covered: see qbs's `Inference/Heads`, which needs
+- A head for θ alone is not covered, and that is what PAIRS trains if there is a nuisance ψ: see `Stats.Pairs.Marginal` below, and qbs's `Inference/Heads`, which needs
   all sizes from some size on, and joined points.
 
 **The PAIRS theorem (2026-12-25), in the library `stats/`.**
@@ -614,7 +614,7 @@ posterior given the data, r the posterior given the pool and q any head, a posit
   mean divergence. It is degenerate: the pool is one point, so a head is one pair of numbers.
 
 **Rates in the number of outputs (2026-12-27)** (`Stats.Pairs.RatesStatements`, proofs in `Stats.Pairs.Rates`; the grid is qbs's
-`Inference/Grid`, items 87 and 96 of its `plans/ExpFam.md`): step B10, but for networks. Let h = 1/(1 + m) and k = (1 + m)ᵈ.
+`Inference/Grid`, items 87 and 96 of its `plans/ExpFam.md`): step B10; for networks see below. Let h = 1/(1 + m) and k = (1 + m)ᵈ.
 - *The parameters* (`grid-rates`). Let θ have d measurable coordinates in [0, 1], and let s be L-Lipschitz in them, in the sup norm, for
   all data. The log-likelihoods at one parameter in each cell of a grid are an embedder with k outputs and error L h for each datum.
 - *The data* (`histogram-rates`). Let x have d coordinates in [0, 1], and s be L-Lipschitz in them, for all θ. The indicators of the
@@ -624,8 +624,45 @@ posterior given the data, r the posterior given the pool and q any head, a posit
 - *How good.* The error is L k^{−1/d}, with d the smaller of the two dimensions if both apply. It is slow for large d. As KL ≤ (N ε)²,
   a fixed KL needs h of order 1/(N L). `fine-enough` of qbs: L h is below any ε > 0 for some m.
 
-Not proved: `NearBest` for a trained network, or that a network with k outputs comes near the grid's embedder (item 88); better rates
+Not proved: `NearBest` for a trained network; better rates
 for smoother s; a lower bound on k. `NearBest` compares with *all* maps D → Aᵏ, measurable or not. tω itself may have any number of outputs.
+
+**One bound at size N (2026-12-28)** (`UAT.Pairs.FinalStatements`, `Stats.Pairs.FinalStatements`; proofs in `UAT.Pairs.FinalAlgebra`,
+`Stats.Pairs.FinalMean`, `Final`, `FinalRates`): step B13, for finitely many parameters. It joins B5, B9, B10 and B12. Let P be the law
+of data sets of size N, of mass 1, p the true posterior, r the posterior given the pool, and q any head with E KL(r ‖ q) ≤ κ_N.
+- *From the embedder* (`separated-final`). If s is within ε per datum of a function linear in tω, then E KL(p ‖ q) ≤ (N ε)² + κ_N.
+- *After training on pairs*, with C_J the constant of `trained-pairs`. ε = C_J δ for a defect δ (`defect-final`); C_J 2η for a head
+  within η on every pair (`trained-final`), so also for a mean loss κ with 64 κ < c η² m (`loss-final`); and C_J (8ε + η) for an
+  embedder within η of the best with k outputs, if k outputs allow ε (`near-best-final`).
+- *The loss and the number of outputs together* (`joined-final`). k outputs with an error ε per datum allow a loss of (2ε)² on every
+  pair (`least-loss`). So if the training loss is within κ of every loss that k outputs allow, and 64 ((2ε)² + κ) < c η² m, then
+  E KL(p ‖ q) ≤ (N C_J 2η)² + κ_N. With k = (1 + m)ᵈ, ε = L/(1 + m) (`grid-final`, `histogram-final`).
+- *The new lemma* (`kl-square`). If two log-weights on a finite set differ by at most e, up to a constant, the KL divergence of their
+  posteriors is at most e². It replaces the step from measures to finite sums that the plan expected to be hard.
+- *Example* (`FinalExample`, `error-bound`). All the hypotheses of `grid-final` hold together, at every N, with N independent data. Its
+  embedder is sufficient, so the whole error is the head's, κ_N, and the first term is far above the truth. The heads are chosen, not
+  trained, and the grid only serves to make ε small.
+
+Not proved: that training reaches any κ or κ_N; that r exists (a hypothesis); infinitely many parameters; an example whose embedder
+loses something. The laws of the pairs and of the data sets need not be related, so nothing is gained if they are.
+
+**Networks with a given number of outputs (2026-12-28)** (`Stats.Pairs.NetworkRatesStatements`, `NetworkFinalStatements`; proofs in
+`UAT.Pairs.HatNet`, `NetworkAlgebra`, `Stats.Pairs.NetworkGrid`, `NetworkHats`, `NetworkRates`, `NetworkFinal`): step B10 for networks, item
+88 of qbs's `plans/ExpFam.md`. The data lie in a box of Aᵖ, and h = 1/(1 + m).
+- *Any activation* (`grid-network`) that is uniformly continuous on every interval and not a polynomial. Let s be L-Lipschitz in d
+  coordinates in [0, 1] of the parameter, and uniformly continuous in the datum at each θ. Then for any depth ≥ 1 and every n
+  some network with (1 + m)ᵈ outputs has error L h + 1/(1 + n) per datum. The weights are the indicators of the cells of θ, so
+  the errors of the outputs do not add up.
+- *ReLU* (`hat-network`). Let the data lie in [0, 1]ᵖ and s be L-Lipschitz in them. A network of depth 1 + p, whose (2 + m)ᵖ outputs
+  are exactly the hat functions of a grid, has error L h.
+- *PAIRS* (`grid-net-rates`, `hat-net-rates`). If the defect of tω on pairs is within η of that of every *network* with that depth and
+  number of outputs, the bounds of `grid-rates` hold: `chainEps J (8 L h + η)`, at every N. The 1/(1 + n) is gone in the limit.
+- *At size N* (`grid-net-final`, `hat-net-final`): `grid-final` with the training loss compared with that of networks only. This is a
+  weaker hypothesis than before, and the one that training could meet.
+- *Example* (`NetworkRatesExample`). Data in [0, 1], two parameters, s = 0 or x: the hypotheses of `hat-network` hold. It is not a normalised
+  likelihood, and one output would do. The hypotheses of the other theorems are not shown to hold together for a network.
+
+Not proved: any bound on the width; a lower bound on k; better rates for smoother s.
 
 Still open: an example with a Gaussian in the plane with unknown mean and
 covariance (5 outputs, inputs of dimension 2, so m = 3 and sets of 6), and a
@@ -780,16 +817,14 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B10, B9a, B11a, B11b, B12, and B18 to B20 (but B20e) are done; B13 is next.
+   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B18 to B20 (but B20e) are done.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
-   smoothness of the log-likelihood in the parameters (item 88 of plan 07 in
-   qbs, `plans/ExpFam.md`). qbs has the bound for any embedding
-   (`QBS.Inference.EmbeddingSize`: KL at most (N ε)² if k points cover the
-   parameters to within ε); an explicit k from a grid is next there (item 87).
-   Then here: a deep set with k outputs, by `Stats.Pairs.Universal` applied to
-   that embedding. It needs a new pin of qbs.
+   smoothness of the log-likelihood in the parameters or in the data: done on
+   2026-12-28 as an upper bound, for networks of unbounded width
+   (`grid-network`, `hat-network`). Open: a bound on the width, a lower bound on
+   k, and better rates for smoother log-likelihoods.
    (f) *A nuisance integrated out* (item 91): done on 2026-12-26
    (`Stats.Pairs.Marginal`, `Stats.Pairs.GaussNuisance`; above). Minimality of
    the statistic for the marginal posterior is a hypothesis, at one size; it is
@@ -988,6 +1023,10 @@ sets of size N,
 The first term is what the embedder loses, whatever the head; the second is the
 excess loss of the head at size N (B12).
 
+*With a nuisance ψ, PAIRS shows it to neither head* (Algorithm 1 of the paper: the losses of stage 1, the pretraining of the embedder, and of
+stage 3, the training of the head at size N, are functions of θ and the pool). So in all that follows p(θ | xs) is the marginal
+posterior, and R and R_N are excess losses on θ alone. What is proved so far (B1–B13) is for models with no nuisance; B22 is the step for the others.
+
 For (a) the second term is 0, and the first is at most (Nε)², as the best head is
 no worse than the linear one of B5. If "best embedder" means least loss on pairs,
 ε comes from that least loss by B9, and the least loss is at most of order ε_k²
@@ -1012,11 +1051,50 @@ the simulated data and the order of the batches. In increasing strength:
 | Step | Theorem | Needs | Where |
 |---|---|---|---|
 | B12, done for finitely many θ (`split-law`, `best-head`) | *The split* above; so p(θ given pool) is the best head, and its mean KL is at most that of any head | that p(θ given pool) exists: a hypothesis | both |
-| B13 | *Final theorem, parametric*: excess losses at most r(n) on pairs and r_N(n) at size N give a bound at size N in terms of N, k, n | B5, B9, B12; B10 for the dependence on k | `stats/` |
-| B14 | *The same for random training*: mean, and high probability | B13; Markov's and Chebyshev's inequalities | `stats/` |
+| B13, done for finitely many θ (`joined-final`, `grid-final`) | *Final theorem, parametric*: excess losses at most κ on pairs and κ_N at size N give a bound at size N in terms of N, k, κ, κ_N. Both may be functions of the training effort n | B5, B9, B12; B10 for the dependence on k | `stats/` |
+| B23, next | *Theorem 1 from almost every pair, with a nuisance*: a head that is continuous in the pool and gives the marginal posterior of θ for almost every data set of size M gives it for every one, and so sufficiency at every N. Asked for by the user on 2026-12-28, before B22; the paper assumes no more than "almost every" (A4) | `almost-pairs`, `marginal-sums`; the marginal likelihood continuous in the sum of t, which holds if the natural parameters are bounded in ψ | `stats/` |
+| B22, after B23 | *A nuisance that training does not observe*: B13 when ψ is shared by the whole data set and the loss sees θ only (below) | B6, B9, B12, B13; a quantitative form of minimality, as a hypothesis | both |
+| B14 | *The same for random training*: mean, and high probability, both without a nuisance (B13) and with one that training does not observe (B22). State it once, for any bound that holds run by run, and apply it to both | B13, B22; Markov's and Chebyshev's inequalities | `stats/` |
 | B15 | *Convergence for a linear head* on a frozen embedder: mean and variance of the excess loss under stochastic gradient descent, by its recursion | convexity of the log-partition function in the weights; conditional expectations along the run | qbs, or a library of its own |
 | B16 | *Convergence with the embedder trained too*, under a Polyak–Łojasiewicz inequality or for very wide networks | B15; gradients of the networks | open, long term |
 | B17 | *Profile likelihood ratios*: (a) and (b) for them. A bound e on the log-likelihoods, uniform in (θ, ψ), gives 2e for the ratios. The split is one for posteriors, so another loss is needed, e.g. a classifier's | B5; `Stats.Pairs.Profile`; a bound that is uniform and not only on average | `stats/` |
+
+**A nuisance that training does not observe** (B22; asked for by the user on 2026-12-28; by hand, a plan and not a result).
+Let ψ be *global*: one ψ for all the data of a set. The simulator draws (θ, ψ) and then the data, but training sees only θ and the
+data. The loss −log q(θ | pool) then has as its target the marginal posterior p(θ | xs), with ψ integrated out under the
+simulator's prior. This is so in both stages: when the embedder is pretrained at size M and when the head q is trained at the final size N.
+That small training sets are enough is *not* obvious here:
+- The marginal likelihood of M data does not split into a term for each datum. So B5, B6, B9 and B13, which start from s(θ, x),
+  do not apply to it. Taking (θ, ψ) as the parameter does not help: it needs a head trained on ψ too.
+- A few data may say little about ψ, and more data more. Then an embedder can be nearly right for θ at size M and still drop
+  what θ needs at size N, by way of ψ. The exact theorem (`marginal-sums`) excludes this by a hypothesis, that the statistic is
+  *minimal* at size M. The approximate one needs a quantitative form of it.
+
+The model: a family exp(⟨η(θ, ψ), t(x)⟩ − A(θ, ψ)), Σⱼ |ηⱼ| ≤ H, finitely many θ (and at first finitely many ψ), and a fixed prior
+of ψ given θ. S is the sum of t over a data set, and ℓ_M(θ, S) the log of the marginal likelihood at size M.
+- *Strong minimality at M, with constant λ* (hypothesis): if the ratios ℓ_M(θ, S) − ℓ_M(θ₀, S) of two data sets of size M are within δ for
+  every θ, then each |Sⱼ − S′ⱼ| ≤ λ δ. λ is large if ψ matters little at size M: this is the price of not observing ψ.
+
+The route:
+1. *The target.* E KL(p(θ | xs) ‖ q) is the loss on θ up to a constant. The split B12 is about any posterior, so it holds for this one.
+2. *Loss to every set.* B9 with ℓ_M in place of the sum of the s: a mean KL ≤ κ on sets of size M, with 64 κ < c η² b, puts the head
+   within η of the marginal ratios on every set of size M. The proof should carry over, as it uses only the error of the head.
+3. *Back to the statistic.* Sets of size M with equal pools have marginal ratios within 2η, so sums of t within 2 λ η.
+4. *Stability.* B6 for each coordinate tⱼ, from M ≥ 2m: tⱼ(x) is within ζ = 2 C_J λ η / m of an affine function of tω x.
+5. *Up to size N.* The joint log-likelihood is within N H ζ of a function of (θ, ψ) and the pool. Integrating ψ out keeps this
+   bound, as weights within a factor e^{±a} have integrals within it. By `kl-square` and B12,
+     E KL(p(θ | xs) ‖ q) ≤ (N H ζ)² + κ_N.
+   For M = 2 and m = 1 this is B13 with the extra factor H λ.
+6. *Random training* (B14): κ, κ_N, η and the box depend on the run; H and λ belong to the model and do not.
+
+*An easier first case*, which is the paper's reading of its assumption (M): the marginal likelihood of N data is itself
+h · exp(⟨η′(θ), S⟩ − A′(θ)), with the same η′ at every N (`MarginalFamilyAt`), and η′ spans. Then strong minimality holds, with λ from the
+coefficients of the spanning, step 5 needs no integral, and H bounds η′. But the hypothesis is strong: `counterexample` has a minimal sum
+and no such family.
+
+Also wanted: an example that meets strong minimality with a real nuisance; and a counterexample, an embedder that is right for θ at size M and
+wrong at a larger N, to show that some such hypothesis is needed. Not covered: a t for which no family is known (as `Stats.NuisanceSettled`
+does for the exact theorem), and profiles (B17), whose training needs another loss.
 
 Two points to settle early. B9 turns an *average* loss into a *uniform* defect, and
 loses a power of R in doing so; B11a avoids that for linear heads and B11b for free ones, and
@@ -1053,7 +1131,7 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 | B8, done (`perfect-pairs`, `kl-zero`) | *A perfect optimum of the loss*: E KL(true posterior ‖ head) = 0 gives the true posterior for almost all pairs, and by `almost-pairs` for all, if the head is continuous. Closes (A2) and (A4) of the paper | the equality case of Gibbs' inequality (qbs has `KL-nonneg` only); then `AlmostOnePriorPairs` | `stats/` |
 | B9, done for finitely many θ (`small-loss`, `mean-to-uniform`) | *A small loss*: E KL ≤ κ on pairs with 64 κ < c η² m puts the head within η on every pair, so δ₂ ≤ 2η. c is the least posterior mass, m the mass of a set around each pair where the error moves by at most η/2 | a lower bound of KL by squared log-odds (`ratio-square`) | both |
 | B9a, done (`loss-sizes`, `pair-kl`) | *A small loss, linear heads*: if the excess loss on pairs of a head linear in the pool is κ, then at every N some head linear in the pool, with the same slope, has E KL ≤ 4 (1 + C²) N κ. For likelihoods with p_θ ≤ C p_θ′ and a head within a factor e of the true posterior on every pair (below) | B11a (`renormalised-bound`) | `stats/` |
-| B10, done but for networks (`grid-rates`, `histogram-rates`) | *Rates*: B7 with ε_k = L k^{−1/d} from a grid in θ (87) or a histogram of the data (96), in qbs's `plans/ExpFam.md`; networks (88) are open | B7 and those items | both |
+| B10, done (`grid-rates`, `histogram-rates`; networks: `grid-net-rates`, `hat-net-rates`) | *Rates*: B7 with ε_k = L k^{−1/d} from a grid in θ (87) or a histogram of the data (96), in qbs's `plans/ExpFam.md`; and for networks (88), of unbounded width | B7 and those items | both |
 | B11a, done (`average-bound`) | *On average, linear heads*: mean square error κ of the log-likelihood on pairs gives E KL ≤ N κ/2 at every N. No box, and N in place of N² (the plan is below) | Gibbs' inequality, the joint measure and its powers (in qbs) | `stats/` |
 | B11b, done (`affine-bound`, `free-kl`) | *On average, free heads*: mean square error κ on pairs puts the log-likelihood ratio within 2 (1 + I R) κ of an affine function in mean square, so E KL ≤ 2 N (1 + I R) κ (the plan is below) | a score with E\|σ\|² ≤ I and a Poincaré constant R for the law of T x | `stats/` |
 | B11c | *A law that meets the hypotheses of B11b*: T x Gaussian, with R the largest variance. And derive that z, the log of the normaliser, is integrable, from E_θ r² − E_θ r ≥ z ≥ −E_θ r | integration by parts and the Poincaré inequality for a Gaussian, which qbs lacks | qbs, then `stats/` |
@@ -1064,7 +1142,7 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
 libraries; it is done, as are B6, B7, B8, B11a, B11b and B18. So are B19 and B20, and B9a, which
-joins B11a to the training loss, and B9 and B12 for finitely many parameters, and B10 but for networks. Next B13, which joins them, then B11c.
+joins B11a to the training loss, and B9, B12 and B13 for finitely many parameters, and B10. Next is B23, then B22, then B14, which must cover B22 too.
 B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence.
@@ -1201,7 +1279,7 @@ has no interior, which is where (A3) of the paper fails.
   ε_k is exponentially small and the factor is harmless.
 - *Histograms contain no box at all*, as their embeddings are finitely many
   points. For them use B1.
-- *A nuisance.* B5 is for the posterior of (θ, ψ). A bound e on the
+- *A nuisance.* B5 is for the posterior of (θ, ψ), and PAIRS does not train on ψ. A bound e on the joint
   log-likelihoods passes to the marginal and to the profile likelihood, so
   their ratios are within 2e. An embedder trained on the marginal posterior
   alone needs a stable form of minimality, which is open.

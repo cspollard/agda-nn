@@ -67,7 +67,9 @@ box if the data are connected (`connected-pairs-theorem`), as when they
 are a box of inputs on which the embedder is uniformly continuous
 (`box-data-pairs-theorem`). If only sums of m values contain a box, as for
 (x, x²), sufficiency at one size M ≥ 2m is enough (`tuple-pairs`,
-`Stats.Pairs.Parabola`; for networks, `network-tuples`). A nuisance integrated out
+`Stats.Pairs.Parabola`; for networks, `network-tuples`). PAIRS never reveals a nuisance to the
+head, neither when the embedder is pretrained nor when the head is trained at size N, so its
+target is the posterior with the nuisance integrated out. This
 is treated in `Stats.Pairs.Marginal`: if the statistic s is minimal for the marginal
 posterior of the parameter of interest at one size M ≥ 2m (a hypothesis), and the
 embedder is sufficient for that posterior at M, its sums determine those of s at
@@ -155,7 +157,8 @@ explicit: it depends on the number of outputs and on how far the data are from a
 box in the image of the embedder. An embedder nearly as good on pairs as any other
 is nearly as good at every N (`Stats.Pairs.TrainedOptimal`, `near-optimal`). With
 (1 + m)ᵈ outputs the best error is at most L/(1 + m), if the log-likelihood is L-Lipschitz in
-d coordinates of the parameters or of the data (`Stats.Pairs.Rates`). If only the
+d coordinates of the parameters or of the data (`Stats.Pairs.Rates`). Networks reach these
+rates too, with no bound on their width (`Stats.Pairs.NetworkRates`). If only the
 sums of m embeddings contain a box, the head must be within η on sets of one size
 M ≥ 2m, and the bound on the KL is divided by m² (`Stats.Pairs.TuplesTrained`,
 `trained-tuples`); `Stats.Pairs.TuplesExample` is the case x ↦ (x, x²).
@@ -187,8 +190,16 @@ divergence from the true posterior to the head's is what the embedder loses plus
 head loses, so the best head is the posterior given the pool (`split-law`, `best-head`).
 That this posterior exists is a hypothesis.
 
+`Stats.Pairs.FinalRates` puts these together, for finitely many parameters. Let the training
+loss on pairs be within κ of the least possible with (1 + n)ᵈ outputs, and let the head used at
+size N have an excess loss of κ_N. If 64 ((2L/(1 + n))² + κ) < c η² m, its mean KL
+divergence from the true posterior is at most (2 N C η)² + κ_N (`grid-final`,
+`joined-final`), with C, c, η, m and L as above. That training reaches a given κ is not proved.
+The bounds for imperfect training are for models with no nuisance; with one that training does not observe they are the next step.
+`Stats.Pairs.NetworkFinal` compares the loss with that of networks only (`grid-net-final`).
+
 `Stats.Join` goes from one training size to every size: a head exact at size N
-on the joint posterior gives sufficiency in every sense at every size, if N is
+on the joint posterior (of the nuisance too, which PAIRS does not train on) gives sufficiency in every sense at every size, if N is
 enough for the model, as it is for all models when equal pools are linked by
 exchanges of at most N data. `Stats.JoinExample` shows that no single N
 serves all embeddings and models, even with three kinds of data.

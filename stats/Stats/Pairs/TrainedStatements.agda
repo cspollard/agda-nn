@@ -119,6 +119,12 @@ module _ {δ} {Θ : QBS S} {D : Set δ} (s : D → SgT Θ) (fin : ∀ x → FinT
     PosQ (mass μ (loglik s fin xs)) → BndQ (mass μ (loglik s fin xs)) →
     KLWithin μ (loglik s fin xs) (loglik s fin ys) (scaleA N (ε +S ε) *S scaleA N (ε +S ε))
 
+  -- PairsDefect below, for an embedder with any number of outputs.  At
+  -- k = 1 + d′ it is that definition.
+  PairsDefectOf : Pt Θ → ∀ {k} → (D → Vec k) → Sg → Set (δ ⊔ˡ lsuc 0ℓ)
+  PairsDefectOf θ₀ {k} T η =
+    ∀ θ → Defect k (λ x → ext (T x)) (λ x → at s fin x θ +S (-S at s fin x θ₀)) 2 η
+
   module _ (d′ : ℕ) (tω : D → Vec (suc d′)) (θ₀ : Pt Θ) where
 
     private

@@ -29,13 +29,20 @@ train on pairs and use the embedder on large sets. (The paper pools by the mean
 and passes N to the head. At a fixed N, equal means and equal sums are the
 same thing.)
 
-Most theorems here ask for exact sufficiency. The section
-[When training is not perfect](#when-training-is-not-perfect) allows an error.
-None of them says how training finds an embedder.
+**What training sees.** PAIRS trains twice: the embedder with a first head on sets of at most 2, then, with the
+embedder frozen, the head on pools of `N` observations. A model may also have a **nuisance** `ψ`, a parameter shared by the
+whole data set that is not of interest, such as a calibration constant. PAIRS never shows `ψ` to a head, in either
+stage: both losses use `θ` and the pool only. So both heads learn the posterior of `θ` with `ψ` integrated out. That
+small sets are then enough is a theorem of its own: see [Nuisance parameters](#nuisance-parameters).
+
+Some theorems here ask for exact sufficiency, others allow an error. None of them says that
+training finds a good embedder. To see what is proved, read
+[The main theorems in plain words](#the-main-theorems-in-plain-words) first.
 
 ## The setting
 
-All results below share these assumptions.
+Most results below share these assumptions. The theorems on imperfect training allow any finite
+log-likelihood in place of an exponential family.
 
 * **Excluded middle** is an argument of this file, `lem₁`, of type
   [`LEM₁`](QBS.Classical.html#LEM₁). It is not a postulate. It is used by
@@ -74,37 +81,174 @@ open SignedTest lem₁ using (SgT; FinT; FinTs)
 open SignedOrderTotal lem₁ using (_<S_)
 ```
 
-## Which theorem answers which question
+## The main theorems in plain words
 
-| Question | Theorem | Module |
-|---|---|---|
-| Do pairs give every size? | [`pairs-theorem`](Stats.Pairs.Theorem.html#pairs-theorem) | [Theorem](Stats.Pairs.Theorem.html) |
-| What if the image of the network is not a box? | [`connected-pairs-theorem`](Stats.Pairs.Theorem.html#connected-pairs-theorem) | [Theorem](Stats.Pairs.Theorem.html) |
-| Is the statistic affine in the embedding? | [`statistic-affine`](Stats.Pairs.Theorem.html#statistic-affine) | [Theorem](Stats.Pairs.Theorem.html) |
-| Is one training size and one prior enough? | [`one-size-one-prior`](Stats.Pairs.Corollaries.html#one-size-one-prior) | [Corollaries](Stats.Pairs.Corollaries.html) |
-| Is it enough to be right for almost every pair? | [`almost-pairs`](Stats.Pairs.AlmostNull.html#almost-pairs) | [AlmostNull](Stats.Pairs.AlmostNull.html) |
-| Is a perfect optimum of the training loss enough? | [`perfect-pairs`](Stats.Pairs.Perfect.html#perfect-pairs) | [Perfect](Stats.Pairs.Perfect.html) |
-| And if training is not perfect? | [`trained-pairs`](Stats.Pairs.TrainedPairs.html#trained-pairs) | [TrainedPairs](Stats.Pairs.TrainedPairs.html) |
-| Is a nearly optimal embedder on pairs nearly optimal at every size? | [`near-optimal`](Stats.Pairs.TrainedOptimal.html#near-optimal) | [TrainedOptimal](Stats.Pairs.TrainedOptimal.html) |
-| How many outputs does the embedder need? | [`grid-rates`](Stats.Pairs.Rates.html#grid-rates), [`histogram-rates`](Stats.Pairs.Rates.html#histogram-rates) | [Rates](Stats.Pairs.Rates.html) |
-| What if the error is small only on average? | [`average-bound`](Stats.Pairs.AverageKL.html#average-bound) | [AverageKL](Stats.Pairs.AverageKL.html) |
-| What does a small training loss on pairs give? | [`loss-sizes`](Stats.Pairs.LossTheorem.html#loss-sizes) | [LossTheorem](Stats.Pairs.LossTheorem.html) |
-| The same, for a head of any form? | [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) | [Small](Stats.Pairs.Small.html) |
-| Which head is best, and what does the embedder lose? | [`split-law`](Stats.Pairs.Split.html#split-law), [`best-head`](Stats.Pairs.Split.html#best-head) | [Split](Stats.Pairs.Split.html) |
-| Can pairs fail? | [`not-sufficient`](Stats.Pairs.PairsFail.html#not-sufficient) | [PairsFail](Stats.Pairs.PairsFail.html) |
-| More embedder outputs than data dimensions? | [`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) | [Tuples](Stats.Pairs.Tuples.html) |
-| The same, when training is not perfect? | [`trained-tuples`](Stats.Pairs.TuplesTrained.html#trained-tuples) | [TuplesTrained](Stats.Pairs.TuplesTrained.html) |
-| Do real networks meet the hypotheses? | [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs) | [Network](Stats.Pairs.Network.html) |
-| Are large networks nearly sufficient? | [`network-posteriors`](Stats.Pairs.Universal.html#network-posteriors) | [Universal](Stats.Pairs.Universal.html) |
-| A nuisance integrated out? | [`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums) | [Marginal](Stats.Pairs.Marginal.html) |
-| A nuisance profiled out? | [`profile-sums`](Stats.Pairs.Profile.html#profile-sums) | [Profile](Stats.Pairs.Profile.html) |
-| When is the statistic minimal? | [`corollary-2-if`](Stats.Pairs.Minimal.html#corollary-2-if) | [Minimal](Stats.Pairs.Minimal.html) |
-| A pool that is not a sum? | [`one-size-minimal`](UAT.Exchange.Minimal.html#one-size-minimal) | [Minimal](UAT.Exchange.Minimal.html) |
-| Do the theorems need excluded middle or priors? | [`box-sizes`](UAT.Pairs.Ratio.html#box-sizes) | [Ratio](UAT.Pairs.Ratio.html) |
-| Is there a smallest sufficient embedder? | [`terminal`](UAT.Exchange.Syntactic.html#terminal) | [Syntactic](UAT.Exchange.Syntactic.html) |
-| From one size to every size, in every sense? | [`join`](Stats.Join.html#join) | [Join](Stats.Join.html) |
+Four theorems form the core. The first is exact. The other three replace "exact" by
+something that training can be measured against, one step at a time. The sections
+below give the details and the code.
 
-## The main theorem
+**These four are for models without a nuisance.** In them `θ` stands for *all* parameters, and the observations are
+independent given `θ`. With a nuisance `ψ` one could read `(θ , ψ)` for `θ`, but then the heads would have to be trained
+on `ψ` too, and PAIRS does not do that. For PAIRS with a nuisance, theorem 1 has its own version
+([`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums)); theorems 2 to 4 have none yet.
+
+### 1. Exact on pairs means exact at every size
+
+*Theorem:* [`connected-pairs-theorem`](Stats.Pairs.Theorem.html#connected-pairs-theorem); the simplest form is [`pairs-theorem`](Stats.Pairs.Theorem.html#pairs-theorem).
+
+**The question.** An embedder was trained on pairs of observations. Will its pool also
+hold everything one needs to know about 50 observations?
+
+**Assumptions.**
+
+* The model is an exponential family, and the observations are independent given `θ`.
+* The embedder is exactly sufficient on pairs: if two pairs have equal pools, they have the same posterior, under every prior.
+* The embeddings contain a box: a product of intervals, one for each output, however small, each point of which is
+  the embedding of some datum. So the outputs can vary independently of each other.
+* The data are connected: one can move from any datum to any other in small steps of the embedding.
+
+**Conclusion.** For every `N`, two data sets of `N` observations with equal pools have
+the same posterior, under every prior. Pooling loses nothing.
+
+**Why it is true.** A large data set can be changed two observations at a time, keeping their pool.
+By assumption no such change affects the posterior. The box and the connectedness make sure that these changes
+lead from any data set to any other with the same pool (if need be, after adding the same data to both).
+
+**What it does not say.** It is about the embedder. The head trained on pairs reads pools of
+pairs; for `N` observations one still needs a head for size `N`. And no trained network is
+exact, which is why there are three more theorems.
+
+### 2. Nearly exact on pairs means nearly exact at every size
+
+*Theorem:* [`trained-pairs`](Stats.Pairs.TrainedPairs.html#trained-pairs).
+
+**The question.** The network is a little wrong on pairs. How wrong can the posterior be at size `N`?
+
+**Assumptions.**
+
+* Any model with a finite log-likelihood; no exponential family is needed.
+* On **every** pair and for every `θ`, the trained head gives the log-likelihood ratio of `θ` to a
+  fixed `θ₀` with an error of at most `η`. (From here on `η` is an error, not the natural parameter.)
+* The embeddings contain a box on which the log-likelihood ratios are bounded, and every datum reaches the
+  box in at most `J` steps, none longer than the box is wide.
+
+**Conclusion.** There is a head for size `N` that reads only the pool and whose posterior is within
+
+> KL ≤ (2 N C η)², with C = (2k − 1) + J (4k − 1) for an embedder with k outputs,
+
+of the true posterior. This holds for every data set, every `N` and every prior for which the posterior exists.
+
+**How to read it.** Each observation adds an error of at most `2 C η` to the log-likelihood, and `N` of them add up.
+The bound is useful only while `2 N C η` is small. For example, with 2 outputs, all data in the box (`J = 0`, so `C = 3`)
+and `N = 100`, a KL of at most 0.01 needs `η ≤ 1/6000`. It is a worst case; the real error can be much smaller.
+
+### 3. A small training loss is enough
+
+*Theorem:* [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs).
+
+**The question.** Training does not control the error on every pair. It makes an average small: the mean, over simulated
+pairs, of the KL divergence from the true posterior to the head's. Is that enough?
+
+**Assumptions.** Those of theorem 2 on the embedder (box, steps) and some measurability. But instead of an error `η` on every pair:
+
+* `θ` takes finitely many values;
+* the mean KL divergence on pairs is at most `κ`;
+* at almost every pair, every `θ` has a true posterior probability of at least `c`, and at most `e` times the head's;
+* the head's error varies slowly: around every pair there are nearby pairs, of total probability at least `b`, on
+  which the error changes by at most `η/2`.
+
+**Conclusion.** If `64 κ < c η² b`, the error is at most `η` on every pair. So theorem 2 applies.
+
+**Why it is true.** If the error were large at one pair, it would be large on all its neighbours, and
+then the average could not be small.
+
+### 4. The whole chain in one bound
+
+*Theorem:* [`grid-final`](Stats.Pairs.FinalRates.html#grid-final), and [`grid-net-final`](Stats.Pairs.NetworkFinal.html#grid-net-final) for networks.
+
+**The question.** The embedder is trained on pairs, then a new head is trained at size `N`. How far is the result from the
+true posterior, in terms of how well both trainings went and of how many outputs an embedder may have?
+
+**Assumptions.** Those of theorem 3, except that the loss itself is not assumed small. Instead:
+
+* the log-likelihood of one datum changes slowly with `θ`: `θ` has `d` coordinates in `[0, 1]`, and the
+  log-likelihood is Lipschitz in them with constant `L`;
+* `κ` is the **excess** loss on pairs: the mean KL is at most `κ` above the least that any embedder with `(1 + g)ᵈ` outputs,
+  with any head, can reach. (Precisely: above every bound that such an embedder and head can keep to at *all* pairs. This asks less.)
+* `κN` is the excess loss at size `N`: how much worse the new head `q` is than the best head on this pool, as a mean KL divergence;
+* the best head on the pool, that is, the true posterior given the pool only, exists.
+
+**Conclusion.** Write `p` for the true posterior of the `N` observations. If `64 ((2 L / (1 + g))² + κ) < c η² b`, then
+
+> E KL(p ‖ q) ≤ (2 N C η)² + κN,
+
+with `C` as in theorem 2. The mean is over data sets of size `N`.
+
+**How to read it.** There are three sources of error. Too few outputs give `L / (1 + g)`, and imperfect training on pairs
+gives `κ`. Together they fix how small `η` can be, and so the first term: what the *embedder* loses. The second term is what the
+*head* at size `N` loses. More training of that head removes only the second term.
+
+**What it does not say.** That training reaches any given `κ` or `κN`. How to measure them: the usual
+cross-entropy loss also contains an unknown constant. And as in theorem 2, the first term is a worst case that grows like `N²`.
+
+## All results at a glance
+
+"Sufficient" is short for: data sets with equal pools have the same posterior. Each name links to the
+statement and its proof.
+
+**Exact theorems**
+
+| What it says | Theorem |
+|---|---|
+| Sufficient on pairs implies sufficient at every size, if the embeddings fill a box exactly. | [`pairs-theorem`](Stats.Pairs.Theorem.html#pairs-theorem) |
+| The same if they only contain a box and the data are connected. This is the form to use for networks. | [`connected-pairs-theorem`](Stats.Pairs.Theorem.html#connected-pairs-theorem) |
+| For a minimal family, the sufficient statistic of the model is then a linear function of the embedding, plus a constant, if it varies continuously with the embedding. | [`statistic-affine`](Stats.Pairs.Theorem.html#statistic-affine) |
+| Pairs are not special: training at any one size of 2 or more, under one suitable prior, gives every size and every prior. | [`one-size-one-prior`](Stats.Pairs.Corollaries.html#one-size-one-prior) |
+| The head need only be right for almost every pair, if it is continuous. | [`almost-pairs`](Stats.Pairs.AlmostNull.html#almost-pairs) |
+| If the mean KL divergence on pairs is exactly 0 and the head is continuous, the embedder is sufficient at every size. | [`perfect-pairs`](Stats.Pairs.Perfect.html#perfect-pairs) |
+| If the embedder has more outputs than the data have dimensions, train on sets of `2 m` instead of pairs, where sums of `m` embeddings contain a box. | [`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) |
+| Without that change pairs can fail: an embedder that is sufficient on pairs and at no size of 3 or more. | [`not-sufficient`](Stats.Pairs.PairsFail.html#not-sufficient) |
+
+**When training is not perfect**
+
+| What it says | Theorem |
+|---|---|
+| An error of at most `η` on every pair gives a KL of at most `(2 N C η)²` at size `N`. | [`trained-pairs`](Stats.Pairs.TrainedPairs.html#trained-pairs) |
+| The same for training on sets of `2 m` or more data. | [`trained-tuples`](Stats.Pairs.TuplesTrained.html#trained-tuples) |
+| If the embedder is almost as good on pairs as the best one, it is almost as good at every size, up to constant factors. | [`near-optimal`](Stats.Pairs.TrainedOptimal.html#near-optimal) |
+| How the best possible error falls with the number of outputs, when the log-likelihood is Lipschitz in the parameters, or in the data. | [`grid-rates`](Stats.Pairs.Rates.html#grid-rates), [`histogram-rates`](Stats.Pairs.Rates.html#histogram-rates) |
+| The same when only networks are considered. | [`grid-net-rates`](Stats.Pairs.NetworkRates.html#grid-net-rates), [`hat-net-rates`](Stats.Pairs.NetworkRates.html#hat-net-rates) |
+| If the mean *square* error on pairs is small, so is the mean KL at size `N`, and it grows like `N`, not `N²`. For surrogates that are densities. | [`average-bound`](Stats.Pairs.AverageKL.html#average-bound) |
+| A small mean KL on pairs gives a small mean KL at size `N`, for heads linear in the pool. | [`loss-sizes`](Stats.Pairs.LossTheorem.html#loss-sizes) |
+| A small mean KL on pairs gives the bound of `trained-pairs`, for any head and finitely many parameters. | [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) |
+| The error at size `N` is what the embedder loses plus what the head loses, and the best head is the posterior given the pool. | [`split-law`](Stats.Pairs.Split.html#split-law), [`best-head`](Stats.Pairs.Split.html#best-head) |
+| The whole chain, from the two training losses and the number of outputs to the error at size `N`. | [`grid-final`](Stats.Pairs.FinalRates.html#grid-final), [`grid-net-final`](Stats.Pairs.NetworkFinal.html#grid-net-final) |
+
+**Networks**
+
+| What it says | Theorem |
+|---|---|
+| A given network meets the box and connectedness hypotheses if its Jacobian has a right inverse at one input. So it has no more outputs than inputs. | [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs) |
+| Large enough networks are nearly sufficient: for a fixed `N` and a bounded natural parameter, some network gives posteriors as close to the true ones as one likes. | [`network-posteriors`](Stats.Pairs.Universal.html#network-posteriors) |
+
+**Nuisance parameters**
+
+| What it says | Theorem |
+|---|---|
+| If the head learns the posterior with the nuisance integrated out, one large enough training size still makes the pool determine the sum of a statistic at every size, if that statistic is minimal for this posterior. | [`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums) |
+| The same with the nuisance maximised over (the profile likelihood). | [`profile-sums`](Stats.Pairs.Profile.html#profile-sums) |
+| When the statistic is minimal: if the differences of the natural parameter span the whole space. | [`corollary-2-if`](Stats.Pairs.Minimal.html#corollary-2-if) |
+
+**More general forms**
+
+| What it says | Theorem |
+|---|---|
+| Pools other than sums, such as the maximum. | [`one-size-minimal`](UAT.Exchange.Minimal.html#one-size-minimal) |
+| Theorem 1 for likelihood ratios, with no priors and no excluded middle. | [`box-sizes`](UAT.Pairs.Ratio.html#box-sizes) |
+| Every problem has a smallest sufficient embedder, and every other sufficient one maps to it. | [`terminal`](UAT.Exchange.Syntactic.html#terminal) |
+| A head that is exact at one large enough size gives posteriors, marginal posteriors, profiles and a factorisation of the likelihood at every size. | [`join`](Stats.Join.html#join) |
+
+## Theorem 1 in detail: from pairs to every size
 
 [`SufficientAt`](Stats.Pairs.Theorem.html#SufficientAt) `N` says: for any two
 data sets of `N` observations with equal sums of embeddings, the posteriors
@@ -309,8 +453,11 @@ bound grows with `N`.
 ## Nuisance parameters
 
 A **nuisance** `ψ` is a parameter shared by the whole data set that one does
-not care about. The parameters are `(θ , ψ)`. A head trained for `θ` alone
-learns less than the joint posterior. There are two ways to remove `ψ`. The
+not care about. The parameters are `(θ , ψ)`. PAIRS does not reveal `ψ` to the
+head, neither when the embedder is pretrained on small sets nor when the head is
+trained at the final size `N`. A head trained for `θ` alone
+learns less than the joint posterior. So the theorems of this section, and not theorems 1 to 4, are the ones about
+PAIRS with a nuisance. There are two ways to remove `ψ`. The
 **marginal** posterior integrates it out. The **profile** likelihood maximises
 over it.
 
@@ -484,7 +631,7 @@ enough for the embedder: any two data sets of equal size and pool are linked,
 after copying each a number of times, by exchanges of at most `N` data. Then
 the embedder is sufficient in every sense at every size: equal posteriors and
 marginal posteriors under every prior, equal profile likelihood ratios, and a
-factorisation of the likelihood. No single `N` serves all embeddings and
+factorisation of the likelihood. If there is a nuisance, this is not PAIRS: the head here must be trained on `ψ` too. No single `N` serves all embeddings and
 models, even with three kinds of data
 ([`not-enough`](Stats.JoinExample.html#not-enough)).
 
@@ -495,7 +642,7 @@ open import Stats.JoinExample lem₁ using (not-enough)
 
 ## Without excluded middle or priors
 
-The main theorem speaks of posteriors, so it needs measures, and qbs builds
+Theorem 1 speaks of posteriors, so it needs measures, and qbs builds
 those with excluded middle. The argument itself does not.
 [RatioStatements](UAT.Pairs.RatioStatements.html) states it for **likelihood
 ratios**, over any ordered field, for any type of parameters and any finite
@@ -550,7 +697,7 @@ such as a posterior or a profile likelihood ratio.
 [`pairs-factor`](UAT.Pairs.RatioFactor.html#pairs-factor) puts the two sections together, with the likelihood
 ratios as the answer. Whether the factor is measurable is open.
 
-**The main theorem in two halves.** For independent data the log-likelihood ratios add up,
+**Theorem 1 in two halves.** For independent data the log-likelihood ratios add up,
 so they are a homomorphism from data sets to a group. Then the proof has two parts.
 
 1. *About the embedder only.* If its image contains a box and the data are joined to it, the
@@ -643,14 +790,18 @@ checked on the trained embedder; others cannot.
   features split the data into pieces, and the theorems do not cover that.
 * **Or use a head linear in the pool.** Then `average-bound` and `loss-sizes`,
   below, need no rank and no connectedness.
-* **With a nuisance**, train on the joint posterior of `(θ , ψ)` and integrate or
-  profile afterwards. Training on the marginal posterior needs minimality as well.
+* **With a nuisance**, remember that the heads see `θ` only, in both stages. The theorems then also need the
+  statistic to be minimal for the posterior of `θ` at the training size, which samples do not show. If `ψ` says little about
+  `θ` in small sets, compare with an embedder trained on larger ones. (Training a head on `(θ , ψ)` and
+  integrating afterwards avoids this hypothesis, but it is another method, not PAIRS.)
 
 What no check gives is the error itself. The loss is the KL divergence plus an
 unknown constant, so its size does not tell how far the head is from the true
 posterior. Calibration tests at the sizes `N` of interest remain necessary.
 
 ## When training is not perfect
+
+This section has the details of theorems 2 to 4 above.
 
 No trained network is exactly right on pairs. Suppose instead that some head is
 within `η` of the true log-likelihood ratios on every pair, at every parameter
@@ -674,8 +825,11 @@ bounded, and every datum must be joined to it, now in at most `J` steps.
   on pairs by at most `η`, the bounds above hold with `8 ε + η` for `2 η`.
 * [`grid-rates`](Stats.Pairs.Rates.html#grid-rates) and [`histogram-rates`](Stats.Pairs.Rates.html#histogram-rates) make
   that `ε` explicit in the number of outputs. Let the log-likelihood be `L`-Lipschitz in `d` coordinates in `[0, 1]`, of the
-  parameters or of the data. Then some embedder with `(1 + m)ᵈ` outputs has `ε = L / (1 + m)`. For the data it is a
+  parameters or of the data. Then some embedder with `(1 + g)ᵈ` outputs has `ε = L / (1 + g)`. For the data it is a
   histogram. The rate is slow for large `d`, and it is an upper bound only: a trained embedder may need far fewer outputs.
+* [`grid-net-rates`](Stats.Pairs.NetworkRates.html#grid-net-rates) and [`hat-net-rates`](Stats.Pairs.NetworkRates.html#hat-net-rates)
+  compare only with networks, which reach the same `ε`: with `(1 + g)ᵈ` outputs and any activation that is not a polynomial for
+  the parameters, and with `(2 + g)ᵖ` outputs and ReLU for data in `[0, 1]ᵖ`. Their width is not bounded.
 
 For these the head must be within `η` on **every** pair.
 
@@ -754,13 +908,13 @@ open import Stats.Pairs.LossKL lem₁ using (pair-kl)
 ```
 
 **For a head of any form.** Let `θ` take finitely many values.
-[`small-loss`](Stats.Pairs.Small.html#small-loss) says: if `64 κ < c η² m`, the head is within `η` of the true
+[`small-loss`](Stats.Pairs.Small.html#small-loss) says: if `64 κ < c η² b`, the head is within `η` of the true
 log-likelihood ratio on *every* pair. Then
 [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) gives the bound of `trained-pairs` at every size. The hypotheses
 ([`SmallLoss`](Stats.Pairs.SmallStatements.html#SmallLoss)):
 
 * at almost every pair, each `θ` has true posterior mass at least `c`, and that mass is at most `e` times the head's;
-* around every pair there is a set of pairs of mass at least `m` on which the error moves by at most `η/2`.
+* around every pair there is a set of pairs of mass at least `b` on which the error moves by at most `η/2`.
   [`modulus-balls`](Stats.Pairs.Small.html#modulus-balls) derives this from a modulus of continuity.
 
 The step from a mean to every point is [`mean-to-uniform`](Stats.Pairs.SmallUniform.html#mean-to-uniform), which is about any
@@ -788,6 +942,17 @@ open import Stats.Pairs.SplitModel lem₁ using (head-split)
 open import Stats.Pairs.SplitExample lem₁ using (loses)
 ```
 
+**All of it in one bound.** This is theorem 4 above. Its general form,
+[`joined-final`](Stats.Pairs.FinalRates.html#joined-final), compares the training loss with the least that any given number of outputs
+allows, if those outputs can describe the log-likelihood of each datum within `ε`: the condition is `64 ((2 ε)² + κ) < c η² b`.
+[`grid-final`](Stats.Pairs.FinalRates.html#grid-final) has `ε = L / (1 + g)` with `(1 + g)ᵈ` outputs, for `d` coordinates of the
+parameters, and [`histogram-final`](Stats.Pairs.FinalRates.html#histogram-final) the same for the data.
+[`grid-net-final`](Stats.Pairs.NetworkFinal.html#grid-net-final) compares the loss with that of networks only. The trained embedder
+itself may have any number `k` of outputs, and that `k` is the one in `C`.
+[`FinalExample`](Stats.Pairs.FinalExample.html) meets all the hypotheses at every `N`, with a sufficient embedder: there the
+first term is far larger than the true error. That training makes `κ` and `κN` small is not proved. Nor can they be read off from the
+usual cross-entropy loss, which also contains the unknown entropy of the true posterior; only differences between heads can.
+
 ## What is not proved
 
 * **"Only if" in Corollary 2 of the paper, for independent data**: that a finite
@@ -805,8 +970,10 @@ open import Stats.Pairs.SplitExample lem₁ using (loses)
 * **Minimality with a nuisance** is proved only for the Gaussian mean with
   unknown variance, for the maximum example, and where the marginal likelihood
   is an exponential family. For other models you must supply it.
-* **Rates for networks, or better rates for smooth models.** `grid-rates` and `histogram-rates` compare with all embedders, not
-  only with networks, and nothing is proved on how few outputs could do.
+* **How wide a network must be, or better rates for smooth models.** `grid-net-rates` and `hat-net-rates` do not bound the
+  width, and nothing is proved on how few outputs could do.
+* **Imperfect training with a nuisance.** PAIRS shows `ψ` to neither head. As they learn `θ` only, the exact theorems above apply, but the
+  bounds for imperfect training do not: the likelihood with `ψ` integrated out is not a product over the data. This is the next step of the plan.
 * **Training.** Nothing here says that a training procedure finds an embedder
   meeting these hypotheses.
 

@@ -1,7 +1,7 @@
 # Next step
 
 Read this first, then only the files named here. Rewrite it when a task is complete.
-Last written 2026-12-27.
+Last written 2026-12-28.
 
 ## Where things stand
 
@@ -43,59 +43,97 @@ Last written 2026-12-27.
   guide record them. The existence of that posterior is a hypothesis (`PoolPosterior`).
 - On `main` since 2026-12-27: B10 but for networks (`Stats.Pairs.RatesStatements`, `Rates`: `grid-rates`, `histogram-rates`), 2 modules, with
   a new pin of qbs, whose `Inference/Grid*` and `reals/QBS/Reals/Grid` have the grid and the histogram (items 87 and 96 there).
+- Merged on 2026-12-28, from `dev/final`, 21 new modules:
+  - B13, one bound at size N for finitely many parameters (`UAT.Pairs.Final*`, `Stats.Pairs.Final*`: `joined-final`, `grid-final`,
+    `histogram-final`; example `FinalExample`);
+  - item 88, networks with a given number of outputs (`UAT.Pairs.HatNet`, `NetworkAlgebra`, `Stats.Pairs.Inputs`, `NetworkRatesStatements`,
+    `NetworkGrid`, `NetworkHats`, `NetworkRates`, `NetworkFinal*`, `NetworkRatesExample`);
+  - `PairsDefectOf` moved from `TrainedOptimal` to `TrainedStatements`, so that statements need not import proofs.
+  UAT.md, README.md and the guide record them. The guide now opens with the four main theorems in plain words.
+  `make profile` (145 modules, slowest 20 s), `make check-stats` (36 min) and `make docs-check` pass.
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
-nuisance ψ integrated or profiled out, and for pools in any commutative monoid.
+nuisance ψ integrated or profiled out, and for pools in any commutative monoid. PAIRS trains on θ only, so with a nuisance the columns with ψ are the ones
+that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 
 | Paper | No nuisance | ψ marginalised | ψ profiled | Any commutative monoid |
 |---|---|---|---|---|
 | Theorem 1 | `pairs-theorem` | `marginal-sums`, `marginal-joint` | `profile-sums`, `profile-joint` | `linked-theorem`; with ψ `one-size-minimal`, `small-sizes-minimal` |
 | Minimality (M) shown in an example | `gauss-parabola-example` | `gauss-minimal` | `gauss-profile-minimal` | maximum: `Stats.MaxExample` |
 | Corollary 2 (⇐), η spanning | `corollary-2-if` | `family-minimal`, `family-every-size` | open | – |
-| Theorem 1 from almost every pair, continuous head | `almost-pairs` | open | open | – |
+| Theorem 1 from almost every pair, continuous head | `almost-pairs` | next: B23 | open | – |
 | Corollary 2 (⇒) | open, i.i.d. data only | false: `counterexample` | – | – |
 | Theorem 1 from a training loss of 0, continuous head | `perfect-pairs`, `law-pairs` | open | open | – |
-| Approximate, from a small training loss, any head, finitely many θ | `small-loss-pairs` | open | open | – |
+| Approximate, from a small training loss, any head, finitely many θ | `small-loss-pairs` | next: B22 | open | – |
 | Approximate form, uniform error on pairs | `trained-pairs`, `approximate-pairs` | open | open | – |
 | The same from sets of size M ≥ 2m | `trained-tuples`, `approximate-tuples` | open | open | – |
 | Average form, mean square error on pairs | `average-bound`, `free-kl` (law not exhibited) | open | open | – |
 | From the training loss, linear heads | `loss-sizes` (bounded likelihood ratios, head within a factor e) | open | open | – |
 | Error split into the embedder's and the head's, any N, finitely many θ | `split-law`, `best-head` | – | – | – |
-| Rates: (1 + m)ᵈ outputs, error L/(1 + m) | `grid-rates`, `histogram-rates` | – | – | – |
+| Rates: (1 + m)ᵈ outputs, error L/(1 + m) | `grid-rates`, `histogram-rates`; networks `grid-net-rates`, `hat-net-rates` | – | – | – |
+| One bound at size N from the excess losses, finitely many θ | `joined-final`, `grid-final`, `grid-net-final` | next: B22 | open | – |
+| The same for random training | planned: B14 | planned: B14, after B22 | open | – |
 | Pairs fail for k > p | `not-sufficient` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
-## Next step: the final theorem, parametric (B13)
+## Next step: almost every pair, with a nuisance (B23)
 
-Proposed on 2026-12-27; the user has not chosen it yet. It joins what is done into one bound on the head that is used at size N, for
-finitely many parameters. Let p be the true posterior given the data, r the posterior given the pool, q any head, P the law of data sets
-of size N, with mass 1. Then
-  E KL(p ‖ q) ≤ (N ε)² + E KL(r ‖ q).
-The first term is what the embedder loses, after training on pairs; the second is the excess loss of the head at size N.
+Agreed with the user on 2026-12-28: this, then B22, then B14. The paper's (A4) says only that the head is right for almost every data set.
+`almost-pairs` covers that without a nuisance. To prove with ψ integrated out: a head on θ alone, continuous in the pool, whose posterior is the marginal one
+p(θ | xs) for almost every data set of size M ≥ 2m, is right for every one, so tω is marginally sufficient at M, and `marginal-sums` gives every size.
+New ingredient: the marginal likelihood is continuous in the sum of t. It is if |ηⱼ(θ, ψ)| ≤ H(θ), as weights within a factor e^{±a} have integrals within it.
+B22 needs the same lemma. Read `Stats.Pairs.Almost*`, `Marginal`, `MarginalStatements`, and qbs's `NuisanceStatements`.
+Done means: the theorem, the lemma for bounded η, and UAT.md, README.md and the guide updated.
 
-By hand: `split-law` (B12) gives E KL(p ‖ q) = E KL(p ‖ r) + E KL(r ‖ q). The head of `trained-pairs` (B5) is a function of the pool with
-KL ≤ (N ε)² at every data set, so its mean is at most (N ε)² for mass 1, and `best-head` gives E KL(p ‖ r) ≤ (N ε)². For ε take
-- `chainEps J (2 η)` if the head is within η on every pair (B5), with η from a mean loss κ on pairs by `small-loss` (B9): 64 κ < c η² m;
-- `chainEps J (8 L h + η)` if tω is within η of the best embedder with (1 + m)ᵈ outputs (B10).
-To let training enter, κ and E KL(r ‖ q) are hypotheses: at most given functions of the training effort n.
+## Then: a nuisance that training does not observe (B22)
 
-Work: first a type-checked skeleton of statements (`Stats.Pairs.FinalStatements`), then a Sonnet agent. The hard part is likely to join
-two forms of the KL divergence: `Posteriors` bounds `KLBound` between measures on Θ, for any prior, and `SplitStatements` has `KLIs`, a finite sum over
-log-weights at Fin n. `Stats.Pairs.SmallPosterior` (`kl-measurable`, `evidence`) does that for a prior with finitely many atoms.
-Read: `Stats.Pairs.SplitStatements`, `SplitModel` (`head-split`), `TrainedStatements` (`Posteriors`), `SmallStatements`, `Small`, `RatesStatements`;
-UAT.md, "The goal". Example wanted: one model that meets all the hypotheses at once, with neither term 0 if possible.
-Done means: the theorem for B5, B9 and B10, an example, and UAT.md, README.md and the guide updated.
+Chosen by the user on 2026-12-28: this before random training (B14), which must cover it too.
+ψ is *global*, one value for a whole data set. **PAIRS never reveals ψ to a head: not when the embedder is pretrained on small sets, and not when the
+head is trained at the final size N** (Algorithm 1 of the paper, stages 1 and 3). So the target of both is the marginal posterior p(θ | xs),
+and it is not obvious that training on small sets works: the marginal likelihood does not split into a term for each datum, and a small set may say
+too little about ψ. Taking (θ, ψ) as the parameter in `joined-final` does not answer this, as it needs heads trained on ψ. Do not propose it.
+κ is the excess loss on θ at size M and κ_N that of q, also on θ alone, at size N.
+
+To prove, for a family exp(⟨η(θ, ψ), t(x)⟩ − A(θ, ψ)) with Σⱼ |ηⱼ| ≤ H, finitely many θ and ψ, and training sets of size M ≥ 2m:
+- *Hypothesis, strong minimality at M*: marginal log-ratios within δ at every θ give sums of t within λ δ, for data sets of size M.
+- *Conclusion*: if the mean KL on θ at size M is at most κ, with 64 κ < c η² b (b the mass of the balls), then
+  E KL(p(θ | xs) ‖ q) ≤ (N H ζ)² + κ_N, with ζ = 2 C_J λ η / m.
+The five steps by hand are in UAT.md, "A nuisance that training does not observe", with an easier first case (`MarginalFamilyAt`, η′ spanning). Not yet checked in Agda: above all that the proof
+of `small-loss` carries over to a marginal likelihood of M data (step 2).
+Work: statements first (`Stats.Pairs.HiddenStatements`; the algebra, "integrating ψ out keeps the bound", in `src/UAT/Pairs/`), then a Sonnet agent.
+Read `Stats.Pairs.MarginalStatements`, `TuplesTrainedStatements`, `SmallStatements`, `SplitStatements`, `FinalStatements`, and
+`UAT.Pairs.TuplesStable`, `FinalStatements` (`kl-square`).
+Done means: the theorem, an example with a real nuisance that meets strong minimality, and UAT.md, README.md and the guide updated.
+Wanted with it: a counterexample, an embedder right for θ at size M and wrong at a larger N.
+
+## Then: random training (B14), without and with a nuisance
+
+State it once for any bound that holds run by run, then apply it to `joined-final` *and* to B22, where both stages of training see θ only.
+H and λ of B22 belong to the model, so they are not random. In `joined-final` the excess losses κ (on pairs) and κ_N (at size N) are fixed numbers. After
+training they are random: they depend on the initial weights, the simulations and the order of the batches. Let ω ~ R be all of that,
+with R a law of mass 1. The trained tω, h and q, and so the divergence, depend on ω. To prove:
+- *High probability.* If E_R κ_N(ω) ≤ K_N, and κ(ω) ≤ κ off a set of R-mass v, then for every t > 0, off a set of mass at most
+  v + K_N/t: E KL(p ‖ q_ω) ≤ (N C_J 2η)² + t. This is `joined-final` at each ω and Markov's inequality.
+  If only E_R κ(ω) ≤ K is known, v ≤ K/κ, by Markov again.
+- *Mean.* If the hypotheses on pairs hold for almost every ω: E_R E KL(p ‖ q_ω) ≤ (N C_J 2η)² + K_N. On the bad set `joined-final` says
+  nothing, so a mean over all ω needs a bound there, as a hypothesis.
+C_J depends on ω through the box and the chains of tω: take one bound on it for all ω, as a hypothesis.
+Pitfall: ω ↦ E KL(p ‖ q_ω) must be measurable; assume it (a morphism to WQ), as `KLIs` does for the divergence.
+Work: statements first (`Stats.Pairs.RandomStatements`), then a Sonnet agent. Read `Stats.Pairs.FinalStatements`, `FinalRates`,
+`NetworkFinalStatements`, `SmallUniform`, and qbs's `QBS.Inference.WeakLaw` (`markov-ge`, `chebyshev`); UAT.md, "The goal".
+Done means: both theorems, each without a nuisance and with one that training does not observe, an example, and UAT.md, README.md and the guide updated.
 
 ## After that
 
+0. An example for `joined-final` whose embedder loses something, so that both terms are positive (`SplitExample` has such an embedder, but its
+   pool is one point). `FinalExample` has a sufficient embedder. The same for `grid-net-final`, which has no example at all.
 1. An instance of `Stats.NuisanceSettled` with a nuisance: the Gaussian of `gauss-minimal` (UAT.md, B20f). B11c: a Gaussian
    satisfies `Regular`, so that `free-kl` is not a conditional result only; B20e: when is the factor through the pool measurable?
 2. An example for `small-loss` whose error varies with the data, so that `mean-to-uniform` is used in earnest: the model of `PerfectExample`
    with a head off by e · min(x₁ + x₂, 1). B9 for infinitely many parameters. For B9a: an example with κ > 0, and that the log-ratio g of the evidences exists.
 3. The goal, set by the user: a final theorem on how well PAIRS approximates the posterior or the profile
-   likelihood ratio, (a) at the optimum and (b) after training (B14–B17 after B13; UAT.md, "The goal"). Networks with a rate (item 88 of qbs's `plans/ExpFam.md`), and
-   smaller items there: histograms on average (97), the comparison with Barron–Sheu bases (98).
+   likelihood ratio, (a) at the optimum and (b) after training (B14–B17; UAT.md, "The goal"). Smaller items of qbs's `plans/ExpFam.md`: histograms on average (97), the comparison with Barron–Sheu bases (98).
 4. An example for `perfect-pairs` whose embedder is not the statistic itself, or with Gaussian data.
 5. The first counterexample of UAT.md (k), ψ ~ N(0, τ²): η′ depends on N; needs a Gaussian integral.
 6. Corollary 2 (⇒) for i.i.d. data without a nuisance (Koopman–Pitman–Darmois): large.
