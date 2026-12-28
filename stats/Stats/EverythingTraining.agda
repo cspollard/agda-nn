@@ -46,6 +46,11 @@ import Stats.Pairs.SmallExamplePair
 import Stats.Pairs.SmallPosterior
 import Stats.Pairs.SmallStatements
 import Stats.Pairs.SmallUniform
+import Stats.Pairs.Split
+import Stats.Pairs.SplitExample
+import Stats.Pairs.SplitModel
+import Stats.Pairs.SplitParts
+import Stats.Pairs.SplitStatements
 import Stats.Pairs.TrainedCoefficients
 import Stats.Pairs.TrainedHead
 import Stats.Pairs.TrainedOptimal

@@ -103,6 +103,9 @@ import UAT.Pairs.Sizes
 import UAT.Pairs.SmallArithmetic
 import UAT.Pairs.SmallSquare
 import UAT.Pairs.SmallStatements
+import UAT.Pairs.SplitAlgebra
+import UAT.Pairs.SplitArithmetic
+import UAT.Pairs.SplitStatements
 import UAT.Pairs.StableBox
 import UAT.Pairs.StableChain
 import UAT.Pairs.StableDefect

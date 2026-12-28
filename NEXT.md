@@ -38,6 +38,9 @@ Last written 2026-12-27.
 - Merged on 2026-12-27, from `dev/small-loss`: B9 for finitely many parameters, from a
   small training loss to every size for any head (`UAT.Pairs.SmallStatements`, `SmallSquare`, `SmallArithmetic`,
   `Stats.Pairs.Small*`), 11 modules. UAT.md, README.md and the guide record them.
+- Merged on 2026-12-27, from `dev/split`: B12 for finitely many parameters, the best head is the posterior given the pool
+  (`UAT.Pairs.Split*`, `Stats.Pairs.Split*`: `split-law`, `best-head`, `head-split`, `loses`), 8 modules. UAT.md, README.md and the
+  guide record them. The existence of that posterior is a hypothesis (`PoolPosterior`).
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -56,36 +59,29 @@ nuisance ψ integrated or profiled out, and for pools in any commutative monoid.
 | The same from sets of size M ≥ 2m | `trained-tuples`, `approximate-tuples` | open | open | – |
 | Average form, mean square error on pairs | `average-bound`, `free-kl` (law not exhibited) | open | open | – |
 | From the training loss, linear heads | `loss-sizes` (bounded likelihood ratios, head within a factor e) | open | open | – |
+| Error split into the embedder's and the head's, any N, finitely many θ | `split-law`, `best-head` | – | – | – |
 | Pairs fail for k > p | `not-sufficient` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
-## Next step: the best head is the posterior given the pool (B12)
+## Next step: rates (B10)
 
-Order set by the user on 2026-12-27: B12, then B10, each by a new Sonnet agent started from a type-checked skeleton of statements; both
+Order set by the user on 2026-12-27: B12 (done), then B10, by a new Sonnet agent started from a type-checked skeleton of statements; both
 repositories may be pushed straight to `main` once their checks pass. Rewrite this file after each task.
 
-The goal is a bound at size N that splits into what the embedder loses and what the head loses. For finitely many parameters, with p the
-true posterior given the data, r the posterior given the pool and q any head of the pool:
-  E KL(p ‖ q) = E KL(p ‖ r) + E KL(r ‖ q), so E KL(p ‖ r) ≤ E KL(p ‖ q).
-The hand proof is in UAT.md ("B12, by hand"). That r exists is a hypothesis, `PoolPosterior`: E [p(θ | xs) g(T xs)] = E [r(θ, T xs) g(T xs)].
-
-No finite mean need be assumed, though log (r/q) has both signs. Let u and w be its positive and negative part, measurable functions of
-the pool. Pointwise KL(p ‖ q) + Σ p w = KL(p ‖ r) + Σ p u and KL(r ‖ q) + Σ r w = Σ r u. Take means, and use the hypothesis for u and w.
-Then E Σ r w cancels, since Σ r w ≤ Σ r (q/r) = 1 and the law is finite. So the identity holds in [0, ∞].
-
-Files: `src/UAT/Pairs/SplitStatements` and `SplitAlgebra` (the finite sums), `stats/Stats/Pairs/SplitStatements`, `Split`,
-`SplitModel` (the posterior of N data, any N), `SplitExample` (an embedder that loses something: the first term is not 0).
-Done means: these, with UAT.md, README.md and the guide updated.
-Read: `Stats.Pairs.AverageFreeBase` (`FT`, `val`), `LossBase` (`Val`, `nn`), `SmallPosterior` (`Log`, `kl-measurable`: the positive part
-of f is `logPH` after `expWT f`), and in `src/` `UAT.Pairs.SmallStatements` and `SmallSquare` (`gibbs`).
-Pitfall: the test function g must be a function on the space of pools, not only on that of the data.
-
-## Then: rates (B10)
-
 B7 (`near-optimal` in `Stats.Pairs.TrainedOptimal`) takes any reference embedding that is `Separated` with error ε. B10 gives such
-embeddings with k outputs and ε explicit in k. In qbs (nothing of it is started): item 87, a grid on a cube of parameters with a measurable
-choice of cell, then `choice-separated`; item 96, histograms: T x is the indicator of the cell of x and w_j(θ) the log-likelihood at a
-point of cell j, so no choice in θ is needed. Then move the pin here and combine them with B7. Networks (item 88) come after these two.
+embeddings with k outputs and ε explicit in k.
+
+1. In qbs (`~/Math/qbs`, branch `main`): the statements are written and type-check, `src/QBS/Inference/GridStatements.agda` (uncommitted there).
+   To prove, in `Inference/Grid*`: `HasPoints`, `CellSeparated` (from `choice-separated`), `HistogramSeparated`, `GridCells`,
+   `GridMeasurable`, `GridSeparated`, `GridHistogram`, `FineEnough` (`archimedeanS`). The idea: with excluded middle, pick a point in each
+   nonempty cell; then the grid on the parameters (item 87) and the histogram of the data (item 96) are the same argument, with error L h and
+   k = (1 + m)ᵈ, h = 1/(1 + m). A histogram needs no measurable cells, as only its weights s (pt j) are functions of θ.
+   Pitfall: decide "i h ≤ t" by `_≤S?_`, not by `≤S-total`, whose choice at equality is not a function of the value.
+   Corollaries in `reals/`: KL ≤ (N L h)² at every N, by `separated-posterior-sq`. Then items 87 and 96 in `plans/ExpFam.md`, and qbs's docs
+   (`docs/Contributing.md`; `scripts/modindex.py`, `make doccheck`, `make longcheck`), commit, push to `main`.
+2. Here: move the pin of qbs (the submodule `lib/qbs`, in the main checkout) and state in `stats/Stats/Pairs/Rates*.agda`: an embedder whose defect on pairs is within η of
+   that of every embedding with (1 + m)ᵈ outputs has B5's bound with 8 L h + η, for d the number of coordinates of θ, or of x.
+3. Not in this step: networks (item 88), rates for smoother log-likelihoods, the average form for histograms (item 97), lower bounds on k.
 
 ## After that
 
@@ -94,7 +90,7 @@ point of cell j, so no choice in θ is needed. Then move the pin here and combin
 2. An example for `small-loss` whose error varies with the data, so that `mean-to-uniform` is used in earnest: the model of `PerfectExample`
    with a head off by e · min(x₁ + x₂, 1). B9 for infinitely many parameters. For B9a: an example with κ > 0, and that the log-ratio g of the evidences exists.
 3. The goal, set by the user: a final theorem on how well PAIRS approximates the posterior or the profile
-   likelihood ratio, (a) at the optimum and (b) after training (B12–B17; UAT.md, "The goal").
+   likelihood ratio, (a) at the optimum and (b) after training (B13–B17; UAT.md, "The goal").
 4. An example for `perfect-pairs` whose embedder is not the statistic itself, or with Gaussian data.
 5. The first counterexample of UAT.md (k), ψ ~ N(0, τ²): η′ depends on N; needs a Gaussian integral.
 6. Corollary 2 (⇒) for i.i.d. data without a nuisance (Koopman–Pitman–Darmois): large.
@@ -121,5 +117,7 @@ point of cell j, so no choice in θ is needed. Then move the pin here and combin
 - A conversion between a name and its expansion at signed values (`κ` against `e *S exp 3`) can exhaust the heap. Make such
   names `abstract` in a module over an abstract field (`UAT.Pairs.SmallArithmetic`), and prove conversions once for an abstract model
   (`Stats.Pairs.SmallExamplePair`).
+- A hang can be a type error: between integrals of signed values, a `trans (sym e)` in the wrong direction made Agda unfold for minutes and
+  reported nothing. Stub the body, then add the parts back under `timeout 100`.
 - `touch` does not force a recheck, as Agda compares contents. Delete that module's own `.agdai`, named
   exactly: a wildcard on `Converse*` also matches `UAT/Graph/Converse`.

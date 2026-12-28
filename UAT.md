@@ -597,6 +597,22 @@ a head of any form. Let κ bound the mean of KL(true posterior ‖ head's) over 
 Not proved: infinitely many parameters; `Balls` for a network, or in an example whose error varies with the data; that training
 reaches a given κ. The bound is not a rate: that needs m as a function of η.
 
+**The best head is the posterior given the pool (2026-12-27)** (`UAT.Pairs.SplitStatements`, `Stats.Pairs.SplitStatements`; proofs in
+`UAT.Pairs.SplitAlgebra`, `Stats.Pairs.SplitParts`, `Split`, `SplitModel`): step B12, for finitely many parameters. Let p be the true
+posterior given the data, r the posterior given the pool and q any head, a positive density on the parameters at each pool.
+- *The split* (`split-law`). E KL(p ‖ q) = E KL(p ‖ r) + E KL(r ‖ q), in [0, ∞]: the first term is what the embedder loses, the
+  second what the head loses. So r is the best head (`best-head`): E KL(p ‖ r) ≤ E KL(p ‖ q).
+- *Consequences.* Two posteriors given the pool have E KL(r ‖ r′) = 0 if E KL(p ‖ r) is finite (`unique`). If p is a function of the
+  pool, it is the posterior given the pool, and nothing is lost (`nothing-lost`).
+- *Not assumed:* that any mean is finite (the plan asked for it), or that the divergences are measurable (`kl-exists`). The negative
+  part of log (r/q) has mean at most 1 under r, so it cancels. The law need only be a finite measure.
+- *Data sets of any size N* (`head-split`): the same with the head given by log-weights that are not normalised. The proof uses nothing
+  about the model, so this is `split-law` in the form in which it will be used.
+- *Hypothesis:* that r exists (`PoolPosterior`). It is a conditional expectation, which qbs does not have. `nothing-lost` gives it if
+  the embedder is sufficient.
+- *Example* (`SplitExample`, `loses`). One bit of data and an embedder that forgets it: E KL(p ‖ r) > 0, so every head has at least that
+  mean divergence. It is degenerate: the pool is one point, so a head is one pair of numbers.
+
 Still open: an example with a Gaussian in the plane with unknown mean and
 covariance (5 outputs, inputs of dimension 2, so m = 3 and sets of 6), and a
 theorem that gives weights or biases for which the Jacobians side by side
@@ -750,7 +766,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B9, B9a, B11a, B11b and B18 to B20 (but B20e) are done; B12 is next.
+   Steps B1 to B9, B9a, B11a, B11b, B12, and B18 to B20 (but B20e) are done; B10 is next.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -981,7 +997,7 @@ the simulated data and the order of the batches. In increasing strength:
 
 | Step | Theorem | Needs | Where |
 |---|---|---|---|
-| B12 | *The split* above; so p(θ given pool) is the best head, and its mean KL is at most that of any head | the chain rule for KL (also in B11), conditional distributions given the pool | qbs, then `stats/` |
+| B12, done for finitely many θ (`split-law`, `best-head`) | *The split* above; so p(θ given pool) is the best head, and its mean KL is at most that of any head | that p(θ given pool) exists: a hypothesis | both |
 | B13 | *Final theorem, parametric*: excess losses at most r(n) on pairs and r_N(n) at size N give a bound at size N in terms of N, k, n | B5, B9, B12; B10 for the dependence on k | `stats/` |
 | B14 | *The same for random training*: mean, and high probability | B13; Markov's and Chebyshev's inequalities | `stats/` |
 | B15 | *Convergence for a linear head* on a frozen embedder: mean and variance of the excess loss under stochastic gradient descent, by its recursion | convexity of the log-partition function in the weights; conditional expectations along the run | qbs, or a library of its own |
@@ -1034,7 +1050,7 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
 libraries; it is done, as are B6, B7, B8, B11a, B11b and B18. So are B19 and B20, and B9a, which
-joins B11a to the training loss, and B9 for finitely many parameters. Next B12, also for finitely many (below), then B11c.
+joins B11a to the training loss, and B9 and B12 for finitely many parameters. Next B10, then B11c.
 B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence.
@@ -1056,7 +1072,7 @@ Together: E KL ≤ N κ/2. The training loss on pairs sees r only up to a functi
 and the surrogate must be normalised; that a small loss gives such a surrogate is
 B9a, under its two hypotheses.
 
-**B12, by hand, for finitely many parameters** (2026-12-27; not proved in Agda). Let p(θ | xs) be the true posterior, T the pool, P the
+**B12, by hand, for finitely many parameters** (2026-12-27; proved in Agda, without finite means: see the record of `split-law` above). Let p(θ | xs) be the true posterior, T the pool, P the
 law of data sets of size N, and q(θ, z) and r(θ, z) two heads, functions of the pool, positive and with sum 1 over θ. Say that r is
 *the posterior given the pool* if E [p(θ | xs) g(T xs)] = E [r(θ, T xs) g(T xs)] for each θ and every g for which both sides are finite.
 1. log p/q = log p/r + log r/q at each θ and xs, so KL(p ‖ q) = KL(p ‖ r) + Σ_θ p(θ | xs) log (r/q)(θ, T xs).

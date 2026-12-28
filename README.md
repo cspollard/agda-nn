@@ -180,6 +180,11 @@ true posterior, and around each pair the error moves by at most η/2 on a set of
 sufficient for a normal law with unknown mean and variance at sizes 1 and 2 and at
 no larger size (`sufficient-small`, `not-sufficient`).
 
+`Stats.Pairs.Split` splits the error of a head, for finitely many parameters. The mean KL
+divergence from the true posterior to the head's is what the embedder loses plus what the
+head loses, so the best head is the posterior given the pool (`split-law`, `best-head`).
+That this posterior exists is a hypothesis.
+
 `Stats.Join` goes from one training size to every size: a head exact at size N
 on the joint posterior gives sufficiency in every sense at every size, if N is
 enough for the model, as it is for all models when equal pools are linked by

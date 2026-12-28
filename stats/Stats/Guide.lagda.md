@@ -89,6 +89,7 @@ open SignedOrderTotal lem₁ using (_<S_)
 | What if the error is small only on average? | [`average-bound`](Stats.Pairs.AverageKL.html#average-bound) | [AverageKL](Stats.Pairs.AverageKL.html) |
 | What does a small training loss on pairs give? | [`loss-sizes`](Stats.Pairs.LossTheorem.html#loss-sizes) | [LossTheorem](Stats.Pairs.LossTheorem.html) |
 | The same, for a head of any form? | [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) | [Small](Stats.Pairs.Small.html) |
+| Which head is best, and what does the embedder lose? | [`split-law`](Stats.Pairs.Split.html#split-law), [`best-head`](Stats.Pairs.Split.html#best-head) | [Split](Stats.Pairs.Split.html) |
 | Can pairs fail? | [`not-sufficient`](Stats.Pairs.PairsFail.html#not-sufficient) | [PairsFail](Stats.Pairs.PairsFail.html) |
 | More embedder outputs than data dimensions? | [`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) | [Tuples](Stats.Pairs.Tuples.html) |
 | The same, when training is not perfect? | [`trained-tuples`](Stats.Pairs.TuplesTrained.html#trained-tuples) | [TuplesTrained](Stats.Pairs.TuplesTrained.html) |
@@ -766,6 +767,22 @@ open import Stats.Pairs.SmallUniform lem₁ using (mean-to-uniform)
 open import Stats.Pairs.Small lem₁ using (small-loss; small-loss-pairs; modulus-balls)
 ```
 
+**What the embedder loses and what the head loses.** Take finitely many parameters. Let `p` be the true posterior, `r` the
+posterior given the pool, and `q` any head.
+[`split-law`](Stats.Pairs.Split.html#split-law) says
+`E KL(p ‖ q) = E KL(p ‖ r) + E KL(r ‖ q)`, for data sets of any size. The first term does not depend on the head, so no better
+training of the head removes it. The second is 0 for `q = r`, so `r` is the best head
+([`best-head`](Stats.Pairs.Split.html#best-head)). Nothing need be finite. If the embedder is sufficient, the first term is 0
+([`nothing-lost`](Stats.Pairs.Split.html#nothing-lost)); [`loses`](Stats.Pairs.SplitExample.html#loses) is a small example where
+it is not. [`head-split`](Stats.Pairs.SplitModel.html#head-split) states it for a head whose weights are not normalised. That `r`
+exists is a hypothesis, [`PoolPosterior`](Stats.Pairs.SplitStatements.html#PoolPosterior).
+
+```agda
+open import Stats.Pairs.Split lem₁ using (split-law; best-head; unique; nothing-lost)
+open import Stats.Pairs.SplitModel lem₁ using (head-split)
+open import Stats.Pairs.SplitExample lem₁ using (loses)
+```
+
 ## What is not proved
 
 * **"Only if" in Corollary 2 of the paper, for independent data**: that a finite
@@ -777,6 +794,7 @@ open import Stats.Pairs.Small lem₁ using (small-loss; small-loss-pairs; modulu
   linear in the pool, under strong hypotheses. `small-loss-pairs` takes any head, but needs finitely many
   parameters, a loss that is small enough, and errors that vary slowly with the data. No example whose error
   varies with the data has been worked out, and nothing is proved for infinitely many parameters.
+* **That the posterior given the pool exists**, when the embedder is not sufficient: `split-law` assumes it.
 * **A law of the embedding that satisfies `Regular`**, such as a Gaussian. Until
   then `free-kl` is a conditional result.
 * **Minimality with a nuisance** is proved only for the Gaussian mean with
