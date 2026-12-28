@@ -12,8 +12,9 @@ A module is skipped if it has an interface and its key is the one
 recorded when it last checked (in its project's _build/check-each.json,
 so removing a _build forgets its record with its interfaces).  The key
 hashes its source, the keys of its imports, the projects' .agda-lib
-files and the Agda command and version.  File times play no part, so
-_build directories restored into a fresh checkout (CI) still count.  The
+files and the Agda command (without the path of the checkout) and version.
+File times play no part, so _build directories restored into a fresh checkout
+(CI) or copied with it still count.  The
 roots are never skipped, and Agda rechecks whatever its own hashes show
 to be stale, so a wrong skip costs memory, not soundness.
 
@@ -101,7 +102,9 @@ def keys(agda):
     def common(projects):
         libs = [f.read_bytes() for p in projects
                 for f in sorted(p.glob("*.agda-lib"))]
-        return digest(version, " ".join(agda).encode(), *libs).encode()
+        # Without this checkout's own path, so that a copy keeps its records.
+        command = " ".join(agda).replace(str(TOP), "")
+        return digest(version, command.encode(), *libs).encode()
 
     base, everything = common(BASE), common(PROJECTS)
     key = {}
