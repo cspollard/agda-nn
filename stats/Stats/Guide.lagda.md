@@ -86,6 +86,7 @@ open SignedOrderTotal lem₁ using (_<S_)
 | Is a perfect optimum of the training loss enough? | [`perfect-pairs`](Stats.Pairs.Perfect.html#perfect-pairs) | [Perfect](Stats.Pairs.Perfect.html) |
 | And if training is not perfect? | [`trained-pairs`](Stats.Pairs.TrainedPairs.html#trained-pairs) | [TrainedPairs](Stats.Pairs.TrainedPairs.html) |
 | Is a nearly optimal embedder on pairs nearly optimal at every size? | [`near-optimal`](Stats.Pairs.TrainedOptimal.html#near-optimal) | [TrainedOptimal](Stats.Pairs.TrainedOptimal.html) |
+| How many outputs does the embedder need? | [`grid-rates`](Stats.Pairs.Rates.html#grid-rates), [`histogram-rates`](Stats.Pairs.Rates.html#histogram-rates) | [Rates](Stats.Pairs.Rates.html) |
 | What if the error is small only on average? | [`average-bound`](Stats.Pairs.AverageKL.html#average-bound) | [AverageKL](Stats.Pairs.AverageKL.html) |
 | What does a small training loss on pairs give? | [`loss-sizes`](Stats.Pairs.LossTheorem.html#loss-sizes) | [LossTheorem](Stats.Pairs.LossTheorem.html) |
 | The same, for a head of any form? | [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) | [Small](Stats.Pairs.Small.html) |
@@ -671,6 +672,10 @@ bounded, and every datum must be joined to it, now in at most `J` steps.
 * [`near-optimal`](Stats.Pairs.TrainedOptimal.html#near-optimal) compares with the best embedder. If some
   embedder describes each datum within `ε`, and the trained one is worse than it
   on pairs by at most `η`, the bounds above hold with `8 ε + η` for `2 η`.
+* [`grid-rates`](Stats.Pairs.Rates.html#grid-rates) and [`histogram-rates`](Stats.Pairs.Rates.html#histogram-rates) make
+  that `ε` explicit in the number of outputs. Let the log-likelihood be `L`-Lipschitz in `d` coordinates in `[0, 1]`, of the
+  parameters or of the data. Then some embedder with `(1 + m)ᵈ` outputs has `ε = L / (1 + m)`. For the data it is a
+  histogram. The rate is slow for large `d`, and it is an upper bound only: a trained embedder may need far fewer outputs.
 
 For these the head must be within `η` on **every** pair.
 
@@ -800,6 +805,8 @@ open import Stats.Pairs.SplitExample lem₁ using (loses)
 * **Minimality with a nuisance** is proved only for the Gaussian mean with
   unknown variance, for the maximum example, and where the marginal likelihood
   is an exponential family. For other models you must supply it.
+* **Rates for networks, or better rates for smooth models.** `grid-rates` and `histogram-rates` compare with all embedders, not
+  only with networks, and nothing is proved on how few outputs could do.
 * **Training.** Nothing here says that a training procedure finds an embedder
   meeting these hypotheses.
 

@@ -153,7 +153,9 @@ every N one linear head has KL at most (N C η)² from the true posterior, and
 data sets of size N with equal pools have close posteriors (`trained-pairs`). C is
 explicit: it depends on the number of outputs and on how far the data are from a
 box in the image of the embedder. An embedder nearly as good on pairs as any other
-is nearly as good at every N (`Stats.Pairs.TrainedOptimal`, `near-optimal`). If only the
+is nearly as good at every N (`Stats.Pairs.TrainedOptimal`, `near-optimal`). With
+(1 + m)ᵈ outputs the best error is at most L/(1 + m), if the log-likelihood is L-Lipschitz in
+d coordinates of the parameters or of the data (`Stats.Pairs.Rates`). If only the
 sums of m embeddings contain a box, the head must be within η on sets of one size
 M ≥ 2m, and the bound on the KL is divided by m² (`Stats.Pairs.TuplesTrained`,
 `trained-tuples`); `Stats.Pairs.TuplesExample` is the case x ↦ (x, x²).

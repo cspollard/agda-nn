@@ -613,6 +613,20 @@ posterior given the data, r the posterior given the pool and q any head, a posit
 - *Example* (`SplitExample`, `loses`). One bit of data and an embedder that forgets it: E KL(p ‖ r) > 0, so every head has at least that
   mean divergence. It is degenerate: the pool is one point, so a head is one pair of numbers.
 
+**Rates in the number of outputs (2026-12-27)** (`Stats.Pairs.RatesStatements`, proofs in `Stats.Pairs.Rates`; the grid is qbs's
+`Inference/Grid`, items 87 and 96 of its `plans/ExpFam.md`): step B10, but for networks. Let h = 1/(1 + m) and k = (1 + m)ᵈ.
+- *The parameters* (`grid-rates`). Let θ have d measurable coordinates in [0, 1], and let s be L-Lipschitz in them, in the sup norm, for
+  all data. The log-likelihoods at one parameter in each cell of a grid are an embedder with k outputs and error L h for each datum.
+- *The data* (`histogram-rates`). Let x have d coordinates in [0, 1], and s be L-Lipschitz in them, for all θ. The indicators of the
+  cells are such an embedder too. Its pool is a histogram.
+- *So*, by B7: if the defect of tω on pairs is within η of that of every embedder with k outputs (`NearBest`), then under the box and
+  chain hypotheses on tω, `Posteriors` and `NearlySufficientAt` hold with `chainEps J (8 L h + η)`, for every N.
+- *How good.* The error is L k^{−1/d}, with d the smaller of the two dimensions if both apply. It is slow for large d. As KL ≤ (N ε)²,
+  a fixed KL needs h of order 1/(N L). `fine-enough` of qbs: L h is below any ε > 0 for some m.
+
+Not proved: `NearBest` for a trained network, or that a network with k outputs comes near the grid's embedder (item 88); better rates
+for smoother s; a lower bound on k. `NearBest` compares with *all* maps D → Aᵏ, measurable or not. tω itself may have any number of outputs.
+
 Still open: an example with a Gaussian in the plane with unknown mean and
 covariance (5 outputs, inputs of dimension 2, so m = 3 and sets of 6), and a
 theorem that gives weights or biases for which the Jacobians side by side
@@ -766,7 +780,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B9, B9a, B11a, B11b, B12, and B18 to B20 (but B20e) are done; B10 is next.
+   Steps B1 to B10, B9a, B11a, B11b, B12, and B18 to B20 (but B20e) are done; B13 is next.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -1039,7 +1053,7 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 | B8, done (`perfect-pairs`, `kl-zero`) | *A perfect optimum of the loss*: E KL(true posterior ‖ head) = 0 gives the true posterior for almost all pairs, and by `almost-pairs` for all, if the head is continuous. Closes (A2) and (A4) of the paper | the equality case of Gibbs' inequality (qbs has `KL-nonneg` only); then `AlmostOnePriorPairs` | `stats/` |
 | B9, done for finitely many θ (`small-loss`, `mean-to-uniform`) | *A small loss*: E KL ≤ κ on pairs with 64 κ < c η² m puts the head within η on every pair, so δ₂ ≤ 2η. c is the least posterior mass, m the mass of a set around each pair where the error moves by at most η/2 | a lower bound of KL by squared log-odds (`ratio-square`) | both |
 | B9a, done (`loss-sizes`, `pair-kl`) | *A small loss, linear heads*: if the excess loss on pairs of a head linear in the pool is κ, then at every N some head linear in the pool, with the same slope, has E KL ≤ 4 (1 + C²) N κ. For likelihoods with p_θ ≤ C p_θ′ and a head within a factor e of the true posterior on every pair (below) | B11a (`renormalised-bound`) | `stats/` |
-| B10 | *Rates*: B7 with ε_k from a grid in θ (87), networks (88) and histograms (96), in qbs's `plans/ExpFam.md` | B7 and those items | both |
+| B10, done but for networks (`grid-rates`, `histogram-rates`) | *Rates*: B7 with ε_k = L k^{−1/d} from a grid in θ (87) or a histogram of the data (96), in qbs's `plans/ExpFam.md`; networks (88) are open | B7 and those items | both |
 | B11a, done (`average-bound`) | *On average, linear heads*: mean square error κ of the log-likelihood on pairs gives E KL ≤ N κ/2 at every N. No box, and N in place of N² (the plan is below) | Gibbs' inequality, the joint measure and its powers (in qbs) | `stats/` |
 | B11b, done (`affine-bound`, `free-kl`) | *On average, free heads*: mean square error κ on pairs puts the log-likelihood ratio within 2 (1 + I R) κ of an affine function in mean square, so E KL ≤ 2 N (1 + I R) κ (the plan is below) | a score with E\|σ\|² ≤ I and a Poincaré constant R for the law of T x | `stats/` |
 | B11c | *A law that meets the hypotheses of B11b*: T x Gaussian, with R the largest variance. And derive that z, the log of the normaliser, is integrable, from E_θ r² − E_θ r ≥ z ≥ −E_θ r | integration by parts and the Poincaré inequality for a Gaussian, which qbs lacks | qbs, then `stats/` |
@@ -1050,7 +1064,7 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
 libraries; it is done, as are B6, B7, B8, B11a, B11b and B18. So are B19 and B20, and B9a, which
-joins B11a to the training loss, and B9 and B12 for finitely many parameters. Next B10, then B11c.
+joins B11a to the training loss, and B9 and B12 for finitely many parameters, and B10 but for networks. Next B13, which joins them, then B11c.
 B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence.

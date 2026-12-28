@@ -38,6 +38,8 @@ import Stats.Pairs.PerfectExample
 import Stats.Pairs.PerfectGibbs
 import Stats.Pairs.PerfectLaw
 import Stats.Pairs.PerfectStatements
+import Stats.Pairs.Rates
+import Stats.Pairs.RatesStatements
 import Stats.Pairs.Small
 import Stats.Pairs.SmallExample
 import Stats.Pairs.SmallExampleLoss

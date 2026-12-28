@@ -5,7 +5,7 @@ Last written 2026-12-27.
 
 ## Where things stand
 
-- `main` pins agda-reals 89ab261 and qbs 608d81f. Merged on 2026-12-27, from `dev/pairs-converse`:
+- `main` pins agda-reals 89ab261 and qbs c238297. Merged on 2026-12-27, from `dev/pairs-converse`:
   - Corollary 2 (⇒) is false with a nuisance integrated out (`Stats.Pairs.Converse*`, `counterexample`);
   - Theorem 1 from almost every pair, for a continuous head (`Stats.Pairs.Almost*`, `almost-pairs`);
   - stability of the pair condition (`UAT.Pairs.Stable*`): steps B2, B3, B4 of the plan
@@ -41,6 +41,8 @@ Last written 2026-12-27.
 - Merged on 2026-12-27, from `dev/split`: B12 for finitely many parameters, the best head is the posterior given the pool
   (`UAT.Pairs.Split*`, `Stats.Pairs.Split*`: `split-law`, `best-head`, `head-split`, `loses`), 8 modules. UAT.md, README.md and the
   guide record them. The existence of that posterior is a hypothesis (`PoolPosterior`).
+- On `main` since 2026-12-27: B10 but for networks (`Stats.Pairs.RatesStatements`, `Rates`: `grid-rates`, `histogram-rates`), 2 modules, with
+  a new pin of qbs, whose `Inference/Grid*` and `reals/QBS/Reals/Grid` have the grid and the histogram (items 87 and 96 there).
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -60,28 +62,30 @@ nuisance ψ integrated or profiled out, and for pools in any commutative monoid.
 | Average form, mean square error on pairs | `average-bound`, `free-kl` (law not exhibited) | open | open | – |
 | From the training loss, linear heads | `loss-sizes` (bounded likelihood ratios, head within a factor e) | open | open | – |
 | Error split into the embedder's and the head's, any N, finitely many θ | `split-law`, `best-head` | – | – | – |
+| Rates: (1 + m)ᵈ outputs, error L/(1 + m) | `grid-rates`, `histogram-rates` | – | – | – |
 | Pairs fail for k > p | `not-sufficient` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
-## Next step: rates (B10)
+## Next step: the final theorem, parametric (B13)
 
-Order set by the user on 2026-12-27: B12 (done), then B10, by a new Sonnet agent started from a type-checked skeleton of statements; both
-repositories may be pushed straight to `main` once their checks pass. Rewrite this file after each task.
+Proposed on 2026-12-27; the user has not chosen it yet. It joins what is done into one bound on the head that is used at size N, for
+finitely many parameters. Let p be the true posterior given the data, r the posterior given the pool, q any head, P the law of data sets
+of size N, with mass 1. Then
+  E KL(p ‖ q) ≤ (N ε)² + E KL(r ‖ q).
+The first term is what the embedder loses, after training on pairs; the second is the excess loss of the head at size N.
 
-B7 (`near-optimal` in `Stats.Pairs.TrainedOptimal`) takes any reference embedding that is `Separated` with error ε. B10 gives such
-embeddings with k outputs and ε explicit in k.
+By hand: `split-law` (B12) gives E KL(p ‖ q) = E KL(p ‖ r) + E KL(r ‖ q). The head of `trained-pairs` (B5) is a function of the pool with
+KL ≤ (N ε)² at every data set, so its mean is at most (N ε)² for mass 1, and `best-head` gives E KL(p ‖ r) ≤ (N ε)². For ε take
+- `chainEps J (2 η)` if the head is within η on every pair (B5), with η from a mean loss κ on pairs by `small-loss` (B9): 64 κ < c η² m;
+- `chainEps J (8 L h + η)` if tω is within η of the best embedder with (1 + m)ᵈ outputs (B10).
+To let training enter, κ and E KL(r ‖ q) are hypotheses: at most given functions of the training effort n.
 
-1. In qbs (`~/Math/qbs`, branch `main`): the statements are written and type-check, `src/QBS/Inference/GridStatements.agda` (uncommitted there).
-   To prove, in `Inference/Grid*`: `HasPoints`, `CellSeparated` (from `choice-separated`), `HistogramSeparated`, `GridCells`,
-   `GridMeasurable`, `GridSeparated`, `GridHistogram`, `FineEnough` (`archimedeanS`). The idea: with excluded middle, pick a point in each
-   nonempty cell; then the grid on the parameters (item 87) and the histogram of the data (item 96) are the same argument, with error L h and
-   k = (1 + m)ᵈ, h = 1/(1 + m). A histogram needs no measurable cells, as only its weights s (pt j) are functions of θ.
-   Pitfall: decide "i h ≤ t" by `_≤S?_`, not by `≤S-total`, whose choice at equality is not a function of the value.
-   Corollaries in `reals/`: KL ≤ (N L h)² at every N, by `separated-posterior-sq`. Then items 87 and 96 in `plans/ExpFam.md`, and qbs's docs
-   (`docs/Contributing.md`; `scripts/modindex.py`, `make doccheck`, `make longcheck`), commit, push to `main`.
-2. Here: move the pin of qbs (the submodule `lib/qbs`, in the main checkout) and state in `stats/Stats/Pairs/Rates*.agda`: an embedder whose defect on pairs is within η of
-   that of every embedding with (1 + m)ᵈ outputs has B5's bound with 8 L h + η, for d the number of coordinates of θ, or of x.
-3. Not in this step: networks (item 88), rates for smoother log-likelihoods, the average form for histograms (item 97), lower bounds on k.
+Work: first a type-checked skeleton of statements (`Stats.Pairs.FinalStatements`), then a Sonnet agent. The hard part is likely to join
+two forms of the KL divergence: `Posteriors` bounds `KLBound` between measures on Θ, for any prior, and `SplitStatements` has `KLIs`, a finite sum over
+log-weights at Fin n. `Stats.Pairs.SmallPosterior` (`kl-measurable`, `evidence`) does that for a prior with finitely many atoms.
+Read: `Stats.Pairs.SplitStatements`, `SplitModel` (`head-split`), `TrainedStatements` (`Posteriors`), `SmallStatements`, `Small`, `RatesStatements`;
+UAT.md, "The goal". Example wanted: one model that meets all the hypotheses at once, with neither term 0 if possible.
+Done means: the theorem for B5, B9 and B10, an example, and UAT.md, README.md and the guide updated.
 
 ## After that
 
@@ -90,7 +94,8 @@ embeddings with k outputs and ε explicit in k.
 2. An example for `small-loss` whose error varies with the data, so that `mean-to-uniform` is used in earnest: the model of `PerfectExample`
    with a head off by e · min(x₁ + x₂, 1). B9 for infinitely many parameters. For B9a: an example with κ > 0, and that the log-ratio g of the evidences exists.
 3. The goal, set by the user: a final theorem on how well PAIRS approximates the posterior or the profile
-   likelihood ratio, (a) at the optimum and (b) after training (B13–B17; UAT.md, "The goal").
+   likelihood ratio, (a) at the optimum and (b) after training (B14–B17 after B13; UAT.md, "The goal"). Networks with a rate (item 88 of qbs's `plans/ExpFam.md`), and
+   smaller items there: histograms on average (97), the comparison with Barron–Sheu bases (98).
 4. An example for `perfect-pairs` whose embedder is not the statistic itself, or with Gaussian data.
 5. The first counterexample of UAT.md (k), ψ ~ N(0, τ²): η′ depends on N; needs a Gaussian integral.
 6. Corollary 2 (⇒) for i.i.d. data without a nuisance (Koopman–Pitman–Darmois): large.
@@ -106,6 +111,8 @@ embeddings with k outputs and ε explicit in k.
 - One process loads every interface that a module imports, so a list of the whole of `stats/` outgrows the heap: `Stats.Everything` no longer
   passed at 1700M with B9. It is now three roots, checked and written to HTML by separate processes: `Stats.Everything` (exact theorems),
   `Stats.EverythingTraining` (approximation and training) and `Stats.Guide`. If one of them needs over 1700M, split it again.
+  `Stats.Guide` is at that limit: it passes at 1700M and fails at 1600M. It links to `Stats.Pairs.Rates` without importing it, as with that import it
+  failed at 1700M. Do the same for new modules, or split the guide into two pages; links need only that a root imports the module.
 - `agda --library-file=$PWD/build/libraries +RTS -M2G -c -RTS FILE`, for stats/ from inside `stats/`;
   one process at a time, two at most (8 GB machine).
   Look at GitHub's workflow results once, just before a commit, and fix failures in it; do not poll after a push. `make $PWD/build/libraries` writes the file.
