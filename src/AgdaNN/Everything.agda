@@ -120,6 +120,7 @@ import UAT.Pairs.StableDefect
 import UAT.Pairs.StableInterval
 import UAT.Pairs.StableStatements
 import UAT.Pairs.Strict
+import UAT.Pairs.SumsArithmetic
 import UAT.Pairs.Tuples
 import UAT.Pairs.TuplesRatio
 import UAT.Pairs.TuplesSegments

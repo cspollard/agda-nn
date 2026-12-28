@@ -237,6 +237,7 @@ statement and its proof.
 |---|---|
 | If the head learns the posterior with the nuisance integrated out, one large enough training size still makes the pool determine the sum of a statistic at every size, if that statistic is minimal for this posterior. | [`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums) |
 | For that posterior too, the head need only be right for almost every training set, if it is continuous and the model keeps the nuisance under control. | [`almost-marginal-pairs`](Stats.Pairs.AlmostMarginalNull.html#almost-marginal-pairs) |
+| The paper's Theorem 1, for any likelihood with a hidden nuisance: a mean excess loss of 0 at one size and a continuous head make the embedder sufficient at every size, and the statistic is an affine function of it. | [`theorem-1`](Stats.Pairs.TheoremOne.html#theorem-1) |
 | The same as the first line with the nuisance maximised over (the profile likelihood). | [`profile-sums`](Stats.Pairs.Profile.html#profile-sums) |
 | When the statistic is minimal: if the differences of the natural parameter span the whole space. | [`corollary-2-if`](Stats.Pairs.Minimal.html#corollary-2-if) |
 

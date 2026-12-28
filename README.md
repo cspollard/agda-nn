@@ -148,6 +148,8 @@ is sufficient at every size (`almost-pairs`). `Stats.Pairs.Perfect` starts from 
 training loss itself: if the mean KL divergence from the true posterior to the head's
 is 0 over simulated data sets of size M ≥ 2, the head is right for almost every one,
 so the same conclusion holds (`perfect-pairs`).
+`Stats.Pairs.TheoremOne` is the paper's Theorem 1 for any likelihood, with a nuisance that the head never sees: from a mean excess loss of 0 at one
+size and a continuous head, sufficiency at every size and a statistic that is affine in the embedding (`theorem-1`).
 `Stats.Pairs.AlmostMarginalNull` is `almost-pairs` with a nuisance integrated out that the head never sees
 (`almost-marginal-pairs`), if the marginal likelihood is continuous in the sum of the statistic; bounded natural
 parameters are enough for that (`bounded-continuous`).

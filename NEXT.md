@@ -5,7 +5,7 @@ Last written 2026-12-28.
 
 ## Where things stand
 
-- `main` pins agda-reals 89ab261 and qbs c238297. Everything is merged and nothing is uncommitted but `lit/`, which is the user's: leave it alone.
+- `main` pins agda-reals 89ab261 and qbs c238297. `lit/` is the user's: leave it alone.
 - Of the plan "Approximation quality under PAIRS training" (UAT.md), steps B1–B14, B18–B20, B22 and B23 are done but for B11c and B20e, some for finitely many θ only.
   UAT.md has the record of each, README.md and the guide the results. The last three, of 2026-12-28:
   - B23, Theorem 1 from almost every pair with a nuisance (`Stats.Pairs.AlmostMarginal*`);
@@ -26,7 +26,7 @@ that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 | Corollary 2 (⇐), η spanning | `corollary-2-if` | `family-minimal`, `family-every-size` | open | – |
 | Theorem 1 from almost every pair, continuous head | `almost-pairs` | `almost-marginal-pairs` | open | – |
 | Corollary 2 (⇒) | open, i.i.d. data only | false: `counterexample` | – | – |
-| Theorem 1 from a training loss of 0, continuous head | `perfect-pairs`, `law-pairs` | open | open | – |
+| Theorem 1 from a training loss of 0, continuous head | `perfect-pairs`, `law-pairs` | `theorem-1` (any likelihood; also s = A tω + b) | open | – |
 | Approximate, from a small training loss, any head, finitely many θ | `small-loss-pairs` | `set-loss`, `head-near` (ψ shared by the set, M ≥ 2m) | open | – |
 | Approximate form, uniform error on pairs | `trained-pairs`, `approximate-pairs` | open | open | – |
 | The same from sets of size M ≥ 2m | `trained-tuples`, `approximate-tuples` | open | open | – |
@@ -39,20 +39,22 @@ that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 | Pairs fail for k > p | `not-sufficient` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
-## Next step (proposed, not agreed with the user)
+## Next step (agreed with the user, 2026-12-28): B24, Theorem 1 in the paper's form
 
-B15, first part: a mean excess loss for a linear head trained by stochastic gradient descent on a frozen embedder. It would give the hypothesis K₂ of
-`joined-mean` and `hidden-mean` from a step size and a number of steps, where now it is assumed.
-
-- Statement: let w₀, w₁, … be the weights, w* the best ones, γ the step, D² ≥ ‖w₀ − w*‖², G² a bound on the mean square of the gradient estimate, and let the loss be convex
-  in w. Then the mean over runs of the average excess loss of the first n steps is at most D²/(2γn) + γG²/2.
-- Order: (1) the recursion ‖wᵢ₊₁ − w*‖² = ‖wᵢ − w*‖² − 2γ⟨gᵢ, wᵢ − w*⟩ + γ²‖gᵢ‖² and its sum, over an abstract field in `src/`; (2) convexity of the loss of a linear head
-  (log-partition function) in w; (3) the step from ⟨gᵢ, ·⟩ to the excess loss under the mean, with the draws of step i independent of wᵢ: look first at what qbs has for this.
-- Done when a corollary of `joined-mean` has D²/(2γn) + γG²/2 in place of K₂, for the averaged weights.
-- Read: UAT.md, "Approximation quality under PAIRS training" (step B15); `Stats.Pairs.RandomStatements`, `RandomFinalStatements` (`Shape.Mean`), `Stats.Pairs.LossStatements`.
-- An alternative is B17, the bounds for profile likelihood ratios; its training needs another loss.
+The plan, the hypotheses against the paper's and the routes: UAT.md, "Theorem 1 in the paper's form".
+- Done: B24a to B24c, one theorem `theorem-1` (`Stats.Pairs.TheoremOneStatements`, `TheoremOne`): any likelihood p(x given θ, ψ), ψ integrated out and never shown to the head; mean excess loss 0 at one size M ≥ 2m, a head
+  continuous in the pool, s minimal at M and sufficient at every N. Then tω is sufficient for θ at every N, the head is right on every set of size M, and s = A tω + b.
+- Next, B24d: a head that is only measurable is not enough. Done when Agda has a model, with Θ = {0, 1}, tω x = x and s x = x² on [0, 1], that meets every hypothesis of
+  `theorem-1-right` but the continuity of the head, at the sizes 1 and 2, with a jointly measurable head, where tω is not sufficient at size 3.
+  Start with the arithmetic (sums of two points of E determine the pair) over ℕ and ℚ, in `src/`.
+- Then B24e, a nuisance with unbounded natural parameters, and B24f, a Gaussian instance.
+- Read: UAT.md as above; `Stats.Pairs.TheoremOneStatements`, `PairsFail` (a failure at N = 3), `PerfectExample` (a law of full support).
 
 ## After that
+
+- B15, first part: a mean excess loss for a linear head trained by stochastic gradient descent on a frozen embedder: at most D²/(2γn) + γG²/2 above *the best linear head*, for the
+  averaged weights. So K₂ in `joined-mean` and `hidden-mean` becomes that plus the best linear head's own excess over the posterior given the pool, which a nonlinear head need not
+  have. The linear head bounds a nonlinear one only if that one's loss is no larger, which can be measured on held-out simulations. B17 (profiles) is the alternative.
 
 0. An example for `joined-final` whose embedder loses something, so that both terms are positive (`SplitExample` has such an embedder, but its
    pool is one point). `FinalExample` has a sufficient embedder. The same for `grid-net-final`, which has no example at all.

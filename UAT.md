@@ -579,6 +579,20 @@ model is a family in (θ, ψ), with any s-finite law of ψ given θ. The head is
 The argument is the one without a nuisance, now stated for any weights in `Stats.Pairs.AlmostWeights`, which `Almost` uses too. The
 modules take 15 to 31 s; `make check-stats` passes, and the heaviest of them at 1700M.
 
+**Theorem 1 in the paper's form (2026-12-28), in `stats/`** (`Stats.Pairs.TheoremOneStatements`; proofs in `AffineFromSums`, `AlmostAny`,
+`TheoremOne`, `OffNull`, and the algebra in `UAT.Pairs.SumsArithmetic`): steps B24a to B24c. The likelihood L x (θ, ψ) is any one, and ψ, integrated
+out with any s-finite law given θ, is never shown to the head. s is the paper's t*.
+- *The theorem* (`theorem-1`). Let the mean excess loss at one size M ≥ 2m be 0 under a law of full support, for one prior that sees every θ. Let s be
+  minimal for the marginal posterior at M and sufficient at every size, and bounded on the m-sets sent into a box that the sums of m embeddings contain; let the data be chain-connected, and
+  the head, the embedder and the log marginal likelihood continuous. Then tω is sufficient for θ at every size, the head is right on every set of size M under every prior
+  of θ, and s = A tω + b. `theorem-1-right`: the same from a head that is right off a null set.
+- *The parts*. `affine-from-sums-statement` (B24a) asks no continuity of s, only the bound. `one-dense` and `one-almost` (B24b) are `one-prior-marginal` and
+  `almost-one-prior-marginal` for any likelihood and any notion of nearness of data.
+- *Hypotheses, not results*: the continuity of the log marginal likelihood (B24e), and the minimality of s at M.
+- *Example* (`TheoremOneExample`): the model of `AlmostMarginalExample`, with M = 2, m = 1 and s = tω, so it shows only that the hypotheses can be met together.
+
+`make check` and `make check-stats` pass; each new module at 1700M too, in 15 to 22 s but for `TheoremOneExampleHyps` (50 s alone, near the limit: add nothing to it).
+
 **A perfect optimum of the training loss gives every size (2026-12-27), in `stats/`** (`Stats.Pairs.PerfectStatements`;
 proofs in `PerfectGibbs`, `Perfect`, `PerfectLaw`): step B8. The paper assumes that the head is right on pairs (A2, A4);
 here both follow from the loss. The model is an exponential family, as in the record above.
@@ -875,7 +889,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22 and B23 are done.
+   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23 and B24a to B24c are done. B24d to B24f are next.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -1113,9 +1127,47 @@ the simulated data and the order of the batches. In increasing strength:
 | B23, done (`almost-marginal-pairs`, `bounded-continuous`) | *Theorem 1 from almost every pair, with a nuisance*: a head that is continuous in the pool and gives the marginal posterior of θ for almost every data set of size M gives it for every one, and so sufficiency at every N. Asked for by the user on 2026-12-28, before B22; the paper assumes no more than "almost every" (A4) | `almost-pairs`, `marginal-sums`; the marginal likelihood continuous in the sum of t, which holds if the natural parameters are bounded in ψ | `stats/` |
 | B22, done for finitely many θ (`hidden-final`) | *A nuisance that training does not observe*: B13 when ψ is shared by the whole data set and the loss sees θ only (below) | B6, B9, B12, B13; a quantitative form of minimality, as a hypothesis | both |
 | B14, done for finitely many θ (`joined-high-probability`, `hidden-high-probability`, `joined-mean`, `hidden-mean`) | *The same for random training*: mean, and high probability, both without a nuisance (B13) and with one that training does not observe (B22). State it once, for any bound that holds run by run, and apply it to both | B13, B22; Markov's and Chebyshev's inequalities | `stats/` |
+| B24, a to c done (`theorem-1`); before B15 (the user, 2026-12-28) | *Theorem 1 in the paper's form*, for any likelihood p(x given θ, ψ), with the affine conclusion, from a training loss of 0; the paper's version fails for a head that is only measurable. Steps B24a to B24f (below) | B8, B23, `marginal-sums` | both |
 | B15 | *Convergence for a linear head* on a frozen embedder: mean and variance of the excess loss under stochastic gradient descent, by its recursion | convexity of the log-partition function in the weights; conditional expectations along the run | qbs, or a library of its own |
 | B16 | *Convergence with the embedder trained too*, under a Polyak–Łojasiewicz inequality or for very wide networks | B15; gradients of the networks | open, long term |
 | B17 | *Profile likelihood ratios*: (a) and (b) for them. A bound e on the log-likelihoods, uniform in (θ, ψ), gives 2e for the ratios. The split is one for posteriors, so another loss is needed, e.g. a classifier's | B5; `Stats.Pairs.Profile`; a bound that is uniform and not only on average | `stats/` |
+
+**Theorem 1 in the paper's form** (B24; agreed with the user on 2026-12-28, before B15; B24a to B24c are proved, the rest is by hand).
+Theorem 1 (bis) of the paper assumes a statistic t* that is minimal sufficient at every N for the marginal likelihood (M), an embedder that is
+a quotient map onto an image with an interior (A3), a head that is right almost everywhere at N = 1 and 2 (A4), and full support (S). It concludes that tω is
+sufficient at every N and that t* = A tω + b. Before `theorem-1` our theorems had the argument, but no single one had this form:
+`almost-marginal-pairs` needs an exponential family in (θ, ψ), and none with a nuisance had the affine conclusion or started from the loss.
+
+*Setting.* Data D with a notion of nearness; any likelihood L x (θ, ψ); ψ given θ has a law ρ θ and is never shown to the head; s : D → ℝʲ is the paper's t*;
+training sets have size M ≥ 2m.
+
+*Hypotheses, against the paper's.*
+- (M): s is minimal for the marginal posterior of θ at the size M only, and sufficient for it at every N.
+- (A3): sums of m embeddings contain a box, and the data are chain-connected. The paper uses that X is connected without listing it. For m = 1 the box is
+  its interior; it fails for a Lipschitz embedder with more outputs than the data have dimensions, as for the paper's own Gaussian (2 dimensions,
+  5 outputs), and pairs can then really fail (B18). "Quotient map" is replaced by: s is bounded on the m-sets sent into the box, which holds if X is compact and s continuous.
+- (A4): the mean excess loss is 0 at size M under a law of full support, for one prior of θ that sees every θ.
+- New: the head is continuous in the pool, and so is the log marginal likelihood in the data. The paper's step from almost every x to every x
+  uses that g is continuous, which is what it is to show; B24d says that this cannot be dropped.
+
+| Step | Statement | Route |
+|---|---|---|
+| B24a, done | *Affine from sums.* If equal sums of tω give equal sums of s at every size, sums of m embeddings contain a box, the data are chain-connected and s is bounded on the m-sets sent into it, then s = A tω + b | T and S are the sums over an m-set. For m-sets f, g with T g − T f = d and p, q in the box with T p − T q = k d, sums at size (k + 1) m give k (S g − S f) = S p − S q, so ∣S g − S f∣ ≤ 2B/k: a modulus of continuity. Then `contains⇒affine` for the m-sets as data; the constant set (x, …, x) gives s x = A tω x + b/m |
+| B24b, done | *Any likelihood.* `almost-one-prior-marginal` for any L and any nearness: head right off a null set ⇒ right at every set of size M, and tω marginally sufficient at M | the proofs of `AlmostMarginal` use the family only through `marginal-density` and the values of the marginal likelihood |
+| B24c, done | *The theorem* (`theorem-1`): with the hypotheses above, tω is marginally sufficient at every N, the head is right on every set of size M under every prior of θ, and s = A tω + b | B24a, B24b, `tuple-sums`, and `zero-same` for the loss, which is already for any two weights |
+| B24d | *A measurable head is not enough* (below) | |
+| B24e | *Unbounded nuisances.* For a family in (θ, ψ): if ∫ e^{⟨η, T⟩ − M A} dρ is finite at the corners of a box around T, for each θ, its logarithm is continuous at T | for ∣h∣ ≤ R and 0 ≤ r ≤ 1, e^{r⟨η, h⟩} ≤ 1 − r + r e^{⟨η, h⟩}, and e^{⟨η, h⟩} is at most the sum of its values at the corners; the same from T + rh back to T. No Hölder inequality, and `BoundedNuisance` is a special case |
+| B24f | *An instance*: `theorem-1` for a Gaussian whose precision is the nuisance, with a law of the precision that decays exponentially (a Gamma or Wishart law, as in the paper's Figure 1) | B24e, `gauss-minimal`; the paper's Gaussian itself is bivariate, first do dimension 1 |
+
+*B24d, by hand.* Let X = [0, 1], tω x = x, s x = x², Θ = {0, 1} and p(x given θ) ∝ e^{θx²} against a measure with an atom at each point of a countable dense E.
+E consists of 0, 1/4 and 3/4, and for each n ≥ 1 of a point xₙ = cₙ/3ⁿ in [0, 1] with 3 ∤ cₙ, within 2/3ⁿ of the n-th term of a sequence that takes each
+value of a dense set infinitely often.
+1. Sums of two points of E determine the pair: the largest n that occurs is seen in the power of 3 in the denominator (2 xₙ has 3ⁿ too), and cancels; for the
+   three other points the sums 0, 1, 2, 3, 4, 6 (over 4) are distinct.
+2. So a head can read x₁² + x₂² off x₁ + x₂ on E: it is right almost everywhere at N = 1 and 2, and measurable, as a countable sum over the pairs. M, A3, A4 and S hold.
+3. But 1/4 + 1/4 + 1/4 = 0 + 0 + 3/4, with sums of squares 3/16 and 9/16. So tω is not sufficient at N = 3, and x² is not affine in x.
+
+Such a head is not continuous. That a law of tω with a density would do in place of a continuous head is likely, but not proved.
 
 **A nuisance that training does not observe** (B22; asked for by the user on 2026-12-28; the plan, now carried out: see
 "A nuisance that training does not observe (2026-12-28)" above. The easier first case below was not needed).
@@ -1203,7 +1255,8 @@ libraries; it is done, as are B6, B7, B8, B11a, B11b and B18. So are B19 and B20
 joins B11a to the training loss, and B9, B12 and B13 for finitely many parameters, and B10. So are B23, B22 and B14, which covers B22 too.
 B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
-B17 is the profile version, and B15 and B16 prove the convergence.
+B17 is the profile version, and B15 and B16 prove the convergence. B24, Theorem 1 in the paper's form, comes before B15:
+B24a to B24c are done; then B24d, then B24e and B24f.
 
 **B11a, by hand.** Let p_θ be the density of a datum, π the prior, and
 q_θ(x) = p_θ(x) e^{−r_θ(x)} = exp(a(θ) + b(x) + ⟨w(θ), T x⟩) a normalised surrogate: r is

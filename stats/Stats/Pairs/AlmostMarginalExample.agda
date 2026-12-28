@@ -97,7 +97,7 @@ open import Stats.Pairs.AlmostMarginalRight lem₁ using (right-from-sums)
 open import Stats.Pairs.AlmostMarginalStatements lem₁
 open import Stats.Pairs.ConverseMinimal lem₁ using (marg-pos; minimal)
 open import Stats.Pairs.ConverseStatements lem₁
-open import Stats.Pairs.MarginalStatements lem₁ using (Prior)
+open import Stats.Pairs.MarginalStatements lem₁ using (Prior; MarginalMinimalAt)
 open import Stats.Pairs.PerfectExample lem₁ using (t; clamp; 𝒳; sets; ν²; support; regular)
 open import Stats.Pairs.Theorem lem₁ using (two)
 open import Stats.Pairs.TupleStatements lem₁ using (TupleBox)
@@ -293,6 +293,27 @@ private
 
   law : Law {BoolQ} {BoolQ} η A-stat finη finA ρ t 2 t q finq 𝒳 sets ν² bad
   law = null , support
+
+------------------------------------------------------------------------
+-- The hypotheses, by name, for Stats.Pairs.TheoremOneExample
+
+marginal-continuous : ContinuousMarginal {BoolQ} {BoolQ} η A-stat finη finA ρ t 2
+marginal-continuous = continuousMarginal
+
+head-continuous : Almost.HeadContinuous {BoolQ} q finq
+head-continuous = continuous
+
+head-right : ∀ π xs → RightAt {BoolQ} {BoolQ} η A-stat finη finA ρ t 2 t q finq π xs
+head-right = right
+
+t-box : TupleBox 1 t
+t-box = tuple-box
+
+t-connected : ChainConnected t
+t-connected = connected
+
+t-minimal : MarginalMinimalAt {BoolQ} {BoolQ} η A-stat finη finA t (joint {BoolQ} {BoolQ} η A-stat finη finA ρ t 2) t 2
+t-minimal = minimal {BoolQ} ψ-test finψ finψ (λ x → t x zero) trueQ falseQ spread 2
 
 ------------------------------------------------------------------------
 -- All together
