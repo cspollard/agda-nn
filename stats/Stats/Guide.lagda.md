@@ -936,6 +936,14 @@ likelihood ratios of `θ`, their sums of the statistic are within `w`. Some such
 [`HiddenFail`](UAT.Pairs.HiddenFail.html) has an embedder that is right for `θ` on up to 2 data and wrong on 3.
 [`HiddenExample`](Stats.Pairs.HiddenExample.html) meets all the hypotheses at every `N`, with the statistic as embedder and an exact head.
 
+**Random training.** Initial weights, simulated data and batches are random, so the losses are too. Suppose that the mean of the training
+loss over runs is at most `K₁` (without a nuisance, of its excess over the least loss), that of the excess loss at size `N` at most `K₂`, and that the other hypotheses hold
+except for runs of probability `v`. Then the bound above, with `τ` in place of `κN`, holds except for runs of probability at most `v + K₁/κ + K₂/τ`:
+[`joined-high-probability`](Stats.Pairs.RandomJoined.html#joined-high-probability) without a nuisance, and
+[`hidden-high-probability`](Stats.Pairs.RandomHiddenFinal.html#hidden-high-probability) with one that training does not observe.
+[`joined-mean`](Stats.Pairs.RandomJoined.html#joined-mean) and [`hidden-mean`](Stats.Pairs.RandomHiddenFinal.html#hidden-mean) bound the mean over runs,
+if almost every run meets the hypotheses. No value of `K₁`, `K₂` or `v` is proved for any training method.
+
 ## What is not proved
 
 * **"Only if" in Corollary 2 of the paper, for independent data**: that a finite
@@ -955,8 +963,9 @@ likelihood ratios of `θ`, their sums of the statistic are within `w`. Some such
   is an exponential family. For other models you must supply it.
 * **How wide a network must be, or better rates for smooth models.** `grid-net-rates` and `hat-net-rates` do not bound the
   width, and nothing is proved on how few outputs could do.
-* **Imperfect training with a nuisance.** PAIRS shows `ψ` to neither head. As they learn `θ` only, the exact theorems above apply, but the
-  bounds for imperfect training do not: the likelihood with `ψ` integrated out is not a product over the data. This is the next step of the plan.
+* **Imperfect training with a nuisance, in general.** PAIRS shows `ψ` to neither head. `hidden-final` covers this for finitely many `θ` and a statistic that is
+  strongly minimal; that a model is so is proved only for `HiddenExample`. The other bounds for imperfect training are for models with no nuisance, and
+  nothing is proved for a nuisance that is profiled out.
 * **Training.** Nothing here says that a training procedure finds an embedder
   meeting these hypotheses.
 

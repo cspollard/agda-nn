@@ -685,6 +685,25 @@ under "A nuisance that training does not observe" below.
 The modules take 14 to 50 s. `logm` in `HiddenMarginal` is abstract: otherwise Agda compares its values by unfolding the integrals, and
 `HiddenHead` runs out of heap.
 
+**Random training (2026-12-28)** (`Stats.Pairs.RandomStatements`, `RandomFinalStatements`, `RandomJoinedStatements`, `RandomHiddenStatements`; proofs in
+`Random`, `RandomFinal`, `RandomJoined`, `RandomHidden`, `RandomHiddenFinal`): step B14, for finitely many θ. A point ω is everything random in one run of
+training: the initial weights, the simulated data, the order of the batches. The embedder and both heads depend on ω; the model and the laws of the
+data do not.
+- *For any bound that holds run by run* (`Random`): if loss ≤ β + excess at every good run, then loss ≤ β + τ but for runs of mass at most
+  v + E(excess)/τ, with v the mass of the bad ones (`high-probability`); the same from the mean and the variance of the excess, by Chebyshev's inequality; and
+  E(loss) ≤ β + E(excess) if almost every run is good.
+- *Without a nuisance* (`joined-high-probability`, `joined-mean`), from B13. Let the excess loss on pairs have mean at most K₁ and that at size N mean at
+  most K₂, and let the other hypotheses hold but for runs of mass v, with the same constants. Then
+    E KL(p(θ | xs) ‖ q) ≤ β + τ but for runs of mass at most v + K₁/κ + K₂/τ,
+  with β = (N C_J 2e)² and κ as in `joined-final`. If almost every run meets the hypotheses, κ included, the mean over runs is at most β + K₂.
+- *With a nuisance that training does not observe* (`hidden-high-probability`, `hidden-mean`), from B22: the same with β = (N H ζ)², and the loss on
+  small sets in place of the excess on pairs.
+- *Example* (`RandomExample`): two runs of masses 3/4 and 1/4 where the first bound is an equality (`large`), so it cannot be improved. It has no
+  networks in it; no example meets the hypotheses of the other four.
+- *Hypotheses, not results*: any value of K₁, K₂ or v for a training method (B15, B16), and that the losses are measurable in ω.
+
+`RandomJoined` and `RandomHidden` need 1.7 GB, so `RandomHiddenFinal`, which puts `hidden-final` in at every run, is a module of its own.
+
 **Networks with a given number of outputs (2026-12-28)** (`Stats.Pairs.NetworkRatesStatements`, `NetworkFinalStatements`; proofs in
 `UAT.Pairs.HatNet`, `NetworkAlgebra`, `Stats.Pairs.NetworkGrid`, `NetworkHats`, `NetworkRates`, `NetworkFinal`): step B10 for networks, item
 88 of qbs's `plans/ExpFam.md`. The data lie in a box of Aᵖ, and h = 1/(1 + m).
@@ -856,7 +875,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B18 to B20 (but B20e), B22 and B23 are done.
+   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22 and B23 are done.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -1093,7 +1112,7 @@ the simulated data and the order of the batches. In increasing strength:
 | B13, done for finitely many θ (`joined-final`, `grid-final`) | *Final theorem, parametric*: excess losses at most κ on pairs and κ_N at size N give a bound at size N in terms of N, k, κ, κ_N. Both may be functions of the training effort n | B5, B9, B12; B10 for the dependence on k | `stats/` |
 | B23, done (`almost-marginal-pairs`, `bounded-continuous`) | *Theorem 1 from almost every pair, with a nuisance*: a head that is continuous in the pool and gives the marginal posterior of θ for almost every data set of size M gives it for every one, and so sufficiency at every N. Asked for by the user on 2026-12-28, before B22; the paper assumes no more than "almost every" (A4) | `almost-pairs`, `marginal-sums`; the marginal likelihood continuous in the sum of t, which holds if the natural parameters are bounded in ψ | `stats/` |
 | B22, done for finitely many θ (`hidden-final`) | *A nuisance that training does not observe*: B13 when ψ is shared by the whole data set and the loss sees θ only (below) | B6, B9, B12, B13; a quantitative form of minimality, as a hypothesis | both |
-| B14 | *The same for random training*: mean, and high probability, both without a nuisance (B13) and with one that training does not observe (B22). State it once, for any bound that holds run by run, and apply it to both | B13, B22; Markov's and Chebyshev's inequalities | `stats/` |
+| B14, done for finitely many θ (`joined-high-probability`, `hidden-high-probability`, `joined-mean`, `hidden-mean`) | *The same for random training*: mean, and high probability, both without a nuisance (B13) and with one that training does not observe (B22). State it once, for any bound that holds run by run, and apply it to both | B13, B22; Markov's and Chebyshev's inequalities | `stats/` |
 | B15 | *Convergence for a linear head* on a frozen embedder: mean and variance of the excess loss under stochastic gradient descent, by its recursion | convexity of the log-partition function in the weights; conditional expectations along the run | qbs, or a library of its own |
 | B16 | *Convergence with the embedder trained too*, under a Polyak–Łojasiewicz inequality or for very wide networks | B15; gradients of the networks | open, long term |
 | B17 | *Profile likelihood ratios*: (a) and (b) for them. A bound e on the log-likelihoods, uniform in (θ, ψ), gives 2e for the ratios. The split is one for posteriors, so another loss is needed, e.g. a classifier's | B5; `Stats.Pairs.Profile`; a bound that is uniform and not only on average | `stats/` |
@@ -1181,7 +1200,7 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
 libraries; it is done, as are B6, B7, B8, B11a, B11b and B18. So are B19 and B20, and B9a, which
-joins B11a to the training loss, and B9, B12 and B13 for finitely many parameters, and B10. So are B23 and B22. Next is B14, which must cover B22 too.
+joins B11a to the training loss, and B9, B12 and B13 for finitely many parameters, and B10. So are B23, B22 and B14, which covers B22 too.
 B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence.

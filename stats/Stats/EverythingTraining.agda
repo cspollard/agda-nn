@@ -67,6 +67,16 @@ import Stats.Pairs.PerfectExample
 import Stats.Pairs.PerfectGibbs
 import Stats.Pairs.PerfectLaw
 import Stats.Pairs.PerfectStatements
+import Stats.Pairs.Random
+import Stats.Pairs.RandomExample
+import Stats.Pairs.RandomFinal
+import Stats.Pairs.RandomFinalStatements
+import Stats.Pairs.RandomHidden
+import Stats.Pairs.RandomHiddenFinal
+import Stats.Pairs.RandomHiddenStatements
+import Stats.Pairs.RandomJoined
+import Stats.Pairs.RandomJoinedStatements
+import Stats.Pairs.RandomStatements
 import Stats.Pairs.Rates
 import Stats.Pairs.RatesStatements
 import Stats.Pairs.Small
