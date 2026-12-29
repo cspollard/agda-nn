@@ -248,7 +248,7 @@ statistic `s` here and `tstar` there.
 |------------|-------|-------|
 | **`t⋆` is sufficient at every size** ([`MarginalSufficient`](Stats.Pairs.TheoremOneStatements.html#MarginalSufficient)): two data sets of equal size with equal sums of `t⋆` have the same marginal posterior, under every prior of `θ`. | It carries the result from `M` to every `N`. Without it, training at size `M` says nothing about other sizes. | By a calculation on the model, not from samples. |
 | **`t⋆` is minimal at `M`** ([`MarginalMinimal`](Stats.Pairs.TheoremOneStatements.html#MarginalMinimal)): conversely, two data sets of size `M` with the same marginal posteriors have equal sums of `t⋆`. | It makes the pool of `tω` determine the sum of `t⋆`. | By a calculation on the model: see [When the statistic is minimal](#when-the-statistic-is-minimal). |
-| **The marginal likelihood is continuous** ([`ContinuousMarginal`](Stats.Pairs.TheoremOneStatements.html#ContinuousMarginal)): at each `θ` it is positive and finite for every set of size `M`, and its logarithm is continuous in the data. | It carries "right at almost every data set" to "right at every data set". | By a calculation on the model. A nuisance without bounds needs care. |
+| **The marginal likelihood is continuous** ([`ContinuousMarginal`](Stats.Pairs.TheoremOneStatements.html#ContinuousMarginal)): at each `θ` it is positive and finite for every set of size `M`, and its logarithm is continuous in the data. | It carries "right at almost every data set" to "right at every data set". | For an exponential family it follows from a finiteness condition: see [below](#a-nuisance-without-bounds). |
 
 **About the embedder.**
 
@@ -300,6 +300,33 @@ The conclusion, [`Everything`](Stats.Pairs.TheoremOneStatements.html#Everything)
 mentioning a loss. [`example`](Stats.Pairs.TheoremOneExample.html#example) meets all the assumptions at once in a
 small model. There the embedder is the statistic itself, so it shows only that the assumptions do not exclude each other.
 
+### A nuisance without bounds
+
+For an exponential family in `(θ , ψ)` the continuity of the marginal likelihood need not be assumed.
+[`theorem-1-unbounded`](Stats.Pairs.UnboundedTheorem.html#theorem-1-unbounded) is the theorem with these conditions in its place:
+
+* **Finite at the corners** ([`CornerCondition`](Stats.Pairs.UnboundedStatements.html#CornerCondition)): take any `θ` and any data set of size `M`, and let `T` be its sum of the statistic. Around `T`
+  there is a box, as small as you like, such that the marginal likelihood is finite at its corners. Here the marginal likelihood is seen as a function of `T`.
+* **`ρ θ` has positive mass**, as every probability law has.
+* **The statistic of the family is continuous** in the data.
+
+The natural parameters may be unbounded in `ψ`. The condition limits how likely extreme values of `ψ` are. For a Gaussian with unknown precision, a law of the precision
+with an exponential tail is enough (below). If the natural parameters are bounded in `ψ`, finite marginal likelihoods are enough
+([`bounded-corner`](Stats.Pairs.UnboundedMarginal.html#bounded-corner)).
+
+**A Gaussian mean with unknown precision.** [`theorem-1-gauss`](Stats.Pairs.GaussTheorem.html#theorem-1-gauss) is the theorem for data with density
+`e^{−τ(x − θ)² − b}`, where `τ` and `b` depend on the nuisance `ψ`, and `ψ` has the same law `ρ` for every `θ`. Here `t⋆ x = (x , x²)`. That `t⋆` is minimal and sufficient, and that
+the marginal likelihood is continuous, are now proved. What is assumed of the model is simpler:
+
+* **The means are unbounded** in both directions ([`Unbounded`](Stats.Pairs.GaussNuisanceStatements.html#Unbounded)).
+* **`τ ≥ 0`, and `τ` is not almost surely constant** ([`Spread`](Stats.Pairs.GaussNuisanceStatements.html#Spread)). If `τ` were known, `Σ x` would be enough, and `t⋆` not minimal.
+* **An exponential tail** ([`ExpMoment`](Stats.Pairs.GaussTheoremStatements.html#ExpMoment)): `∫ e^{cτ − M b} dρ` is finite for some `c > 0`.
+* **`x` is continuous** in the data.
+
+The assumptions on the embedder, the head, the training sets and the prior of `θ` stay as they were. In particular the prior must see every `θ`, and now there are infinitely many.
+The assumptions on `ρ` can be met with no bound on `τ`: [`gauss-unbounded-example`](Stats.Pairs.GaussTheoremExample.html#gauss-unbounded-example) has `τ = 1 + E`, where `E` has an
+exponential law, and `e^{−2b} = τ`, as in the Gaussian density up to a constant factor. It is an example for `ρ` only: it comes with no embedder, head or training.
+
 ### How it differs from the paper
 
 | | The paper | Here |
@@ -311,7 +338,7 @@ small model. There the embedder is the statistic itself, so it shows only that t
 | Regularity | `t⋆` is continuous and `tω` is a quotient map | `t⋆` is bounded on the box; the data are connected |
 | Support | the prior of `(θ , ψ)` and the law of `x` have full support | the training sets have full support; the prior sees every `θ` |
 | The head | any measurable function | **continuous in the pool** |
-| The marginal likelihood | no continuity is stated | **its logarithm is continuous in the data** |
+| The marginal likelihood | no continuity is stated | **its logarithm is continuous in the data**; for an exponential family, finite near the data |
 | The head in the conclusion | trained again at each `N`, it gives the posterior almost everywhere | the head trained at `M` is right on every set of size `M` |
 | The pool | the mean, with `N` given to the head | the sum, at a fixed size |
 
@@ -336,6 +363,10 @@ open import Stats.Pairs.AlmostStatements lem₁ using (HeadContinuous)
 open import Stats.Pairs.TheoremOne lem₁ using (theorem-1; theorem-1-right)
 open import Stats.Pairs.TheoremOneExample lem₁ using (example)
 open import Stats.Pairs.MeasurableFail using (continuity-needed)
+open import Stats.Pairs.UnboundedStatements lem₁ using (CornerCondition)
+open import Stats.Pairs.UnboundedTheorem lem₁ using (theorem-1-unbounded)
+open import Stats.Pairs.GaussTheorem lem₁ using (theorem-1-gauss)
+open import Stats.Pairs.UnboundedMarginal lem₁ using (bounded-corner)
 open import Stats.Pairs.MeasurableFailMeasurable using (head-measurable)
 ```
 

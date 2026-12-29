@@ -91,6 +91,7 @@ import UAT.Pairs.FinalAlgebra
 import UAT.Pairs.FinalArithmetic
 import UAT.Pairs.FinalStatements
 import UAT.Pairs.Fold
+import UAT.Pairs.GaussCornerArithmetic
 import UAT.Pairs.HatNet
 import UAT.Pairs.HiddenFail
 import UAT.Pairs.HiddenFailStatements
@@ -127,6 +128,7 @@ import UAT.Pairs.Tuples
 import UAT.Pairs.TuplesRatio
 import UAT.Pairs.TuplesSegments
 import UAT.Pairs.TuplesStable
+import UAT.Pairs.UnboundedArithmetic
 import UAT.Poly.Bernstein
 import UAT.Poly.Ryser
 import UAT.ReLU.Box

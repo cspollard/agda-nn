@@ -51,6 +51,13 @@ import Stats.Pairs.GaussProfileExample
 import Stats.Pairs.GaussProfileScale
 import Stats.Pairs.GaussProfileStatements
 import Stats.Pairs.GaussProfileSup
+import Stats.Pairs.GaussTheorem
+import Stats.Pairs.GaussTheoremBound
+import Stats.Pairs.GaussTheoremExample
+import Stats.Pairs.GaussTheoremLaw
+import Stats.Pairs.GaussTheoremMarginal
+import Stats.Pairs.GaussTheoremMoments
+import Stats.Pairs.GaussTheoremStatements
 import Stats.Pairs.GaussWeight
 import Stats.Pairs.KnownVariance
 import Stats.Pairs.Logistic
@@ -90,5 +97,11 @@ import Stats.Pairs.TheoremOneExampleHyps
 import Stats.Pairs.TheoremOneStatements
 import Stats.Pairs.TupleStatements
 import Stats.Pairs.Tuples
+import Stats.Pairs.UnboundedContinuous
+import Stats.Pairs.UnboundedFamily
+import Stats.Pairs.UnboundedMarginal
+import Stats.Pairs.UnboundedStatements
+import Stats.Pairs.UnboundedTheorem
+import Stats.Pairs.UnboundedWeights
 import Stats.Pairs.Universal
 import Stats.Pairs.Unseen

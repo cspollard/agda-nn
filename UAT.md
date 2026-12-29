@@ -588,7 +588,7 @@ out with any s-finite law given θ, is never shown to the head. s is the paper's
   of θ, and s = A tω + b. `theorem-1-right`: the same from a head that is right off a null set.
 - *The parts*. `affine-from-sums-statement` (B24a) asks no continuity of s, only the bound. `one-dense` and `one-almost` (B24b) are `one-prior-marginal` and
   `almost-one-prior-marginal` for any likelihood and any notion of nearness of data.
-- *Hypotheses, not results*: the continuity of the log marginal likelihood (B24e), and the minimality of s at M.
+- *Hypotheses, not results*: the continuity of the log marginal likelihood (derived in B24e for exponential families), and the minimality of s at M.
 - *Example* (`TheoremOneExample`): the model of `AlmostMarginalExample`, with M = 2, m = 1 and s = tω, so it shows only that the hypotheses can be met together.
 
 `make check` and `make check-stats` pass; each new module at 1700M too, in 15 to 22 s but for `TheoremOneExampleHyps` (50 s alone, near the limit: add nothing to it).
@@ -605,6 +605,30 @@ out with any s-finite law given θ, is never shown to the head. s is the paper's
   points, ψ is surely one of them, and the likelihood does not use it. That P has mass 1 is not stated; `Law` does not ask for it.
 
 `make check` and `make check-stats` pass; the slowest new module, `MeasurableFailPosterior`, takes 31 s, and passes at 1700M.
+
+**Theorem 1 with a nuisance that has no bounds (2026-12-28), in `stats/`** (`Stats.Pairs.UnboundedStatements`; proofs in `UnboundedContinuous`,
+`UnboundedMarginal`, `UnboundedTheorem`; the arithmetic in `UAT.Pairs.UnboundedArithmetic`): step B24e. The model is an exponential family in (θ, ψ), Z(T) = ∫ e^{⟨η, T⟩ − M A} dρ_θ(ψ).
+- *Continuity* (`corner-continuous`): if Z is finite at the 2ᵏ corners of a box around T and positive at T, then near T it is positive and finite, and log Z is continuous at T.
+- *For data* (`corner-marginal`): if every θ and every data set of size M have such a box, which may depend on both, t is continuous and ρ_θ has positive mass, then the hypothesis
+  `ContinuousMarginal` of `theorem-1` holds. That Z is positive is proved, from the positive mass.
+- *Theorem 1* (`theorem-1-unbounded`): `theorem-1` for such a family, with these conditions in place of the continuity.
+- *The old case* (`bounded-corner`): natural parameters bounded in ψ and finite marginal likelihoods meet the condition.
+- A model with natural parameters that are really unbounded is in B24f, next.
+
+`make check` and `make check-stats` pass; the slowest new module, `UnboundedMarginal`, takes 33 s, and passes at 1700M. `logOf` is abstract: unfolding a logarithm in a type exhausts the heap.
+
+**Theorem 1 for a Gaussian mean with a hidden precision (2026-12-28), in `stats/`** (`Stats.Pairs.GaussTheoremStatements`; proofs in `GaussTheoremMoments`,
+`GaussTheoremMarginal`, `GaussTheorem`; the example in `GaussTheoremLaw`, `GaussTheoremBound`, `GaussTheoremExample`; the arithmetic in `UAT.Pairs.GaussCornerArithmetic`): step B24f, in
+dimension 1. The density is e^{−τ(x − θ)² − b}, with τ and b functions of ψ and one law ρ of ψ for every θ; t = s = (x, x²).
+- *Theorem 1* (`theorem-1-gauss`): `theorem-1-unbounded` for this model. Minimality, sufficiency, positive mass, the corner condition and the continuity of the statistic are proved, from: means
+  unbounded in both directions; τ ≥ 0; `Spread`; `ExpMoment`, ∫ e^{cτ − M b} dρ < ∞ for some c > 0; x continuous in the data.
+- *The steps*: `gauss-corner`, `exp-moment`, `spread-mass`, `gauss-marginal-min`, `gauss-marginal-suff`, `value-continuity`. The hand proof held as written.
+- *Example* (`gauss-unbounded-example`): τ = 1 + E with E exponential of rate 1, b = −½ log τ, so e^{−2b} = τ, as in the Gaussian density up to a constant factor. ρ is a probability, τ exceeds every
+  K with positive probability, and `ExpMoment` holds at every M, with c = ¼.
+- *Hypotheses, not results*: those on the embedder, the head, the training sets and the prior π of θ. As the means are unbounded, that π sees every θ is no longer a check of finitely many cases.
+- *Not shown*: one instance of the whole theorem. The example is about ρ only; the unbounded means are in `gauss-example`. The paper's Gaussian is bivariate.
+
+`make check` and `make check-stats` pass; the slowest new module, `GaussTheoremLaw`, takes 33 s; all pass at 1700M.
 
 **A perfect optimum of the training loss gives every size (2026-12-27), in `stats/`** (`Stats.Pairs.PerfectStatements`;
 proofs in `PerfectGibbs`, `Perfect`, `PerfectLaw`): step B8. The paper assumes that the head is right on pairs (A2, A4);
@@ -902,7 +926,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23 and B24a to B24d are done. B24e and B24f are next.
+   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23 and B24 are done. B25 is next.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -1140,13 +1164,13 @@ the simulated data and the order of the batches. In increasing strength:
 | B23, done (`almost-marginal-pairs`, `bounded-continuous`) | *Theorem 1 from almost every pair, with a nuisance*: a head that is continuous in the pool and gives the marginal posterior of θ for almost every data set of size M gives it for every one, and so sufficiency at every N. Asked for by the user on 2026-12-28, before B22; the paper assumes no more than "almost every" (A4) | `almost-pairs`, `marginal-sums`; the marginal likelihood continuous in the sum of t, which holds if the natural parameters are bounded in ψ | `stats/` |
 | B22, done for finitely many θ (`hidden-final`) | *A nuisance that training does not observe*: B13 when ψ is shared by the whole data set and the loss sees θ only (below) | B6, B9, B12, B13; a quantitative form of minimality, as a hypothesis | both |
 | B14, done for finitely many θ (`joined-high-probability`, `hidden-high-probability`, `joined-mean`, `hidden-mean`) | *The same for random training*: mean, and high probability, both without a nuisance (B13) and with one that training does not observe (B22). State it once, for any bound that holds run by run, and apply it to both | B13, B22; Markov's and Chebyshev's inequalities | `stats/` |
-| B24, a to d done (`theorem-1`, `continuity-needed`); before B15 (the user, 2026-12-28) | *Theorem 1 in the paper's form*, for any likelihood p(x given θ, ψ), with the affine conclusion, from a training loss of 0; the paper's version fails for a head that is only measurable. Steps B24a to B24f (below) | B8, B23, `marginal-sums` | both |
+| B24, done (`theorem-1`, `continuity-needed`, `theorem-1-unbounded`, `theorem-1-gauss`); before B15 (the user, 2026-12-28) | *Theorem 1 in the paper's form*, for any likelihood p(x given θ, ψ), with the affine conclusion, from a training loss of 0; the paper's version fails for a head that is only measurable. Steps B24a to B24f (below) | B8, B23, `marginal-sums` | both |
 | B25, after B24 and before B15 (the user, 2026-12-28) | *Models that are only nearly exponential families*: with a hidden nuisance; against bases fixed in advance, such as histograms and Barron–Sheu bases; and the growth with N. Steps B25a to B25c (below) | B7, B10, B22; items 96–98 of qbs's `plans/ExpFam.md` | both |
 | B15 | *Convergence for a linear head* on a frozen embedder: mean and variance of the excess loss under stochastic gradient descent, by its recursion | convexity of the log-partition function in the weights; conditional expectations along the run | qbs, or a library of its own |
 | B16 | *Convergence with the embedder trained too*, under a Polyak–Łojasiewicz inequality or for very wide networks | B15; gradients of the networks | open, long term |
 | B17 | *Profile likelihood ratios*: (a) and (b) for them. A bound e on the log-likelihoods, uniform in (θ, ψ), gives 2e for the ratios. The split is one for posteriors, so another loss is needed, e.g. a classifier's | B5; `Stats.Pairs.Profile`; a bound that is uniform and not only on average | `stats/` |
 
-**Theorem 1 in the paper's form** (B24; agreed with the user on 2026-12-28, before B15; B24a to B24d are proved, the rest is by hand).
+**Theorem 1 in the paper's form** (B24; agreed with the user on 2026-12-28, before B15; all steps are proved).
 Theorem 1 (bis) of the paper assumes a statistic t* that is minimal sufficient at every N for the marginal likelihood (M), an embedder that is
 a quotient map onto an image with an interior (A3), a head that is right almost everywhere at N = 1 and 2 (A4), and full support (S). It concludes that tω is
 sufficient at every N and that t* = A tω + b. Before `theorem-1` our theorems had the argument, but no single one had this form:
@@ -1170,8 +1194,8 @@ training sets have size M ≥ 2m.
 | B24b, done | *Any likelihood.* `almost-one-prior-marginal` for any L and any nearness: head right off a null set ⇒ right at every set of size M, and tω marginally sufficient at M | the proofs of `AlmostMarginal` use the family only through `marginal-density` and the values of the marginal likelihood |
 | B24c, done | *The theorem* (`theorem-1`): with the hypotheses above, tω is marginally sufficient at every N, the head is right on every set of size M under every prior of θ, and s = A tω + b | B24a, B24b, `tuple-sums`, and `zero-same` for the loss, which is already for any two weights |
 | B24d, done | *A measurable head is not enough* (`continuity-needed`; below) | sums of two atoms determine the pair, by powers of 3 |
-| B24e | *Unbounded nuisances.* For a family in (θ, ψ): if ∫ e^{⟨η, T⟩ − M A} dρ is finite at the corners of a box around T, for each θ, its logarithm is continuous at T | for ∣h∣ ≤ R and 0 ≤ r ≤ 1, e^{r⟨η, h⟩} ≤ 1 − r + r e^{⟨η, h⟩}, and e^{⟨η, h⟩} is at most the sum of its values at the corners; the same from T + rh back to T. No Hölder inequality, and `BoundedNuisance` is a special case |
-| B24f | *An instance*: `theorem-1` for a Gaussian whose precision is the nuisance, with a law of the precision that decays exponentially (a Gamma or Wishart law, as in the paper's Figure 1) | B24e, `gauss-minimal`; the paper's Gaussian itself is bivariate, first do dimension 1 |
+| B24e, done | *Unbounded nuisances* (`corner-continuous`, `corner-marginal`, `theorem-1-unbounded`). For a family in (θ, ψ): if ∫ e^{⟨η, T⟩ − M A} dρ is finite at the corners of a box around T and positive at T, its logarithm is continuous at T | e^{⟨η, h⟩} is at most the sum of its values at the corners of the box. With d = ⟨η, h⟩, for any Y and 0 ≤ r ≤ 1, e^{rd} ≤ e^{rY} + e^{−(1−r)Y} e^{d}, by cases on d ≤ Y; the same from T + rh back to T. No Hölder inequality and no convexity |
+| B24f, done | *The Gaussian* (`theorem-1-gauss`, `gauss-unbounded-example`): `theorem-1` for a Gaussian mean θ with the precision as nuisance, with every hypothesis on the model discharged; those on the embedder, the head and the training stay (below) | `theorem-1-unbounded`, `gauss-minimal`; the paper's Gaussian itself is bivariate, first do dimension 1 |
 
 *B24d, proved* (`continuity-needed`; record above). Let X = [0, 1], tω x = x, s x = x², Θ = {0, 1} and p(x given θ) = e^{θx² − A θ} against a law with an atom at each point of a countable dense E.
 E consists of 0, 1/4 and 3/4, and for each n ≥ 0 of a point xₙ = (3 mₙ + 1)/3ⁿ⁺¹ in [0, 1], with mₙ chosen so that E is dense.
@@ -1181,6 +1205,15 @@ E consists of 0, 1/4 and 3/4, and for each n ≥ 0 of a point xₙ = (3 mₙ + 1
 3. But 1/4 + 1/4 + 1/4 = 0 + 0 + 3/4, with sums of squares 3/16 and 9/16. So tω is not sufficient at N = 3, and x² is not affine in x.
 
 Such a head is not continuous. That a law of tω with a density would do in place of a continuous head is likely, but not proved.
+
+*B24f, by hand* (now proved). As in `gauss-minimal`: x has density e^{−τ(x − θ)² − b}, where τ ≥ 0 and b depend on ψ, and t x = (x, x²), so η = (2τθ, −τ) and A = τθ² + b.
+1. Let T = (Σx, Σx²). The exponent at T + (±R, ±R) is −τ Σ(xᵢ − θ)² − M b ± 2τθR ∓ τR ≤ c τ − M b, for c = R (2∣θ∣ + 1).
+2. So the corner condition holds if ∫ e^{cτ − M b} dρ < ∞ for *some* c > 0: take R = c/(2∣θ∣ + 1). It depends on θ, not on the data. With e^{−b} = √(τ/π) this holds for every
+   law of τ whose tail falls exponentially, such as a Gamma law.
+3. It implies the condition `Moment` of `gauss-minimal`. With `Spread`, that τ is not almost surely constant, (x, x²) is minimal. `Spread` gives a positive mass too, and sufficiency holds as this is the family's statistic.
+4. So `theorem-1-gauss`: only hypotheses on ρ, the embedder, the head and the training remain. `gauss-minimal` asks for means that are unbounded in both directions.
+   Then a prior that sees every θ needs care, as Θ is not finite: it stays a hypothesis at first.
+5. Then one law, to show that the hypotheses on ρ can be met with τ unbounded: an exponential law, which qbs has (`Continuous/ExpFamilyRate`).
 
 **Models that are only nearly exponential families** (B25; agreed with the user on 2026-12-28, after B24 and before B15; nothing is proved yet).
 The question: how well does PAIRS do on a generic likelihood, compared with a histogram or a Barron–Sheu basis? Known without a nuisance: if
@@ -1302,7 +1335,7 @@ joins B11a to the training loss, and B9, B12 and B13 for finitely many parameter
 B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence. B24, Theorem 1 in the paper's form, comes before B15:
-B24a to B24d are done; then B24e and B24f. B25, models that are only nearly exponential families, comes between B24 and B15.
+B24 is done. B25, models that are only nearly exponential families, comes next, before B15.
 
 **B11a, by hand.** Let p_θ be the density of a datum, π the prior, and
 q_θ(x) = p_θ(x) e^{−r_θ(x)} = exp(a(θ) + b(x) + ⟨w(θ), T x⟩) a normalised surrogate: r is

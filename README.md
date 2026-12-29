@@ -151,7 +151,10 @@ so the same conclusion holds (`perfect-pairs`).
 `Stats.Pairs.TheoremOne` is the paper's Theorem 1 for any likelihood, with a nuisance that the head never sees: from a mean excess loss of 0 at one
 size and a continuous head, sufficiency at every size and a statistic that is affine in the embedding (`theorem-1`).
 The continuity is needed: `Stats.Pairs.MeasurableFail` has a head that is measurable and right almost everywhere on pairs, with an embedder that is not
-sufficient on triples (`continuity-needed`).
+sufficient on triples (`continuity-needed`). For an exponential family, `Stats.Pairs.UnboundedTheorem` derives the other continuity hypothesis, that of the
+log marginal likelihood, from its finiteness near the data, also if the nuisance has no bounds (`theorem-1-unbounded`).
+`Stats.Pairs.GaussTheorem` applies it to a Gaussian mean with its precision integrated out (`theorem-1-gauss`): of the model it asks only for unbounded means, a continuous x, and a precision that is
+nonnegative, not constant and has an exponential moment, as 1 + E does for an exponential E (`gauss-unbounded-example`).
 `Stats.Pairs.AlmostMarginalNull` is `almost-pairs` with a nuisance integrated out that the head never sees
 (`almost-marginal-pairs`), if the marginal likelihood is continuous in the sum of the statistic; bounded natural
 parameters are enough for that (`bounded-continuous`).
