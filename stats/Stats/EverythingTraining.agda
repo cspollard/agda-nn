@@ -21,6 +21,8 @@ import Stats.Pairs.AverageLemmas
 import Stats.Pairs.AverageLog
 import Stats.Pairs.AverageOne
 import Stats.Pairs.AverageStatements
+import Stats.Pairs.Distance
+import Stats.Pairs.DistanceFinal
 import Stats.Pairs.Final
 import Stats.Pairs.FinalExample
 import Stats.Pairs.FinalExampleData
@@ -55,6 +57,7 @@ import Stats.Pairs.LossSizes
 import Stats.Pairs.LossSquare
 import Stats.Pairs.LossStatements
 import Stats.Pairs.LossTheorem
+import Stats.Pairs.MetricStatements
 import Stats.Pairs.Nearly
 import Stats.Pairs.NearlyExample
 import Stats.Pairs.NearlyExampleBounds

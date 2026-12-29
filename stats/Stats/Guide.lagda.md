@@ -1125,6 +1125,14 @@ Training and the posteriors are those of the true model; `StrongMinimal` is aske
 [`NearlyExample`](Stats.Pairs.NearlyExample.html) meets all the hypotheses at every `N` with `ε > 0`. It does not show that the loss of its head
 is not 0, or that `ψ` or the perturbation changes a posterior.
 
+**Errors as a distance.** The steps of these proofs have a common form. Call two log-weights within `d` if they differ by at most `d` after a constant is added to
+one of them ([`Near`](Upstream.Field.Distance.html#Near)); the constant does not matter, as posteriors are normalised. These distances add over data, and a map does
+not increase them if it is monotone and commutes with adding a constant ([`topical-near`](Upstream.Field.Distance.html#topical-near)). Integrating `ψ` out is such a map
+([`marginal-topical`](Stats.Pairs.Distance.html#marginal-topical)), and so is the supremum over `ψ`, where it exists ([`sup-topical`](UAT.Pairs.Metric.html#sup-topical)).
+At the end a distance `e` gives a mean KL divergence of at most `e²` ([`kl-loss`](Stats.Pairs.Distance.html#kl-loss)).
+[`distance-final`](Stats.Pairs.DistanceFinal.html#distance-final) is the bound at size `N` for a nearly exponential family, proved in this way. It does not need the family's own
+marginal likelihood at size `N`. For the profile likelihood only the distance is proved, not a bound on a KL divergence.
+
 **Random training.** Initial weights, simulated data and batches are random, so the losses are too. Suppose that the mean of the training
 loss over runs is at most `K₁` (without a nuisance, of its excess over the least loss), that of the excess loss at size `N` at most `K₂`, and that the other hypotheses hold
 except for runs of probability `v`. Then the bound above, with `τ` in place of `κN`, holds except for runs of probability at most `v + K₁/κ + K₂/τ`:

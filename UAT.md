@@ -775,6 +775,19 @@ of ⟨η, t x⟩ − A plus a function c of the datum (`Close`). Training and th
   `truth` and `guess` themselves took 90 s, and written with them 0.2 s (`kl-at`). A bound of the parameters taken from another module, whose
   proof used its own private terms, took 150 s.
 
+**Errors as a distance (2026-12-29)** (`Upstream.Field.Distance`; statements `UAT.Pairs.MetricStatements`, `Stats.Pairs.MetricStatements`; proofs `UAT.Pairs.Metric`,
+`Stats.Pairs.Distance`; use `Stats.Pairs.DistanceFinal`). Asked for by the user, to give the estimates identities and composition.
+- *The layer*. `Near d f g`: f is within d of g + s for some constant s. It is a distance (`near-distance`), stated as a relation because a supremum need not exist.
+  Steps of an estimate are non-expansive maps, closed under composition, and errors add (`composite`). A map on a domain that is monotone and commutes with constants (`IsTopical`)
+  is non-expansive (`topical-near`). Integrating ψ out is topical (`marginal-topical`), and so is the supremum over ψ (`sup-topical`).
+  `budget`: errors ε and ζ per datum give N (ε + ζ) after any topical map. `kl-loss`, `kl-final`: a distance e gives E KL ≤ e², once, at the end.
+- *The bound* (`distance-loss`, `distance-final`): `nearly-loss` and `nearly-final` without the family's marginals ℓ at size N and the hypothesis `Marginals ℓ`.
+  `nearly-final` follows (`DistanceFinal.nearly-final`). `nearly-hidden-final` still goes through `Nearly`, so it keeps that hypothesis.
+- *It saved nothing*: about 260 lines without imports in the trial, against about 204 for the old proof. The errors are short; long are that the head's log-weight is finite and measurable
+  (`between-near`, `log-marginal`) and the coordinates of the pool. It was adopted for the structure, the weaker hypotheses and the profile, not to save lines or tokens.
+- *Not done*: `DistanceFinal` adds its errors with `near-Σ`, at qbs's sum, not through `budget`. B22 is not derived from it. For profiles there is no bound on a KL.
+- *Pitfall*: a `where` definition without a signature, passed to `ft`, ran past 300 s; with its type written, the module took 11 s.
+
 **Networks with a given number of outputs (2026-12-28)** (`Stats.Pairs.NetworkRatesStatements`, `NetworkFinalStatements`; proofs in
 `UAT.Pairs.HatNet`, `NetworkAlgebra`, `Stats.Pairs.NetworkGrid`, `NetworkHats`, `NetworkRates`, `NetworkFinal`): step B10 for networks, item
 88 of qbs's `plans/ExpFam.md`. The data lie in a box of Aᵖ, and h = 1/(1 + m).
@@ -1245,6 +1258,7 @@ nearly that (`near-optimal`, `joined-final`). Missing: the same with a hidden nu
 | B25a, done for finitely many θ (`nearly-hidden-final`; record above) | *A nearly exponential family with a hidden nuisance.* `hidden-final` for a likelihood within ε per datum, at every (θ, ψ), of the family, up to a function of x. With strong minimality of the family at 2e + 4Mε in place of 2e, E KL(p ‖ q) ≤ (N (H ζ + ε))² + κ_N, with ζ = C_J w / m | below; `set-loss` and `head-near` can be used as they are, as they hold for any ℓ; `near-final` asks that ℓ is the family's marginal, so it needs a version with an error Nε |
 | B25b | *No fixed basis is good for every model.* For any k functions φ on [0, 1]ᵈ there is a T, 1-Lipschitz, such that for the family exp(θ T x − A θ), θ ∈ {0, 1}, every head linear in the pool of φ is wrong in the log-odds by at least N t on some data set of size N, for every N; t = 1/(2g), where (1 + g)ᵈ ≥ k + 2, so t is of order k^{−1/d}. The embedder T, with one output, is exact, and `connected-pairs-theorem` applies to it | below; linear algebra on k + 2 points, in `src/` |
 | B25c | *Growth with N.* (i) Histograms on average: E KL ≤ N ε², not (N ε)² (item 97 of qbs's `plans/ExpFam.md`). (ii) An example in which the best head loses a bounded amount for all N | (i) the chain rule for KL, or `average-bound`; (ii) below |
+| Possible, after B25b | *The bound at size N for a profiled nuisance*, from `sup-topical`: which posterior a head trained on θ only is compared with is to be settled first, as in B17 | `Upstream.Field.Distance`, `Stats.Pairs.Distance` |
 
 *B25a, by hand.* Let ℓ be the log marginal likelihood of the family and ℓ̃ the true one, after taking off the function of x.
 1. The joint log-likelihoods of M data are within Mε, and integrating ψ out keeps this bound (step 5 of B22). So ∣ℓ̃ − ℓ∣ ≤ Mε at size M, and ≤ Nε at size N.
@@ -1536,6 +1550,9 @@ for agda-reals and listed in [UPSTREAM.md](UPSTREAM.md) (§2).
   modulus is a function ℕ → ℕ, as in agda-reals'
   `IsUniformlyContinuous` and `Derivative.Base`. That keeps the
   statements constructive and the bounds quantitative.
+- **Errors of log-weights** are distances up to a constant: `Near` of
+  `Upstream.Field.Distance`. State a step of a new estimate as a map that
+  does not expand it, and the errors add by composition.
 - **Families are indexed by ℕ.** Points (`Point = ℕ → A`), weights and
   biases are ℕ-indexed families. Only the first d coordinates or h
   units count, and boxes and closeness quantify over `i < d`. This

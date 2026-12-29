@@ -76,6 +76,23 @@ the names under "Used by" and "Proposals" are modules of agda-mlir
 | `HasSuprema⁺` | `Upstream.Complete.Suprema` | `Data.Real.Abstract.Complete` | `Stats.Complete` | the same for sequences of non-negative numbers |
 | `shift-suprema` | `Upstream.Complete.Suprema` | `Data.Real.Abstract.Complete` | `sup⇒complete` | the second gives the first |
 | `sup⇒complete` | `Upstream.Complete.Suprema` | `Data.Real.Abstract.Complete` | `Stats.Complete` | `HasSuprema⁺` gives `IsCauchyComplete`; needs the lattice (running maxima), which the target module does not have as a parameter |
+| `NonExpansive` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `near-reindex` | W d x y ⇒ V d (f x) (f y), for relations W : A → Rel X w, "x is within d of y"; with it the record `IsDistance W`: reflexive, symmetric, transitive with d + e, monotone in d |
+| `id-nonexpansive` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | – | the identity is non-expansive |
+| `∘-nonexpansive` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | – | and for composites |
+| `composite` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | – | errors add under composition: g non-expansive, f within ε of f′ and g within δ of g′ ⇒ g ∘ f within ε + δ of g′ ∘ f′ |
+| `Near` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `UAT.Pairs.Metric`, `Stats.Pairs.Distance`, `Stats.Pairs.DistanceFinal` | functions up to a constant: ∃ s, ∀ i, ∣ f i − (g i + s) ∣ ≤ d. A relation, as the supremum need not exist |
+| `near-resp` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `UAT.Pairs.Metric`, `Stats.Pairs.DistanceFinal` | respects ≈ |
+| `near-pointwise` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `Stats.Pairs.DistanceFinal` | with no constant |
+| `near-refl` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `UAT.Pairs.Metric`, `Stats.Pairs.Distance` | 0 ≤ d ⇒ Near d f f |
+| `near-sym` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `Stats.Pairs.DistanceFinal` | symmetric |
+| `near-trans` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `UAT.Pairs.Metric`, `Stats.Pairs.DistanceFinal` | transitive with d + e |
+| `near-+` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `UAT.Pairs.Metric`, `Stats.Pairs.Distance` | errors add over sums |
+| `near-add` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `UAT.Pairs.Metric`, `Stats.Pairs.DistanceFinal` | the same term added to both |
+| `near-mono` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `near-distance` | monotone in d |
+| `near-distance` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | – | `IsDistance Near` |
+| `near-zero` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | – | Near 0 f g ⇔ f and g differ by a constant |
+| `near-reindex` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | – | f ↦ f ∘ t is non-expansive |
+| `topical-near` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `UAT.Pairs.Metric`, `Stats.Pairs.Distance` | a map of functions, on a domain, that is monotone and commutes with adding a constant (the record `IsTopical`) does not expand `Near` |
 
 ## Proposals
 

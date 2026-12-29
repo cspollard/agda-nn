@@ -36,12 +36,25 @@ that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 | Error split into the embedder's and the head's, any N, finitely many θ | `split-law`, `best-head` | – | – | – |
 | Rates: (1 + m)ᵈ outputs, error L/(1 + m) | `grid-rates`, `histogram-rates`; networks `grid-net-rates`, `hat-net-rates` | – | – | – |
 | One bound at size N from the excess losses, finitely many θ | `joined-final`, `grid-final`, `grid-net-final` | `near-final`, `hidden-final` | open | – |
-| The same for a likelihood within ε per datum of a family | – | `nearly-hidden-final` | open | – |
+| The same for a likelihood within ε per datum of a family | – | `nearly-hidden-final`; at size N only, `distance-final` | open; the distance only, `sup-topical` | – |
 | The same for random training | `joined-high-probability`, `joined-mean` | `hidden-high-probability`, `hidden-mean` | open | – |
 | Pairs fail for k > p | `not-sufficient` | – | – | – |
 | Theorem 1 from the loss for a Gaussian mean, conditions on the precision's law only | – | `theorem-1-gauss` | open | – |
 | Theorem 1 fails for a head that is only measurable | `continuity-needed` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
+
+## Making proofs cheaper (2026-12-29)
+
+Measured on the first 31 agents: 437M tokens of context read again, against 9.8M new input and 3.3M output; the median context was 232k. So the cost is steps × context.
+In B25a the example took 83 % of the tokens. Loading imports takes 16–21 s of each 19–40 s check in `stats/`.
+
+1. *A checker that stays alive*, done: `make -s live F=stats/Stats/Pairs/X.agda` (`scripts/live.py`; README.md, docs/STYLE.md). 32 s for the first load in a trial, then 2 to 15 s; it lists
+   holes with their types. A hang only says "timed out", with no place: cut the file down with holes. Pipe type errors through `cut` and `head`. `make check` and `make check-stats` keep the last word.
+2. *Working rules*, in use for agents: theorem and example by separate agents, each with the signatures it needs in its brief; stop and hand over near 150k of context.
+3. *Errors as a distance*, adopted: `Upstream.Field.Distance` (`Near`, `IsTopical`, `topical-near`), `UAT.Pairs.Metric`, `Stats.Pairs.Distance`, `Stats.Pairs.DistanceFinal`; record in UAT.md.
+   Use it for new estimates of log-weights. It did not shorten B25a (260 lines against 204) and showed no clear saving of tokens. Leave the older proofs as they are.
+4. Not agreed: a record for the model in place of `η A-stat finη finA ρ α t`; a kit for examples with two values of θ and of ψ; models as kernels, by qbs's monad (`QBS.CommMonad`), which `stats/` does not use.
+   The length of `DistanceFinal` is in the measurability of the head's log-weight and the coordinates of the pool, so a better `log-marginal` would help more than more metric.
 
 ## Next step (agreed with the user, 2026-12-28): B25b, no fixed basis is good for every model
 
@@ -65,6 +78,7 @@ perturbation changes a posterior. Record in UAT.md.
 - B15, first part: a mean excess loss for a linear head trained by stochastic gradient descent on a frozen embedder: at most D²/(2γn) + γG²/2 above *the best linear head*, for the
   averaged weights. So K₂ in `joined-mean` and `hidden-mean` becomes that plus the best linear head's own excess over the posterior given the pool, which a nonlinear head need not
   have. The linear head bounds a nonlinear one only if that one's loss is no larger, which can be measured on held-out simulations. B17 (profiles) is the alternative.
+- The bound at size N for a profiled nuisance, from `sup-topical`: settle first which posterior the head is compared with (B17).
 - Small, from B24: one instance of all of `theorem-1-gauss`, with an embedder, a head and a prior that sees every θ; the paper's bivariate Gaussian.
 
 0. An example for `joined-final` whose embedder loses something, so that both terms are positive (`SplitExample` has such an embedder, but its
@@ -92,7 +106,7 @@ perturbation changes a posterior. Record in UAT.md.
   `Stats.EverythingTraining` (approximation and training) and `Stats.Guide`. If one of them needs over 1700M, split it again.
   `Stats.Guide` links to the modules on training and `Almost*` without importing them, as it failed at 1700M with them (B23).
   Do the same for new modules; links need only that a root imports the module.
-- `agda --library-file=$PWD/build/libraries +RTS -M2G -c -RTS FILE`, for stats/ from inside `stats/`;
+- `make -s live F=FILE` for the edits in between; for time and heap `agda --library-file=$PWD/build/libraries +RTS -M2G -c -RTS FILE`, for stats/ from inside `stats/`;
   one process at a time, two at most (8 GB machine).
   Look at GitHub's workflow results once, just before a commit, and fix failures in it; do not poll after a push. `make $PWD/build/libraries` writes the file.
 - Heap exhausted: often a written term compared with one out of an instantiated parameterised module.

@@ -98,6 +98,8 @@ import UAT.Pairs.HiddenFailStatements
 import UAT.Pairs.HiddenNearAlgebra
 import UAT.Pairs.Jacobian
 import UAT.Pairs.Layers
+import UAT.Pairs.Metric
+import UAT.Pairs.MetricStatements
 import UAT.Pairs.NearlyArithmetic
 import UAT.Pairs.Network
 import UAT.Pairs.NetworkAlgebra
@@ -154,6 +156,7 @@ import Upstream.Derivative.MeanValue
 import Upstream.Derivative.Primitive
 import Upstream.Derivative.Riemann
 import Upstream.Derivative.Slope
+import Upstream.Field.Distance
 import Upstream.Field.Modulus
 import Upstream.Series.Base
 import Upstream.Series.Geometric

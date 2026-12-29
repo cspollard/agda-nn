@@ -212,6 +212,9 @@ hypothesis an embedder can be right for θ on up to 2 data and wrong on 3 (`UAT.
 `Stats.Pairs.Nearly` has the same for a likelihood that is only within ε per datum of an exponential family, up to a function of the datum:
 the bound is (N (H ζ + ε))² + κ_N (`nearly-hidden-final`), with the minimality asked of the family at 2e + 4Mε, for a width w ≥ 0.
 `Stats.Pairs.NearlyExample` meets its hypotheses with ε > 0.
+`Upstream.Field.Distance` treats such errors as a distance between log-weights up to a constant. Errors add over data and under composition, and a map that is
+monotone and commutes with constants does not increase them: integrating ψ out is one (`marginal-topical`), taking the supremum over ψ another (`sup-topical`).
+`Stats.Pairs.DistanceFinal` proves the bound at size N for a nearly exponential family from this (`distance-final`), without the family's own marginal likelihood at size N.
 Both bounds also hold for random training: `Stats.Pairs.RandomJoined` and `RandomHiddenFinal` turn bounds on the mean losses over runs into
 one that holds but for runs of small mass (`joined-high-probability`, `hidden-high-probability`), and one on the mean (`joined-mean`, `hidden-mean`).
 `Stats.Pairs.NetworkFinal` compares the loss with that of networks only (`grid-net-final`).
@@ -246,12 +249,13 @@ above. Register agda-reals once, at the commit pinned here.
 |---|---|
 | `make check` | Type-check everything (`src/AgdaNN/Everything.agda`), one Agda process per module ([scripts/check-each.py](scripts/check-each.py)), each capped at 2 GB of heap; modules unchanged since they last checked, and whose imports are unchanged, are skipped. It prints the time of each module checked and lists those over 60 s. From cold, with agda-reals, it takes about 9 minutes |
 | `make check-stats` | Type-check the library `stats/` and the modules of qbs that it imports, in the same way, skipping what is unchanged. Not part of `make check`. From cold it takes about half an hour, much of it for qbs's modules |
+| `make -s live F=FILE [T=SECONDS]` | Type-check one module in an Agda process that stays alive between calls ([scripts/live.py](scripts/live.py)), for the edits in between. The first call loads the imports; in a trial on `Stats.Pairs.Nearly` that took 32 s, and later calls 2 to 11 s. It lists holes and their types, and fails on them. The last word is that of `make check` and `make check-stats`. `make live-stop` ends the process, which also ends after 20 minutes without a call |
 | `make html` | Write the site to `build/html/`: a landing page ([docs/index.md](docs/index.md)), the guide ([stats/Stats/Guide.lagda.md](stats/Stats/Guide.lagda.md)) and every module of both libraries as clickable HTML. Needs pandoc (`PANDOC=...`) |
 | `make profile` | Type-check this library from scratch with per-module times, for a new baseline; `make check` already times the modules that changed |
 | `make layout` | Check what the modules import (only the standard library, `Data.Real.*` and each other; in `stats/` also `QBS.*`), and that `AgdaNN.Everything` has those of `src/` all, and `Stats.Everything` with `Stats.EverythingTraining` those of `stats/` |
 | `make upstream` | Check UPSTREAM.md against `src/Upstream/`: the import rule, every staged lemma listed and every row defined, none already in agda-reals |
 | `make docs-check` | Links, module names and `make` targets in the documents, then `layout` and `upstream`; seconds, no Agda |
-| `make test-harness` | `layout`, `docs-check` and the site's links (`make html`) reject what they are there to find, and `check-each.py` skips only what is unchanged |
+| `make test-harness` | `layout`, `docs-check` and the site's links (`make html`) reject what they are there to find, `check-each.py` skips only what is unchanged, and `live.py` calls nothing checked that is not |
 | `make clean` | Remove `build/`, `_build/` and the `_build/` inside `stats/` |
 
 Before every commit the checklist in
