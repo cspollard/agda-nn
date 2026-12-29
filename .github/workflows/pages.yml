@@ -85,7 +85,7 @@ jobs:
       # text; the links of the other pages are Agda's own.
       - name: Check that the site is there
         run: |
-          for f in index.html Stats.Guide.html AgdaNN.Everything.html Stats.Everything.html Stats.EverythingTraining.html Agda.css guide.css; do
+          for f in index.html Stats.Guide.html AgdaNN.Everything.html Stats.Everything.html Stats.EverythingTraining.html Stats.EverythingLikelihood.html Agda.css guide.css; do
             test -s "build/html/$f" || { echo "missing or empty: build/html/$f"; exit 1; }
           done
 

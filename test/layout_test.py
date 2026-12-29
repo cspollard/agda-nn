@@ -55,6 +55,7 @@ BAD = [
     ("stats/Stats/U.agda", "", "Stats.EverythingTraining does not import Stats.U"),
     ("stats/Stats/Everything.agda", "import Stats.Gone", "which is not in stats"),
     ("stats/Stats/EverythingTraining.agda", "import Stats.Gone", "which is not in stats"),
+    ("stats/Stats/EverythingLikelihood.agda", "import Stats.Gone", "which is not in stats"),
     ("stats/Stats/G.lagda.md", "```agda\nimport NN.MLP\n```\n", "NN.MLP"),
     ("stats/Stats/G.lagda.md", "```\nimport Stats.Gone\n```\n", "Stats.Gone"),
     ("stats/Other.lagda.md", "", "not under Stats"),

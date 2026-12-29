@@ -22,6 +22,8 @@ In the pages of the modules every name links to its definition.
   nuisance parameters and PAIRS. It takes excluded middle as an argument.
 - [Stats.EverythingTraining](Stats.EverythingTraining.html): the rest of it. How well
   PAIRS approximates, from errors on pairs and from the training loss.
+- [Stats.EverythingLikelihood](Stats.EverythingLikelihood.html): the mean loss of any
+  embedder for a real likelihood, with a hidden nuisance and with a head trained at N.
 
 ## Documents
 

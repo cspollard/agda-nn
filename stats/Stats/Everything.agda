@@ -2,7 +2,7 @@
 
 -- The modules of the statistical library, for its pages (`make html`): the
 -- exact theorems.  Those about approximation and training are in
--- Stats.EverythingTraining, and the guide is on its own.  One process loads
+-- Stats.EverythingTraining and Stats.EverythingLikelihood, and the guide is on its own.  One process loads
 -- all that a module imports, and the whole library does not fit in the heap
 -- that one process may use.
 module Stats.Everything where

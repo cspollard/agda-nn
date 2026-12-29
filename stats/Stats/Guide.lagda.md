@@ -981,7 +981,11 @@ with `|e| ≤ ε` and `2 ε ≤ 1`, and let the prior have mass 1.
 ([`hidden-uniform`](Stats.Pairs.AnyEmbedderHidden.html#hidden-uniform), [`hidden-embedder`](Stats.Pairs.AnyEmbedderHidden.html#hidden-embedder); [`hidden-histogram`](Stats.Pairs.AnyEmbedderHidden.html#hidden-histogram), [`hidden-grid`](Stats.Pairs.AnyEmbedderHidden.html#hidden-grid), [`hidden-trained`](Stats.Pairs.AnyEmbedderHidden.html#hidden-trained)). The reason is that no function of the parameters can increase a KL divergence ([`processing`](Stats.Pairs.Processing.html#processing)), so a mean bound for `(θ, ψ)` is one for `θ`
 ([`marginal-mean`](Stats.Pairs.AnyEmbedderHidden.html#marginal-mean)). It is enough that the outputs serve `(θ, ψ)`, but not necessary: an embedder that is poor for `ψ` can still be good for `θ`. PAIRS shows `ψ` to no head, and that its training finds such outputs is not proved.
 
-This is about the best use of the outputs that we can write down. A head that training finds at `N` adds its own error, and the bound still grows with `N`, unlike the one for linear-Gaussian models.
+**With a head trained at `N`.** The bounds so far are for a surrogate that we construct. Now take any head that sees only the pool, and let `κ` be the mean KL divergence from the posterior given the pool to the head's. Then the head's mean KL divergence from the true posterior of `θ`, with `ψ` hidden, is at most `N ε² + κ`
+([`head-loss`](Stats.Pairs.HeadAtN.html#head-loss); [`head-histogram`](Stats.Pairs.HeadAtN.html#head-histogram), [`head-grid`](Stats.Pairs.HeadAtN.html#head-grid), [`head-trained`](Stats.Pairs.HeadAtN.html#head-trained)). The first term is the embedder's, the second the head's, and `θ` may be in any space. The reason is general: a head loses at most what any other function of the pool loses, plus its own error
+([`new-head`](Stats.Pairs.NewHead.html#new-head)). That the posterior given the pool exists is assumed. `κ` cannot be measured directly: it is how far the head's mean log-loss is above the least one for a function of the pool, which is proved for finitely many `θ` (`split-law`).
+
+These bounds still grow with `N`, unlike the one for linear-Gaussian models.
 
 ## Headline 6: networks
 
@@ -1348,6 +1352,7 @@ statement and its proof.
 | With no sufficient statistic, in a model that is linear-Gaussian at each truth: outputs that approximate the scores at every truth to `ε²` lose at most `−½ log(1 − ε²/ι)` for one coordinate, at every `N`. Over runs, the misfit is a fourth error, at most `½ κ (N β² + ε²)`. | [`every-truth`](UAT.Pairs.MisfitShare.html#every-truth), [`cells`](UAT.Pairs.MisfitShare.html#cells), [`four-errors`](UAT.Pairs.MisfitRuns.html#four-errors) |
 | For any real likelihood and any embedder: if the log-likelihood of a datum is within `ε ≤ ½` of a linear function of the outputs, a pooled surrogate has mean KL at most `N ε²` at every `N`. Histograms, grids and embedders trained on pairs are cases. | [`uniform-loss`](Stats.Pairs.NearLinear.html#uniform-loss), [`embedder-loss`](Stats.Pairs.NearLinear.html#embedder-loss), [`histogram-mean`](Stats.Pairs.AnyEmbedder.html#histogram-mean), [`grid-mean`](Stats.Pairs.AnyEmbedder.html#grid-mean), [`trained-mean`](Stats.Pairs.AnyEmbedder.html#trained-mean) |
 | The same for the marginal posterior of `θ` with a hidden nuisance `ψ`, if the log-likelihood is within `ε` at every `(θ, ψ)`. | [`hidden-uniform`](Stats.Pairs.AnyEmbedderHidden.html#hidden-uniform), [`marginal-mean`](Stats.Pairs.AnyEmbedderHidden.html#marginal-mean), [`processing`](Stats.Pairs.Processing.html#processing) |
+| A head trained at `N`, with a hidden nuisance and `θ` in any space: if it is within `κ` of the posterior given the pool in mean KL, it is within `N ε² + κ` of the true posterior of `θ`. | [`head-loss`](Stats.Pairs.HeadAtN.html#head-loss), [`new-head`](Stats.Pairs.NewHead.html#new-head) |
 | The mean and mean square of the error at size `N`, from those of the embedder, of the head trained at `M` and of the head trained at `N`, whatever their laws. | [`three-errors`](UAT.Pairs.ScalingMeans.html#three-errors) |
 | The mean and the variance over runs of a quadratic loss, exactly, for any law of the runs; which directions pay for a larger `N`. | [`mean-law`](UAT.Pairs.ScalingQuadratic.html#mean-law), [`variance-law`](UAT.Pairs.ScalingQuadratic.html#variance-law), [`capacity`](UAT.Pairs.ScalingSizes.html#capacity) |
 | In a linear-Gaussian model, with heads off by a function linear in `θ`: the law of the loss for large `N`, with its rate; the price of using a head trained at `M` for sets of `N`; a new head at `N` has a loss that does not grow but for its own error. | [`growth`](UAT.Pairs.GaussianSizes.html#growth), [`reuse`](UAT.Pairs.GaussianSizes.html#reuse), [`retrained`](UAT.Pairs.GaussianRuns.html#retrained) |
@@ -1393,7 +1398,7 @@ statement and its proof.
   linear in the pool, under strong hypotheses. `small-loss-pairs` takes any head, but needs finitely many
   parameters, a loss that is small enough, and errors that vary slowly with the data. No example whose error
   varies with the data has been worked out, and nothing is proved for infinitely many parameters.
-* **That the posterior given the pool exists**, when the embedder is not sufficient: `split-law` assumes it.
+* **That the posterior given the pool exists**, when the embedder is not sufficient: `split-law` and `head-loss` assume it.
 * **A law of the embedding that satisfies `Regular`**, such as a Gaussian. Until
   then `free-kl` is a conditional result.
 * **Minimality with a nuisance** is proved only for the Gaussian mean with
@@ -1409,7 +1414,7 @@ statement and its proof.
 * **The paper's Figure 1 for the real model.** [Headline 5](#headline-5-an-error-that-does-not-grow-with-n) explains it for a linear-Gaussian model. That a smooth model is close to such a
   model at large `N`, and why training on pairs leaves a small `ρ`, is not proved.
 * **Models with no sufficient statistic of fixed size**, further than [Headline 5](#with-no-sufficient-statistic). For the real model the bounds still grow with `N`: `(N ε)²` for the worst data and `N ε²` on average. The bounds that are constant in `N`
-  need the model to be linear-Gaussian at each truth. `N ε²` is not proved for a head that is trained at `N`. With a hidden nuisance it needs outputs that serve `(θ, ψ)`, more than should be necessary for `θ`.
+  need the model to be linear-Gaussian at each truth. A head trained at `N` adds its own error `κ`, and nothing here says how small training makes it. With a hidden nuisance `N ε²` needs outputs that serve `(θ, ψ)`, more than should be necessary for `θ`.
 * **Scaling laws.** `three-errors` and `variance-law` take the moments of the errors as given. The factor `c` is derived only for the linear-Gaussian model. That the KL divergence of a smooth model is nearly quadratic, its large-`M` and large-`N` limits, and any
   law in the number of simulated sets or the size of the network, are not proved.
 * **Training.** Nothing here says that a training procedure finds an embedder

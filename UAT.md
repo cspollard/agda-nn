@@ -1409,6 +1409,14 @@ Let Z θ = E_θ exp (− e) and r = e + log Z. Then q = p e^{−r} is a density,
 - *Checks* (`build/scratch/nearlinear_hidden.py`): 51 000 random finite models, up to 3 values each of θ and ψ, N ≤ 3 by enumeration: no violation of 1 or of the bound N E e²; the largest mean divergence for θ was 0.50 N E e².
 - *Enough, not necessary*: a φ that is poor for ψ may be good for θ (`hidden-free`). Nothing is said on how φ is trained, and ψ is shown to no head. A profiled ψ is not covered.
 
+*A head trained at N* (done 2026-12-29: statements in `Stats.Pairs.HeadAtNStatements`; `new-head` in `NewHead`, `head-at-n` in `HeadAtNMean`, all cases in `HeadAtN`, from `NearCases`). The bounds of B29c are for a surrogate that we construct. Let κ be the mean KL from the posterior given the pool to the head's, with a hidden nuisance or not.
+Then the head is within N ε² + κ of the true posterior of θ.
+1. *Joint laws.* Everything is stated for laws of (θ, data): with the same law of the data, their KL is the mean of the KL of the posteriors. So θ may be in any space. `split-law` is for finitely many θ, and asks for log posteriors that are finite at every pool; with a hidden ψ the surrogate's need not be.
+2. `NewHead`: P the truth, R the posterior given the pool, H the head, U any function of the pool. With v = dP/dU, u = dR/dU and w = dR/dH, dP/dH = v w / u. u and w are functions of the pool, so they have the same means under P and R, and KL (P ‖ H) = KL (P ‖ U) + KL (R ‖ H) − KL (R ‖ U). The proof integrates log a ≤ a − 1 for a = t u / (v w), t = dP/dH, against P (`NewHeadPoint.new-point`): it holds at 0 and ∞ too, so no null sets.
+3. `HeadAtN`: this with the surrogate of `hidden-uniform` for U, which must be measurable in the pool: w and a are tests, but `PooledModel` does not say so, so it is built again from them.
+- *Checks* (`build/scratch/head_at_n.py`): 105 000 random finite models with a hidden ψ, N ≤ 3, 83 000 of them with an embedder that loses something: the split holds to 3e−15, no violation of 2 or 3; the embedder's part was at most 0.50 N ε².
+- *Assumed*: that the posterior given the pool exists. *Not covered*: that training makes κ small, or finds the embedder.
+
 **Why the paper's Figure 1 works** (B28; the user's question of 2026-12-29). The statements for the linear-Gaussian limit, `UAT.Pairs.FloorStatements`, are all proved (2026-12-29): `fit-split`, `fit-best`
 (`UAT.Pairs.Floor`), `floor-constant`, `hidden-free`, `hidden-share` (`FloorVariance`), `mean-kl`, `gap-bound` (`FloorGap`). The rest is by hand and numerical. The figure: x | θ, ψ ~ N(θ, ψ) in the plane, θ the target, the
 covariance ψ hidden, 128 outputs, trained on sets of up to 2 and then with a new head at each N up to 10⁵.

@@ -12,8 +12,8 @@ of modules is complete (`make layout`; seconds, no Agda).
   3. `AgdaNN.Everything` imports every other module.
   4. The modules of stats are `Stats.*`; they may also import qbs's
      `QBS.*` and each other.  Nothing in src may import either.
-  5. `Stats.Everything` or `Stats.EverythingTraining` imports every other
-     module of stats, except the guide, whose page is written on its own:
+  5. `Stats.Everything`, `Stats.EverythingLikelihood` or
+     `Stats.EverythingTraining` imports every other module of stats, except the guide, whose page is written on its own:
      no process may have to load the whole library.
 
 Usage: test/layout.py   (exit 1 on failure)
@@ -31,7 +31,7 @@ STDLIB = {"Algebra", "Axiom", "Codata", "Data", "Effect", "Function",
 # What the modules under each prefix may import from this repository.
 OWN = {"UAT": {"UAT", "Upstream"}, "Upstream": {"Upstream"}}
 EVERYTHING = "AgdaNN.Everything"
-STATS_LISTS = ("Stats.Everything", "Stats.EverythingTraining")
+STATS_LISTS = ("Stats.Everything", "Stats.EverythingLikelihood", "Stats.EverythingTraining")
 STATS_GUIDE = "Stats.Guide"
 STATS_OWN = {"Stats", "UAT", "Upstream"}
 

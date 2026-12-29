@@ -53,7 +53,7 @@ live-stop:
 # modules are checked first, one process per module; then one process per
 # root writes the pages.  The statistical library has several roots, as one
 # process has no room for all of it.
-STATS_ROOTS := Stats/Everything.agda Stats/EverythingTraining.agda Stats/Guide.lagda.md
+STATS_ROOTS := Stats/Everything.agda Stats/EverythingTraining.agda Stats/EverythingLikelihood.agda Stats/Guide.lagda.md
 PANDOC ?= pandoc
 HTML := $(CURDIR)/build/html
 PAGES := $(AGDA) --html --html-highlight=auto --html-dir=$(HTML)
