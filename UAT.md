@@ -964,7 +964,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23, B24, B25a and the `src/` part of B25b are done. Of B26, M ≥ m + 1 is proved, for posteriors too; `SmallSizesFail` and B27 have statements only. B28 is proved for the linear-Gaussian limit.
+   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23, B24, B25a and the `src/` part of B25b are done. Of B26, M ≥ m + 1 is proved, for posteriors too; `SmallSizesFail` has a statement only. Of B27 the finite bounds are proved (`ScalingStatements`), no limit or law. B28 is proved for the linear-Gaussian limit.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -1278,7 +1278,7 @@ For δ = 0 no bound on S is needed, nor that the field is Archimedean: by 3, 2�
 the sets {1, 5, 6} and {2, 3, 7} have equal Σ x and Σ x², but Σ x³ is 342 and 378. For general m such sets are the roots of a polynomial of degree m + 1 with only real, simple
 roots, before and after a small change of its last coefficient.
 
-**Mean and variance over runs, by hand** (B27; asked for by the user on 2026-12-29). Statements drafted and type-checked, *not proved*: `UAT.Pairs.SpreadStatements`.
+**Mean and variance over runs, by hand** (B27; asked for by the user on 2026-12-29). Statements drafted and type-checked, *not proved*: `UAT.Pairs.SpreadStatements`; revised below, in "How to parameterize the scaling".
 Let a run end with a head whose p parameters are off by Δ, and let H_N be the mean over data sets of size N of the posterior covariance of the head's derivatives of log q.
 1. The mean KL divergence at size N is Q = ½ ⟨Δ, H_N Δ⟩ up to a factor e^{± c}, if the head's log-weight is off by at most c between any two θ (`TiltKL`: KL is the integral of
    (1 − t) Var_t over the tilts between the two posteriors).
@@ -1302,6 +1302,39 @@ N = 20 and 100, M from 1 to 20) agrees with 4: mean and standard deviation withi
 So for a fixed number of simulated *sets* larger M is better, and for a fixed number of simulated *data* M hardly matters here beyond the smallest.
 What is assumed and not derived: the normal moments and the covariance in 4, for any training method; early stopping or a poor optimum gives another μ and C, for which 2 and 3 still hold.
 If only the initial weights vary and the simulated data are fixed, the error common to all runs is in μ. If the head cannot represent the posterior, μ includes that error too, and it depends on M.
+
+**How to parameterize the scaling** (B27, revised; the user's question of 2026-12-29: later scaling laws in the size of the training set, of the network and of the embedding, in M and N, and large-N limits
+of the profile and marginal likelihood). Agreed with the user the same day: finite bounds first, parametric in the errors of the embedder, of the head trained at M and of the head trained at N; then limits in M and N where needed, with
+empirical laws for the neural errors if need be. The statements, `UAT.Pairs.ScalingStatements`, are *all proved* (2026-12-29): `capacity`, `large-size` (`ScalingSizes`), `finite-law`, `remainder-mean`,
+`remainder-variance`, `two-stages`, `three-errors` (`ScalingMeans`), `mean-law`, `variance-law` (`ScalingQuadratic`), `spread-by-mean`, `transfer` (`ScalingSpread`); a form's Cauchy–Schwarz without division is in `ScalingCauchy`. They replace the ones on `NormalMoments` in `SpreadStatements`, which fix a normal law, a
+head that contains the posterior, and an inverse of H_M (none if there are more parameters than sets).
+The object is the error of a run in the head's log-density, u(θ, x), up to functions of x, with the form H_N(u, u′) = E_x Cov_{θ given x}(u, u′) at size N; KL ≈ ½ H_N(u, u). Then each dial has one place:
+
+| Dial | Where it enters | What a later scaling law has to give |
+|---|---|---|
+| N, prior, truth | the form H_N only | its growth in N (the limit theorems) |
+| M, also a mixture of sizes as in the paper, or a Poisson number of events | the form H_M of the training loss, linear in the mixture | H_N against H_M (`Transfer`, `Capacity`) |
+| Number S of simulated sets, optimiser | the moments C, K₃, K₄ of the coefficients: 1/S, 1/S², 1/S³ for an average over S independent sets | C for the method. That the law is nearly normal is then a result |
+| Width, depth, regularisation | the bias u₀, and tr(H_M C) S, an effective number of parameters | approximation rates for u₀; a bound for the effective number |
+| Outputs k | the floor, by the share ρ of B28 | ρ as a function of k |
+| Embedder, then head | two stages with their own sets (`TwoStages`) | the two laws |
+| Marginal or profile likelihood | the target log-likelihood in θ, up to a function of x, after ψ is eliminated by any topical map (`Upstream.Field.Distance`) | that both have the information I_θθ − I_θψ I_ψψ⁻¹ I_ψθ in the limit |
+| All that is not quadratic | a remainder, by its mean and mean square (`RemainderMean`, `RemainderVariance`) | its size in N and S |
+
+Rules: every statement is an inequality at finite N, M, S, k, p, with its remainder, and limits are taken afterwards; so S and p may grow with N at any rate, and the order of limits is not fixed in advance.
+KL does not change under θ = θ₀ + h/√N, so nothing need be rescaled in the statements; the limit is taken in h.
+- *`ThreeErrors`, by hand.* At size N, loss = floor + headN. The floor is at most the loss at N of the head trained at M, as the best head is no worse, and that is at most c times its loss at M, embedder + headM, plus a rest.
+  So E loss ≤ c (E embedder + E headM) + E headN + E rest; the mean square by (x₁ + x₂ + x₃ + x₄)² ≤ 4 Σ xᵢ². Nothing is assumed on the laws of the errors: a measured law bounds their means and mean squares.
+  With c of order N/M this is the safe bound; where the floor is known to stay constant (B28), use loss = floor + headN itself.
+- *`Capacity`, by hand.* Near the truth, H_n = V + n Σ βₐβₐᵀ with one β for each of the d coordinates of θ: V from the part of the error that averages out over data, β from the part that all data share. If G ≤ inverse of H_M in the sense
+  form H_M (G x) (G x) ≤ form G x x (an inverse, a pseudo-inverse, a ridge), then t = ⟨β, Gβ⟩ has M t² ≤ t, so M t ≤ 1, and tr(H_N G) ≤ tr(H_M G) + d (N − M)/M. 20 000 random cases: no violation, and equality occurs.
+- *What it says.* A head trained at M on S sets and *used as it is* at N, in the well-specified limit: E KL ≈ ½ [p_eff + d (N/M − 1)] / S at most. Only the d directions pay for N, whatever the network's size.
+  A *new head at N*, as in PAIRS, has M = N in its own stage: p_eff / 2S₂, plus the embedder's floor, constant in N by B28 in the linear-Gaussian case.
+- *`LargeSize`.* With an error per datum of shared part b and fluctuating part v (as squares), I · 2 KL ≤ N b + v. At large N a shared error must have b ≲ 1/N to be harmless.
+- *Checks.* `MeanLaw` and `VarianceLaw` hold to 10⁻¹³ for 400 random finite laws, none normal. In the example above, `Capacity`'s form for H_n is a limit only: at N = 100 it gives tr R ≤ 6 at M = 20 against the true 6.4, and at N = 10⁴, M = 100,
+  101 against 103; at M = 1, N = 100 it gives 101 against 296, as the prior and the curvature in θ matter at small M.
+- *Order.* (1) `ScalingStatements`, finite algebra: done. (2) C, K₃, K₄ for an average over S independent sets; a linear head by ridge or stochastic gradients (B15). (3) H_n for the linear-Gaussian model, profile and marginal together, exact at every N.
+  (4) Smooth models: the remainder in N (Laplace, Bernstein–von Mises). (5) Rates in k and width into u₀ and ρ.
 
 **Why the paper's Figure 1 works** (B28; the user's question of 2026-12-29). The statements for the linear-Gaussian limit, `UAT.Pairs.FloorStatements`, are all proved (2026-12-29): `fit-split`, `fit-best`
 (`UAT.Pairs.Floor`), `floor-constant`, `hidden-free`, `hidden-share` (`FloorVariance`), `mean-kl`, `gap-bound` (`FloorGap`). The rest is by hand and numerical. The figure: x | θ, ψ ~ N(θ, ψ) in the plane, θ the target, the

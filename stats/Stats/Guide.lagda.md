@@ -884,6 +884,19 @@ except for runs of probability `v`. Then the bound for the whole chain, with `τ
 [`joined-mean`](Stats.Pairs.RandomJoined.html#joined-mean) and [`hidden-mean`](Stats.Pairs.RandomHiddenFinal.html#hidden-mean) bound the mean over runs,
 if almost every run meets the hypotheses. No value of `K₁`, `K₂` or `v` is proved for any training method.
 
+**Three errors, with any law.** Call `embedder` the loss at size `M` of the best head for the embedder, `headM` what the head trained at `M` adds to it, and `headN` what the head trained at `N` adds to the best head there. If going from `M` to `N`
+multiplies the loss of the head trained at `M` by at most `c`, up to `rest`, then ([`three-errors`](UAT.Pairs.ScalingMeans.html#three-errors))
+
+> `E loss ≤ c (E embedder + E headM) + E headN + E rest`,
+
+and the mean square, so the variance, is at most `4 (c² (E embedder² + E headM²) + E headN² + E rest²)`. Nothing is assumed on the laws of the errors but that these means exist, so measured scaling laws can be put in.
+
+**The mean and the variance over runs.** Near the optimum the KL divergence is a quadratic form `Q` in the error of the run, with a matrix that depends on the model and on `N` but not on the training. Its mean is that of the common error plus that of the spread
+([`mean-law`](UAT.Pairs.ScalingQuadratic.html#mean-law)). Its variance is that for a normal law plus terms in the third and fourth moments ([`variance-law`](UAT.Pairs.ScalingQuadratic.html#variance-law)), and the normal part is at most twice the squared mean
+([`spread-by-mean`](UAT.Pairs.ScalingSpread.html#spread-by-mean)). What the quadratic form leaves out enters by its mean and mean square ([`remainder-variance`](UAT.Pairs.ScalingMeans.html#remainder-variance)).
+If the matrix at size `n` is `V + n Σ βₐ βₐᵀ` with `d` vectors `β`, only those `d` directions pay for a larger `N`, however many parameters the head has ([`capacity`](UAT.Pairs.ScalingSizes.html#capacity)).
+That a model has such a matrix is a large-size limit, and is not proved.
+
 ## Headline 5: an error that does not grow with N
 
 In the paper's Figure 1 the data are normal in the plane, `θ` is their mean, and their covariance is the hidden nuisance. The embedder has 128 outputs and is trained on sets of at most 2. A new head at each `N` then does well
@@ -1283,6 +1296,8 @@ statement and its proof.
 | A small mean KL on pairs gives the bound of `trained-pairs`, for any head and finitely many parameters. | [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) |
 | The error at size `N` is what the embedder loses plus what the head loses, and the best head is the posterior given the pool. | [`split-law`](Stats.Pairs.Split.html#split-law), [`best-head`](Stats.Pairs.Split.html#best-head) |
 | In a linear-Gaussian model the best head's error does not grow with `N`: it is set by the share of the statistic that is not linear in the outputs. A hidden nuisance costs nothing if the statistic for `θ` is linear in them. | [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free) |
+| The mean and mean square of the error at size `N`, from those of the embedder, of the head trained at `M` and of the head trained at `N`, whatever their laws. | [`three-errors`](UAT.Pairs.ScalingMeans.html#three-errors) |
+| The mean and the variance over runs of a quadratic loss, exactly, for any law of the runs; which directions pay for a larger `N`. | [`mean-law`](UAT.Pairs.ScalingQuadratic.html#mean-law), [`variance-law`](UAT.Pairs.ScalingQuadratic.html#variance-law), [`capacity`](UAT.Pairs.ScalingSizes.html#capacity) |
 | No fixed set of `k` functions of a datum in `[0, 1]ᵈ` serves every model: for some 1-Lipschitz statistic, every head linear in their pool is off by at least a multiple of `N` on some data set of size `N`. | [`noBasis`](UAT.Pairs.Basis.html#noBasis) |
 | The whole chain, from the two training losses and the number of outputs to the error at size `N`. | [`grid-final`](Stats.Pairs.FinalRates.html#grid-final), [`grid-net-final`](Stats.Pairs.NetworkFinal.html#grid-net-final) |
 
@@ -1340,6 +1355,8 @@ statement and its proof.
   such embedder yet.
 * **The paper's Figure 1 for the real model.** [Headline 5](#headline-5-an-error-that-does-not-grow-with-n) explains it for a linear-Gaussian model. That a smooth model is close to such a
   model at large `N`, and why training on pairs leaves a small `ρ`, is not proved.
+* **Scaling laws.** `three-errors` and `variance-law` take the moments of the errors as given, and `c` too. That the KL divergence is nearly quadratic, the large-`M` and large-`N` limits, and any
+  law in the number of simulated sets or the size of the network, are not proved.
 * **Training.** Nothing here says that a training procedure finds an embedder
   meeting these hypotheses.
 

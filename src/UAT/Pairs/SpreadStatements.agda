@@ -2,7 +2,9 @@
 
 ------------------------------------------------------------------------
 -- The mean and the variance, over runs of training, of the KL divergence
--- at size N: the statements.  DRAFT: none of them is proved yet (UAT.md,
+-- at size N: the statements.  DRAFT: none of them is proved.  Those
+-- on NormalMoments are superseded by UAT.Pairs.ScalingStatements, which is
+-- proved; TiltKL, on one posterior, is still wanted (UAT.md,
 -- "Mean and variance over runs, by hand").
 --
 -- A run r ends with a head whose p parameters are off by Δ r from the

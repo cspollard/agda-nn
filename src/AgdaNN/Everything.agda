@@ -124,6 +124,12 @@ import UAT.Pairs.RatioFailArithmetic
 import UAT.Pairs.RatioRestated
 import UAT.Pairs.RatioStable
 import UAT.Pairs.RatioStatements
+import UAT.Pairs.ScalingCauchy
+import UAT.Pairs.ScalingMeans
+import UAT.Pairs.ScalingQuadratic
+import UAT.Pairs.ScalingSizes
+import UAT.Pairs.ScalingSpread
+import UAT.Pairs.ScalingStatements
 import UAT.Pairs.Sizes
 import UAT.Pairs.SmallArithmetic
 import UAT.Pairs.SmallSquare
