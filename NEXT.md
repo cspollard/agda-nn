@@ -58,21 +58,20 @@ In B25a the example took 83 % of the tokens. Loading imports takes 16–21 s of 
 4. Not agreed: a record for the model in place of `η A-stat finη finA ρ α t`; a kit for examples with two values of θ and of ψ; models as kernels, by qbs's monad (`QBS.CommMonad`), which `stats/` does not use.
    The length of `DistanceFinal` is in the measurability of the head's log-weight and the coordinates of the pool, so a better `log-marginal` would help more than more metric.
 
-## Next step: the linear-Gaussian model at every N and M
+## Next step: B29, likelihoods with no sufficient statistic
 
-Just finished (2026-12-29): the finite part of B27, all of `UAT.Pairs.ScalingStatements` (`ScalingSizes`, `ScalingMeans`, `ScalingCauchy`, `ScalingQuadratic`, `ScalingSpread`).
+Just finished (2026-12-29): the linear-Gaussian model at every N and M, all of `UAT.Pairs.GaussianStatements` (`GaussianNuisance`, `GaussianForms`, `GaussianSizes`, `GaussianRuns`); before it `ScalingStatements`, the finite part of B27.
 Agreed with the user: finite bounds first, parametric in the errors of the embedder, of the head trained at M and of the head trained at N; then large-M and large-N limits where needed, with empirical laws for the neural errors if need be.
-UAT.md, "How to parameterize the scaling", says where each scaling variable enters and the order of the later steps.
+Asked for by the user: what happens when the likelihood has no sufficient statistic of fixed size, but k outputs approximate it well, as in Barron and Sheu.
 
-- *Why*: `three-errors` takes `c` and `rest`, and `capacity` the form V + n Σ ββᵀ, as given. No model has been shown to have them.
-- *Statement, to be drafted*: for the linear-Gaussian model of `FloorStatements` and a head whose log-density is off by a function linear in θ, per datum e: (a) the KL at size n is exactly ½ ⟨s, (P + n I)⁻¹ s⟩ with s = Σ e, so rest = 0;
-  (b) its mean over data is n (n b + v) over P + n I, as in `large-size`; (c) so `Errors` holds with an explicit c(N, M), at most (N/M)² (P + M I)/(P + N I); (d) the profile and the marginal likelihood of θ give the same form, with I_θθ − I_θψ I_ψψ⁻¹ I_ψθ.
-- *Done* means these stated, checked by numbers, proved in `src/`, and an instance of `Errors`.
-- *Read*: `UAT.Pairs.FloorStatements`, `FloorGap` (`mean-kl`), `ScalingStatements`, `ScalingMeans`.
-- *Pitfalls*: the truth is random under the prior: then errors quadratic in θ cost more at small M than (c) says (UAT.md, the example with tr R). State (b) and (c) at a fixed truth, or for errors linear in θ. Read each statement for a missing hypothesis first.
-  State ring steps as lemmas over plain variables: written with sums in them, one exhausted the heap.
+- *Statements, to be drafted* (UAT.md, "No sufficient statistic"), the parts that need no limit: B29a, the misfit as an error of its own in the bounds over runs; B29d, the linear-Gaussian bounds at each truth θ₀ with one embedder for all, the *scores* at θ₀ in
+  place of t*, and ρ(k) uniform in θ₀; B29e, ρ(k) ≤ (L/(1 + m))² / I for scores with Lipschitz constant L and (1 + m)ᵈ bins.
+- *Done* means these drafted, tested by numbers (`build/scratch/cauchy.py` has the Cauchy location model, where ρ(k) ≈ 8.8/k²), agreed with the user, and then proved.
+- *Read*: `UAT.Pairs.FloorStatements` and `FloorVariance` (`floor-constant`), `ScalingStatements` (`RemainderVariance`, `Errors`), `Stats.Pairs.RatesStatements` for `grid-rates`.
+- *Pitfalls*: read each statement for a missing hypothesis, and test it by numbers, before an agent starts. State ring steps as lemmas over plain variables. Two agents on separate files, each one Agda process, did the last step in 7 minutes.
 
-After it: the moments C, K₃, K₄ for an average over S independent sets, or a measured law; `TiltKL` (`SpreadStatements`), KL against its quadratic form for one posterior; then smooth models (Laplace, Bernstein–von Mises).
+Small, from the linear-Gaussian model: log ∫ exp satisfies `Invariant` (in `stats/`, needs a translation-invariant measure on ℝⁿ), so that `eliminate` covers the marginal likelihood; how biased a head trained at M is at N when ψ has a prior of its own.
+Then: the moments C, K₃, K₄ for an average over S independent sets, or a measured law; `TiltKL` (`SpreadStatements`), KL against its quadratic form for one posterior; then smooth models (Laplace, Bernstein–von Mises).
 
 Left of B28: the limit itself (Bernstein–von Mises with an error bound; large), and several coordinates of θ at once.
 Left of B26: `SmallSizesFail` (M ≤ m can fail; sums determine the data only up to ¬¬ over an abstract field, enough as ≤ is stable), and `Steady` for networks (from `UAT.Pairs.Newton`) and for

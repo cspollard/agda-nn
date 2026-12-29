@@ -964,7 +964,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23, B24, B25a and the `src/` part of B25b are done. Of B26, M ≥ m + 1 is proved, for posteriors too; `SmallSizesFail` has a statement only. Of B27 the finite bounds are proved (`ScalingStatements`), no limit or law. B28 is proved for the linear-Gaussian limit.
+   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23, B24, B25a and the `src/` part of B25b are done. Of B26, M ≥ m + 1 is proved, for posteriors too; `SmallSizesFail` has a statement only. Of B27 the finite bounds are proved (`ScalingStatements`), and the linear-Gaussian model (`GaussianStatements`), no limit of a smooth model and no law of training. B28 is proved for the linear-Gaussian limit.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -1333,8 +1333,53 @@ KL does not change under θ = θ₀ + h/√N, so nothing need be rescaled in the
 - *`LargeSize`.* With an error per datum of shared part b and fluctuating part v (as squares), I · 2 KL ≤ N b + v. At large N a shared error must have b ≲ 1/N to be harmless.
 - *Checks.* `MeanLaw` and `VarianceLaw` hold to 10⁻¹³ for 400 random finite laws, none normal. In the example above, `Capacity`'s form for H_n is a limit only: at N = 100 it gives tr R ≤ 6 at M = 20 against the true 6.4, and at N = 10⁴, M = 100,
   101 against 103; at M = 1, N = 100 it gives 101 against 296, as the prior and the curvature in θ matter at small M.
-- *Order.* (1) `ScalingStatements`, finite algebra: done. (2) C, K₃, K₄ for an average over S independent sets; a linear head by ridge or stochastic gradients (B15). (3) H_n for the linear-Gaussian model, profile and marginal together, exact at every N.
-  (4) Smooth models: the remainder in N (Laplace, Bernstein–von Mises). (5) Rates in k and width into u₀ and ρ.
+- *Order.* (1) `ScalingStatements`, finite algebra: done. (2) C, K₃, K₄ for an average over S independent sets; a linear head by ridge or stochastic gradients (B15). (3) (done, below) H_n for the linear-Gaussian model, profile and marginal together, exact at every N.
+  (4) Smooth models: the remainder in N (Laplace, Bernstein–von Mises). (5) No sufficient statistic: the misfit of the likelihood and its rate in k (B29, below). (6) Rates in the width.
+
+**The linear-Gaussian model** (B27, step 3; asked for by the user, *all proved* on 2026-12-29). Statements `UAT.Pairs.GaussianStatements`; proofs `profile-invariant`, `eliminate`, `efficient`, `divergence` (`GaussianNuisance`), `size-mean`, `growth`, `reuse`,
+`reuse-fair` (`GaussianSizes`), `model-errors`, `retrained` (`GaussianRuns`), as by hand below; the comparison of inverses is `compare` in `GaussianForms`.
+The model that `ThreeErrors` and `Capacity` ask for, at every N and M, for any number of coordinates of θ and ψ, and heads whose log-density is off by a function *linear* in θ, ⟨θ, Σ e(xᵢ)⟩.
+1. *Profile and marginal at once* (`Eliminate`). Complete the square: with C K = Bᵀ and C r̂ = r, joint(θ, ψ) = ℓ(θ) + r·r̂/2 − ½ C(ψ − r̂ + Kθ). So every functional of ψ that commutes with constants and does not see a translation (`Invariant`)
+   gives ℓ up to a constant: the supremum, and log ∫ exp. ℓ has score s − Kᵀr and precision A − BK, the Schur complement.
+2. *The divergence* (`Divergence`). In the same way, with M in θ: M(b + e) − M(b) − ⟨e, S b⟩ = ½ ⟨e, S e⟩, S the posterior covariance. For log ∫ exp this is KL(p ‖ q); for the supremum it is how far the head's log-likelihood at the true best
+   fit is below its maximum, half of its −2 log λ there. So the remainder of `ThreeErrors` is 0, and a KL bound is a bound on a shift of the profile likelihood.
+3. *Sizes.* For a truth τ let b be the mean of e and V its covariance. Then loss_n = ½ E (n² ⟨b, S_n b⟩ + n tr(S_n V)), S_n = (P + n I)⁻¹ (`SizeMean`). From n I ≤ P + n I ≤ (n + π) I for P ≤ π I, and the lemma A ≥ t B ⇒ t A⁻¹ ≤ B⁻¹
+   (0 ≤ B(y − t x) at y = B⁻¹e, x = A⁻¹e): n/(n + π) L_n ≤ loss_n ≤ L_n with L_n = ½ E (n ⟨b, I⁻¹ b⟩ + tr(I⁻¹ V)) (`Growth`). This is the large-N law with its rate, π/N: linear in N for a bias, constant for the rest.
+4. *From M to N.* (π + M)(P + N I) ≥ (π + N)(P + M I) for M ≤ N, so loss_N ≤ (N/M)² (π + M)/(π + N) loss_M (`Reuse`), and with b = 0 the factor is (N/M)(π + M)/(π + N) ≤ 1 + π/M (`ReuseFair`).
+5. *Over runs.* `ModelErrors`: these heads satisfy `Errors` with rest = 0. `Retrained`: for a new head at N, E loss ≤ (N/M)(π + M)/(π + N) E fair + E headN, with fair the loss at size M of an *unbiased* head for the embedder. It does not grow with N,
+   and the error of the head trained at M drops out: it matters only through the embedder it leaves behind.
+- *Why unbiased.* If the truth is random, the best head at size M shrinks towards the prior, so it has a bias b(τ), and used at N it costs N ⟨b, I⁻¹ b⟩/2. The best heads at M and N differ. An unbiased head exists if the mean of T over x is linear in that of φ over the truths.
+- *Constrained nuisances* (`Efficient`). K = (Pψ + N Iψ)⁻¹ N Iψθ is the same at every N only if ψ has no prior, or is uncorrelated with θ. With an auxiliary measurement of ψ, as at the LHC, the target score T − Kᵀ U changes with N, so a head trained at M is biased at N
+  even if perfect. A head trained at N is not. This is not quantified yet.
+- *Nothing is assumed on the law of the data*: b and V are taken under any law, so a mismodelled simulation enters as a bias b, with a loss that grows like N.
+- *Checks.* 1500 random models with 2 + 2 parameters, finite laws of the truth and the data, N up to 10⁴: the three identities (`Eliminate`, `Divergence`, `SizeMean`, the last by enumeration of the data) hold to 10⁻¹³; no violation of `Growth`, `Reuse`, `ReuseFair`, each nearly an equality in some case.
+- *Not covered*: heads with a wrong posterior width (an error quadratic in θ; then the KL has a logarithm, as in B28), so the posterior given the pool, which is wider, is not in the class. That log ∫ exp satisfies `Invariant` belongs in `stats/`.
+
+**No sufficient statistic** (B29; asked for by the user on 2026-12-29; a plan, nothing is stated in Agda). `GaussianStatements` assumes that T and U are sufficient; only the embedder may miss part of them. What if no statistic of fixed size is
+sufficient, but k outputs come close, as in Barron and Sheu? *Known*: likelihoods within ε per datum of a family, with a loss of order (N ε)² (`near-optimal`, `nearly-hidden-final`); outputs with ε = L/(1 + m) for (1 + m)ᵈ of them (`grid-rates`);
+no k functions serve every model (`noBasis`). *Missing*: the misfit as an error of its own in the bounds over runs, and the right growth with N.
+The object is the misfit of the likelihood itself, m(θ, x) = log p(x given θ) − ⟨w θ, φ x⟩ − a θ, up to a function of x, for the best w and a. No t* appears. Three regimes, by hand, for ε(k) the size of m:
+
+| Regime | Loss | Status |
+|---|---|---|
+| Worst case over data sets, ε uniform | (N ε)² | proved |
+| On average over data, any θ | N ε², up to a constant, as in Barron and Sheu | B25c (i), open |
+| Smooth model, large N | constant in N: −½ log(1 − ρ(k)), with ρ(k) the largest share, over the truths θ₀, of the variance of the score ∂ log p(x given θ₀) that is not linear in φ | proved for the linear-Gaussian model (B28), the limit is open |
+
+In the last, what is sufficient near θ₀ is the score at θ₀, which always exists for a smooth model. It changes with θ₀, and *that* is why no fixed t* exists: k outputs must approximate a whole family of scores in mean square, a Barron–Sheu problem for scores.
+*Example*: the Cauchy location model, no sufficient statistic of fixed size. With k fixed histogram bins, for θ₀ in [−1, 1], numerically ρ(k) ≈ 8.8/k²: 0.117 at k = 8, 0.0085 at 32, 0.00054 at 128,
+so a large-N loss of 0.062, 0.0043 and 0.00027 nats by the formula.
+
+| Step | Statement | Route |
+|---|---|---|
+| B29a | *Misfit in the bounds over runs.* `Errors` with a fourth error, the misfit, apart from what the embedder loses by training; loss ≤ (1 + t) (the bound without it) + (1 + 1/t) (the misfit's), for any t > 0 | as `remainder-variance` |
+| B29b | *Errors that are any function of θ*, in place of ⟨θ, e⟩: `SizeMean` for the variance under the posterior of Σ m(θ, xᵢ), so a part shared by all data and one that averages out | the form is Cov under the posterior; finitely many θ first |
+| B29c | *N ε² on average* (B25c (i)) | the chain rule for KL |
+| B29d | *Scores in place of t**: the linear-Gaussian bounds at each θ₀ with φ the same for all, ρ = ρ(k) uniform in θ₀ | `floor-constant` as it stands, at each θ₀ |
+| B29e | *Rates*: ρ(k) ≤ (L/(1 + m))² / I for scores with Lipschitz constant L in x and (1 + m)ᵈ bins; smoother scores and splines or polynomials later | `grid-rates`; Barron–Sheu for the smooth case |
+| B29f | *The limit*: a smooth model against its linear-Gaussian one, with a remainder in N | Laplace, Bernstein–von Mises; large |
+
+B29a, d and e need no limit, and give a bound in k, M, N and the numbers of simulated sets together.
 
 **Why the paper's Figure 1 works** (B28; the user's question of 2026-12-29). The statements for the linear-Gaussian limit, `UAT.Pairs.FloorStatements`, are all proved (2026-12-29): `fit-split`, `fit-best`
 (`UAT.Pairs.Floor`), `floor-constant`, `hidden-free`, `hidden-share` (`FloorVariance`), `mean-kl`, `gap-bound` (`FloorGap`). The rest is by hand and numerical. The figure: x | θ, ψ ~ N(θ, ψ) in the plane, θ the target, the

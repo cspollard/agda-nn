@@ -105,7 +105,8 @@ the same form, if `t⋆` is minimal in a stronger sense. For random training bot
 > divergence for one coordinate of `θ` is at most −½ log(1 − ρ).
 
 *Holds for* any number of outputs, with no box, and also with a hidden nuisance `ψ` whose scores are uncorrelated with those of `θ`, as for the mean and covariance of a normal law. Then an embedder that has the
-statistic for `θ` exactly loses nothing, however badly it describes `ψ`. That a smooth model behaves like a linear-Gaussian one at large `N` is *not* proved.
+statistic for `θ` exactly loses nothing, however badly it describes `ψ`. For imperfect heads there are bounds at every `N` and `M`: the loss of a head trained at `M` and used at `N` can grow like `N/M`; that of a new head at `N` does not grow,
+but for the head's own error. That a smooth model behaves like a linear-Gaussian one at large `N` is *not* proved.
 
 → [Details](#headline-5-an-error-that-does-not-grow-with-n). Agda: [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-share`](UAT.Pairs.FloorVariance.html#hidden-share), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free).
 
@@ -932,7 +933,23 @@ outputs; or nearly one, if `ρ` is small beside `1 − ρ′`, that is, if the o
 
 * That a smooth model is close to this one at large `N`. This is the Bernstein–von Mises theorem, with an error bound; it is assumed.
 * Why training on pairs finds an embedder with a small `ρ`. Training does not enter. Numerically, 40 *untrained* random features already have a tiny `ρ` for `x`, so the figure alone may say little about training.
-* Anything about several coordinates of `θ` at once, or about a head that is not the best one. By [`split-law`](Stats.Pairs.Split.html#split-law) the head's own loss is added.
+* Anything about several coordinates of `θ` at once, or about a head that is not the best one (but see the next section, for errors linear in `θ`). By [`split-law`](Stats.Pairs.Split.html#split-law) the head's own loss is added.
+
+### Imperfect heads, at every N and M
+
+Now let the head be imperfect: its log-density is off by `⟨θ , Σ e(xᵢ)⟩`, a function linear in `θ`, for any number of coordinates. The prior precision `P` is at most `π` times the information `I` of one datum.
+
+* **The nuisance.** Take any way to remove `ψ` that commutes with adding a constant and does not see a translation of `ψ`. All of them leave the same likelihood of `θ`, up to a constant, at every `N` ([`eliminate`](UAT.Pairs.GaussianNuisance.html#eliminate)). The supremum is one
+  ([`profile-invariant`](UAT.Pairs.GaussianNuisance.html#profile-invariant)), so this covers the profile likelihood. The marginal likelihood should be another; that is not proved here.
+* **The divergence** is exactly `½ ⟨e , S e⟩`, for `e` the sum of the errors and `S` the posterior covariance ([`divergence`](UAT.Pairs.GaussianNuisance.html#divergence)).
+* **Growth with `N`.** Let `b` be the mean of `e` over data at a given truth, and `V` its covariance. With `limit = ½ E (N ⟨b , I⁻¹ b⟩ + tr (I⁻¹ V))`, the loss lies between `N/(N + π) · limit` and `limit` ([`growth`](UAT.Pairs.GaussianSizes.html#growth)). So an error shared by all
+  data costs a loss that grows like `N`, and one that averages out costs a constant.
+* **A head trained at `M` and used at `N ≥ M`** has at most `(N/M)² (π + M)/(π + N)` times its loss at `M` ([`reuse`](UAT.Pairs.GaussianSizes.html#reuse)). If it has no bias at any truth, the factor is `(N/M) (π + M)/(π + N)`, at most `1 + π/M` ([`reuse-fair`](UAT.Pairs.GaussianSizes.html#reuse-fair)).
+* **A new head at `N`**, as in PAIRS: the mean loss over runs is at most that second factor times the mean loss at `M` of an unbiased head for the embedder, plus the mean of what the new head's own error adds ([`retrained`](UAT.Pairs.GaussianRuns.html#retrained)). The head
+  trained at `M` matters only through the embedder.
+
+These heads also satisfy the hypotheses of [`three-errors`](UAT.Pairs.ScalingMeans.html#three-errors), with no rest ([`model-errors`](UAT.Pairs.GaussianRuns.html#model-errors)). The laws of the truth and of the data are arbitrary, so the simulation may be wrong; that enters as a bias.
+If `ψ` has a prior of its own and is correlated with `θ`, the score that the head should learn changes with `N` ([`efficient`](UAT.Pairs.GaussianNuisance.html#efficient) is the case without a prior), and a head trained at `M` is biased at `N`. How much is not worked out.
 
 ## Headline 6: networks
 
@@ -1298,6 +1315,7 @@ statement and its proof.
 | In a linear-Gaussian model the best head's error does not grow with `N`: it is set by the share of the statistic that is not linear in the outputs. A hidden nuisance costs nothing if the statistic for `θ` is linear in them. | [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free) |
 | The mean and mean square of the error at size `N`, from those of the embedder, of the head trained at `M` and of the head trained at `N`, whatever their laws. | [`three-errors`](UAT.Pairs.ScalingMeans.html#three-errors) |
 | The mean and the variance over runs of a quadratic loss, exactly, for any law of the runs; which directions pay for a larger `N`. | [`mean-law`](UAT.Pairs.ScalingQuadratic.html#mean-law), [`variance-law`](UAT.Pairs.ScalingQuadratic.html#variance-law), [`capacity`](UAT.Pairs.ScalingSizes.html#capacity) |
+| In a linear-Gaussian model, with heads off by a function linear in `θ`: the law of the loss for large `N`, with its rate; the price of using a head trained at `M` for sets of `N`; a new head at `N` has a loss that does not grow but for its own error. | [`growth`](UAT.Pairs.GaussianSizes.html#growth), [`reuse`](UAT.Pairs.GaussianSizes.html#reuse), [`retrained`](UAT.Pairs.GaussianRuns.html#retrained) |
 | No fixed set of `k` functions of a datum in `[0, 1]ᵈ` serves every model: for some 1-Lipschitz statistic, every head linear in their pool is off by at least a multiple of `N` on some data set of size `N`. | [`noBasis`](UAT.Pairs.Basis.html#noBasis) |
 | The whole chain, from the two training losses and the number of outputs to the error at size `N`. | [`grid-final`](Stats.Pairs.FinalRates.html#grid-final), [`grid-net-final`](Stats.Pairs.NetworkFinal.html#grid-net-final) |
 
@@ -1355,7 +1373,8 @@ statement and its proof.
   such embedder yet.
 * **The paper's Figure 1 for the real model.** [Headline 5](#headline-5-an-error-that-does-not-grow-with-n) explains it for a linear-Gaussian model. That a smooth model is close to such a
   model at large `N`, and why training on pairs leaves a small `ρ`, is not proved.
-* **Scaling laws.** `three-errors` and `variance-law` take the moments of the errors as given, and `c` too. That the KL divergence is nearly quadratic, the large-`M` and large-`N` limits, and any
+* **Models with no sufficient statistic of fixed size** that `k` outputs approximate well: only the bounds of order `(N ε)²`, for a likelihood within `ε` per datum of a family.
+* **Scaling laws.** `three-errors` and `variance-law` take the moments of the errors as given. The factor `c` is derived only for the linear-Gaussian model. That the KL divergence of a smooth model is nearly quadratic, its large-`M` and large-`N` limits, and any
   law in the number of simulated sets or the size of the network, are not proved.
 * **Training.** Nothing here says that a training procedure finds an embedder
   meeting these hypotheses.

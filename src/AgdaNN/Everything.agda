@@ -103,6 +103,11 @@ import UAT.Pairs.FloorStatements
 import UAT.Pairs.FloorVariance
 import UAT.Pairs.Fold
 import UAT.Pairs.GaussCornerArithmetic
+import UAT.Pairs.GaussianForms
+import UAT.Pairs.GaussianNuisance
+import UAT.Pairs.GaussianRuns
+import UAT.Pairs.GaussianSizes
+import UAT.Pairs.GaussianStatements
 import UAT.Pairs.HatNet
 import UAT.Pairs.HiddenFail
 import UAT.Pairs.HiddenFailStatements
