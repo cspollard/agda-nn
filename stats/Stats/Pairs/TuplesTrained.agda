@@ -16,6 +16,9 @@
 -- tests (the intercept is then divided by m).  At the constant tuple the
 -- residual is m times that of one datum.  TrainedHead gives the head and
 -- TrainedSufficient the KL bound for two data sets.
+--
+-- Stats.Pairs.AnySize and AnySizeTests also use head-defects,
+-- ratio-tuples and conclusions.
 ------------------------------------------------------------------------
 
 open import QBS.Classical using (LEM₁; lemOf)
@@ -107,41 +110,41 @@ private
 -- finite tests.  Everything is a variable here: at the instance ε holds
 -- the inverse of m, a large term, and Agda is slow to compare it.
 
-private
-  module _ {δ} {Θ : QBS S} {D : Set δ} (s : D → SgT Θ) (fin : ∀ x → FinT (s x))
-    (d′ : ℕ) (tω : D → Vecˢ (suc d′)) (θ₀ : QBS.∣_∣ Θ) (m′ : ℕ)
-    (c : QBS.∣_∣ Θ → Sg) (w′ : QBS.∣_∣ Θ → Point) (ε : Sg)
-    (close : ∀ θ x → ∣ residual (suc d′) (tωᴾ s fin d′ tω θ₀) (ratio s fin d′ tω θ₀ θ) (c θ) (w′ θ) x ∣ ≤ ε)
-    (datum : D)
-    (a : SgT Θ) (w : Fin (suc d′) → SgT Θ) (fa : FinT a) (fw : FinTs w)
-    (a-at : ∀ θ → atSg a fa θ ≃ c θ) (w-at : ∀ θ j → atSg (w j) (fw j) θ ≃ w′ θ (toℕ j)) where
+module _ {δ} {Θ : QBS S} {D : Set δ} (s : D → SgT Θ) (fin : ∀ x → FinT (s x))
+  (d′ : ℕ) (tω : D → Vecˢ (suc d′)) (θ₀ : QBS.∣_∣ Θ) (m′ : ℕ)
+  (c : QBS.∣_∣ Θ → Sg) (w′ : QBS.∣_∣ Θ → Point) (ε : Sg)
+  (close : ∀ θ x → ∣ residual (suc d′) (tωᴾ s fin d′ tω θ₀) (ratio s fin d′ tω θ₀ θ) (c θ) (w′ θ) x ∣ ≤ ε)
+  (datum : D)
+  (a : SgT Θ) (w : Fin (suc d′) → SgT Θ) (fa : FinT a) (fw : FinTs w)
+  (a-at : ∀ θ → atSg a fa θ ≃ c θ) (w-at : ∀ θ j → atSg (w j) (fw j) θ ≃ w′ θ (toℕ j)) where
 
-    separated : Separated s fin w a fw fa tω (λ x → at s fin x θ₀) ε
-    separated x θ = both eq (close θ x)
-      where
-      W : Vecˢ (suc d′)
-      W j = atSg (w j) (fw j) θ
+  private
+   separated : Separated s fin w a fw fa tω (λ x → at s fin x θ₀) ε
+   separated x θ = both eq (close θ x)
+     where
+     W : Vecˢ (suc d′)
+     W j = atSg (w j) (fw j) θ
 
-      paired : (Σ[< suc d′ ] (λ i → w′ θ i *S tωᴾ s fin d′ tω θ₀ x i)) ≃ (W · tω x)
-      paired = trans (Σ-ext (w′ θ) (tω x)) (Σ-cong (suc d′) (λ j → *-cong (sym (w-at θ j)) (refl {tω x j})))
+     paired : (Σ[< suc d′ ] (λ i → w′ θ i *S tωᴾ s fin d′ tω θ₀ x i)) ≃ (W · tω x)
+     paired = trans (Σ-ext (w′ θ) (tω x)) (Σ-cong (suc d′) (λ j → *-cong (sym (w-at θ j)) (refl {tω x j})))
 
-      eq : residual (suc d′) (tωᴾ s fin d′ tω θ₀) (ratio s fin d′ tω θ₀ θ) (c θ) (w′ θ) x ≃
-           (at s fin x θ - ((atSg a fa θ +S at s fin x θ₀) +S (W · tω x)))
-      eq = trans (+-cong (refl {ratio s fin d′ tω θ₀ θ x}) (-‿cong (+-cong (sym (a-at θ)) paired)))
-        (solve 4 (λ p p₀ a m → (p :+ (:- p₀)) :- (a :+ m) := p :- ((a :+ p₀) :+ m)) refl
-           (at s fin x θ) (at s fin x θ₀) (atSg a fa θ) (W · tω x))
+     eq : residual (suc d′) (tωᴾ s fin d′ tω θ₀) (ratio s fin d′ tω θ₀ θ) (c θ) (w′ θ) x ≃
+          (at s fin x θ - ((atSg a fa θ +S at s fin x θ₀) +S (W · tω x)))
+     eq = trans (+-cong (refl {ratio s fin d′ tω θ₀ θ x}) (-‿cong (+-cong (sym (a-at θ)) paired)))
+       (solve 4 (λ p p₀ a m → (p :+ (:- p₀)) :- (a :+ m) := p :- ((a :+ p₀) :+ m)) refl
+          (at s fin x θ) (at s fin x θ₀) (atSg a fa θ) (W · tω x))
 
-    conclusions : Conclusions s fin d′ tω θ₀ m′ ε
-    conclusions = (a , w , fa , fw , separated) , posteriors , sufficient-at
-      where
-      posteriors : Posteriors s fin tω ε
-      posteriors =
-        let G , finG , _ , kl = linear-head s fin w a fw fa
-        in G , finG , λ xs μ pos bnd → kl tω (λ x → at s fin x θ₀) ε separated xs μ pos bnd
+  conclusions : Conclusions s fin d′ tω θ₀ m′ ε
+  conclusions = (a , w , fa , fw , separated) , posteriors , sufficient-at
+    where
+    posteriors : Posteriors s fin tω ε
+    posteriors =
+      let G , finG , _ , kl = linear-head s fin w a fw fa
+      in G , finG , λ xs μ pos bnd → kl tω (λ x → at s fin x θ₀) ε separated xs μ pos bnd
 
-      sufficient-at : NearlySufficientAt s fin tω ε
-      sufficient-at {N} = sufficient s fin d′ tω θ₀ (ε +S ε) {N} (λ θ →
-        affine-defect (suc d′) (tωᴾ s fin d′ tω θ₀) (ratio s fin d′ tω θ₀ θ) ε (c θ , w′ θ , close θ) N) datum
+    sufficient-at : NearlySufficientAt s fin tω ε
+    sufficient-at {N} = sufficient s fin d′ tω θ₀ (ε +S ε) {N} (λ θ →
+      affine-defect (suc d′) (tωᴾ s fin d′ tω θ₀) (ratio s fin d′ tω θ₀ θ) ε (c θ , w′ θ , close θ) N) datum
 
 ------------------------------------------------------------------------
 -- The tuple problem as a variable.  Comparing the statements of
@@ -259,6 +262,10 @@ module _ {δ} {Θ : QBS S} {D : Set δ} (s : D → SgT Θ) (fin : ∀ x → FinT
     embed-tuple v = all-fin _ (λ j → trans (≡⇒≃ (ext-toℕ (tωᵀ v) j))
       (trans (Σ-cong m (λ k → ≡⇒≃ (≡.sym (ext-toℕ (tω (lookup v k)) j))))
       (trans (sum-lookup (λ x → t x (toℕ j)) v) (sym (pool-sum d′ t (r θ₀) m′ (toList v) (toℕ j))))))
+
+  -- Public for Stats.Pairs.AnySize.
+  ratio-tuples : ∀ θ v → rᵀ θ v ≃ tuple-value (r θ) v
+  ratio-tuples = ratio-tuple
 
   head-defects : HeadDefects s fin d′ tω θ₀ m′
   head-defects M η trained θ xs ys equal =

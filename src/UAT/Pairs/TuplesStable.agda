@@ -187,12 +187,11 @@ private
   fromℕ-suc : ∀ n e → (fromℕ (suc n) * e) ≈ (e + (fromℕ n * e))
   fromℕ-suc n e = trans (distribʳ e _ (fromℕ n)) (+-cong (*-identityˡ e) refl)
 
-private
-  -- A list as a sequence, with x₀ past its end.
-  nth : ∀ {e} {D : Set e} → D → List D → ℕ → D
-  nth x₀ []       _       = x₀
-  nth x₀ (x ∷ xs) zero    = x
-  nth x₀ (x ∷ xs) (suc i) = nth x₀ xs i
+-- A list as a sequence, with x₀ past its end.
+nth : ∀ {e} {D : Set e} → D → List D → ℕ → D
+nth x₀ []       _       = x₀
+nth x₀ (x ∷ xs) zero    = x
+nth x₀ (x ∷ xs) (suc i) = nth x₀ xs i
 
 module _ {e} {D : Set e} (g : D → A) where
 

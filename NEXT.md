@@ -6,7 +6,7 @@ Last written 2026-12-29.
 ## Where things stand
 
 - `main` pins agda-reals 89ab261 and qbs c238297. `lit/` is the user's: leave it alone.
-- Of the plan "Approximation quality under PAIRS training" (UAT.md), steps B1–B14, B18–B20, B22–B24 and B25a are done but for B11c and B20e, some for finitely many θ only.
+- Of the plan "Approximation quality under PAIRS training" (UAT.md), steps B1–B14, B18–B20, B22–B24, B25a, the `src/` part of B25b and B26 for M ≥ m + 1 are done but for B11c and B20e, some for finitely many θ only.
   UAT.md has the record of each, README.md and the guide the results. Of 2026-12-28, beside B24 (below):
   - B23, Theorem 1 from almost every pair with a nuisance (`Stats.Pairs.AlmostMarginal*`);
   - B22, one bound at size N with a nuisance that training does not observe (`Stats.Pairs.Hidden*`; counterexample `UAT.Pairs.HiddenFail`);
@@ -31,9 +31,11 @@ that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 | Approximate, from a small training loss, any head, finitely many θ | `small-loss-pairs` | `set-loss`, `head-near` (ψ shared by the set, M ≥ 2m) | open | – |
 | Approximate form, uniform error on pairs | `trained-pairs`, `approximate-pairs` | open | open | – |
 | The same from sets of size M ≥ 2m | `trained-tuples`, `approximate-tuples` | open | open | – |
+| The same from sets of size M ≥ m + 1, for a steady box | `trained-any`, `approximate-any` | open | open | – |
 | Average form, mean square error on pairs | `average-bound`, `free-kl` (law not exhibited) | open | open | – |
 | From the training loss, linear heads | `loss-sizes` (bounded likelihood ratios, head within a factor e) | open | open | – |
 | Error split into the embedder's and the head's, any N, finitely many θ | `split-law`, `best-head` | – | – | – |
+| No fixed k functions serve every model | `noBasis` (heads linear in the pool; no instance in `stats/`) | – | – | – |
 | Rates: (1 + m)ᵈ outputs, error L/(1 + m) | `grid-rates`, `histogram-rates`; networks `grid-net-rates`, `hat-net-rates` | – | – | – |
 | One bound at size N from the excess losses, finitely many θ | `joined-final`, `grid-final`, `grid-net-final` | `near-final`, `hidden-final` | open | – |
 | The same for a likelihood within ε per datum of a family | – | `nearly-hidden-final`; at size N only, `distance-final` | open; the distance only, `sup-topical` | – |
@@ -56,21 +58,21 @@ In B25a the example took 83 % of the tokens. Loading imports takes 16–21 s of 
 4. Not agreed: a record for the model in place of `η A-stat finη finA ρ α t`; a kit for examples with two values of θ and of ψ; models as kernels, by qbs's monad (`QBS.CommMonad`), which `stats/` does not use.
    The length of `DistanceFinal` is in the measurability of the head's log-weight and the coordinates of the pool, so a better `log-marginal` would help more than more metric.
 
-## Next step (agreed with the user, 2026-12-28): B25b, no fixed basis is good for every model
+## Next step: B28, the paper's Figure 1
 
-B25a is done (2026-12-29): `nearly-hidden-final` (`Stats.Pairs.NearlyStatements`, `Nearly`), `hidden-final` for a likelihood within ε per datum of a family, with the bound
-(N (H ζ + ε))² + κ_N. One hypothesis more than planned: w ≥ 0. `NearlyExample` meets its hypotheses with ε > 0; it does not show that its loss is not 0, or that ψ or the
-perturbation changes a posterior. Record in UAT.md.
+Just finished (2026-12-29): B25b in `src/` (`noBasis`, `UAT.Pairs.Basis`); B26, training at one size M ≥ m + 1 is enough where `trained-tuples` needs 2m (`UAT.Pairs.AnySizeExchange`, `AnySize`,
+`AnySizeExact`; `Stats.Pairs.AnySizeTests`, `AnySize`); and the statements `UAT.Pairs.SpreadStatements`, `FloorStatements`. Records in UAT.md, results in README.md and the guide.
 
-- *Statement*: for any k functions φ on [0, 1]ᵈ and g with (1 + g)ᵈ ≥ k + 2 there is a T, 1-Lipschitz in the sup norm, such that for the family exp(θ T x − A θ), θ ∈ {0, 1},
-  every head linear in the pool of φ (N a + ⟨w, Σ φ⟩, for any a and w) misses the log-odds by at least N t on some data set of size N, for every N ≥ 1; t = 1/(2g).
-  The embedder T, with one output, is exact.
-- *Done* means: that theorem in `src/`, and, in `stats/`, T as an instance of `connected-pairs-theorem` (its image contains a box, and the data are chain-connected).
-- *Read*: UAT.md, "B25b, by hand"; `connected-pairs-theorem` (`stats/Stats/Pairs/Theorem.agda`) and `UAT.Pairs.Connected`; the grid in `UAT.Pairs.HatNet`. Search `src/` and agda-reals first for a
-  nonzero solution of k + 1 homogeneous equations in k + 2 unknowns.
-- *Pitfalls*: that solution, and T(p) = ±t by the sign of c_p, need case splits on the order: see UAT.md §1 for how they are done over an abstract field. "At least N t at some p"
-  is an existence claim over finitely many points; settle its constructive form (∃, or ¬ all <) with the statement. T depends on φ, so this says nothing against a basis chosen
-  for a model.
+- *Statement*: `UAT.Pairs.FloorStatements` (UAT.md, "Why the paper's Figure 1 works"): the loss at size N is bounded by how well a linear function of the outputs explains the statistic in mean square,
+  with no growth in N, in the linear-Gaussian limit. The user wants the new proofs to reflect this case.
+- *Done* means `FitSplit`, `FitBest` and `HiddenFree` proved as stated, then `FloorConstant`, `HiddenShare`, `GapBound`. Finite algebra throughout, all in `src/`.
+- An agent was started on these on 2026-12-29.
+- *Pitfall*: the limit itself, that a smooth model behaves like the linear-Gaussian one at large N, is assumed and not among the statements.
+
+Left of B26: `SmallSizesFail` (M ≤ m can fail; sums determine the data only up to ¬¬ over an abstract field, enough as ≤ is stable), and `Steady` for networks (from `UAT.Pairs.Newton`) and for
+(x, x²), without which `trained-any` has no example with m > 1.
+Then B27, mean and variance over runs (`UAT.Pairs.SpreadStatements`; UAT.md, "Mean and variance over runs, by hand"): finite algebra, except `TiltKL`. `SpreadByMean` first.
+Then the rest of B25b, in `stats/`: T of `noBasis` as an instance of `connected-pairs-theorem`; needs that its image contains [−t, t] (intermediate values) and that the cube is chain-connected.
 
 ## After that
 
@@ -124,6 +126,7 @@ perturbation changes a posterior. Record in UAT.md.
   names `abstract` in a module over an abstract field (`UAT.Pairs.SmallArithmetic`), and prove conversions once for an abstract model
   (`Stats.Pairs.SmallExamplePair`).
 - An inequality in terms of a concrete model's values (`τ x`, `l x`) ran past 100 s; as an abstract lemma over variables it is quick (`bound-var` in `GaussTheoremExample`).
+- Two inequalities at signed values that are not written the same take minutes to compare. Wrap the bound in a record over the abstract field (`Closeness` in `UAT.Pairs.AnySize`): then only its arguments are compared.
 - A hang can be a type error: between integrals of signed values, a `trans (sym e)` in the wrong direction made Agda unfold for minutes and
   reported nothing. Stub the body, then add the parts back under `timeout 100`.
 - `where` definitions without a type signature inside an `abstract` block can exhaust the heap; Agda only warns

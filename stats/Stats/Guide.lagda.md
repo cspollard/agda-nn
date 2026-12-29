@@ -394,6 +394,7 @@ statement and its proof.
 |---|---|
 | An error of at most `η` on every pair gives a KL of at most `(2 N C η)²` at size `N`. | [`trained-pairs`](Stats.Pairs.TrainedPairs.html#trained-pairs) |
 | The same for training on sets of `2 m` or more data. | [`trained-tuples`](Stats.Pairs.TuplesTrained.html#trained-tuples) |
+| The same for sets of `m + 1` or more data, if small moves of the sum can be made one datum at a time. | [`trained-any`](Stats.Pairs.AnySize.html#trained-any) |
 | If the embedder is almost as good on pairs as the best one, it is almost as good at every size, up to constant factors. | [`near-optimal`](Stats.Pairs.TrainedOptimal.html#near-optimal) |
 | How the best possible error falls with the number of outputs, when the log-likelihood is Lipschitz in the parameters, or in the data. | [`grid-rates`](Stats.Pairs.Rates.html#grid-rates), [`histogram-rates`](Stats.Pairs.Rates.html#histogram-rates) |
 | The same when only networks are considered. | [`grid-net-rates`](Stats.Pairs.NetworkRates.html#grid-net-rates), [`hat-net-rates`](Stats.Pairs.NetworkRates.html#hat-net-rates) |
@@ -401,6 +402,7 @@ statement and its proof.
 | A small mean KL on pairs gives a small mean KL at size `N`, for heads linear in the pool. | [`loss-sizes`](Stats.Pairs.LossTheorem.html#loss-sizes) |
 | A small mean KL on pairs gives the bound of `trained-pairs`, for any head and finitely many parameters. | [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) |
 | The error at size `N` is what the embedder loses plus what the head loses, and the best head is the posterior given the pool. | [`split-law`](Stats.Pairs.Split.html#split-law), [`best-head`](Stats.Pairs.Split.html#best-head) |
+| No fixed set of `k` functions of a datum in `[0, 1]ᵈ` serves every model: for some 1-Lipschitz statistic, every head linear in their pool is off by at least a multiple of `N` on some data set of size `N`. | [`noBasis`](UAT.Pairs.Basis.html#noBasis) |
 | The whole chain, from the two training losses and the number of outputs to the error at size `N`. | [`grid-final`](Stats.Pairs.FinalRates.html#grid-final), [`grid-net-final`](Stats.Pairs.NetworkFinal.html#grid-net-final) |
 
 **Networks**
@@ -1032,6 +1034,13 @@ within `η` on every set of one size `M ≥ 2 m`
 joined to the box in at most `J` steps. The conclusions are those of `trained-pairs`, with
 `ε = 2 ((2k − 1) + J (4k − 1)) η / m`. Data beyond `2 m` do not improve this bound; a larger `m` can.
 
+[`trained-any`](Stats.Pairs.AnySize.html#trained-any) needs only `M ≥ m + 1`, with
+`ε = 2 J ((4k − 2) m + 1) η`, where `J` now counts steps between single data. It asks for more of the box
+([`Steady`](UAT.Pairs.AnySizeStatements.html#Steady)): a small move of the sum can be made by replacing one datum after
+the other, without leaving a larger box that the sums fill too. For `m = 1` this asks for nothing new. It has not been
+derived for networks yet. An exact head at one such size is exact at every size
+([`one-more-exact`](UAT.Pairs.AnySizeExact.html#one-more-exact)).
+
 [`parabola-trained`](Stats.Pairs.TuplesExample.html#parabola-trained) is the case `x ↦ (x , x²)` on `[ −2 , 2 ]`, from
 sets of 4 or more: it applies to every log-likelihood whose ratios are bounded in `x`. There is one `J`
 for all of them, but the proof does not give its value in digits.
@@ -1163,6 +1172,11 @@ if almost every run meets the hypotheses. No value of `K₁`, `K₂` or `v` is p
 * **Imperfect training with a nuisance, in general.** PAIRS shows `ψ` to neither head. `hidden-final` covers this for finitely many `θ` and a statistic that is
   strongly minimal; that a model is so is proved only for `HiddenExample`. The other bounds for imperfect training are for models with no nuisance, and
   nothing is proved for a nuisance that is profiled out.
+* **An example for `trained-any`** with `m > 1`: that small moves of the sum can be made one datum at a time is not derived for any
+  such embedder yet.
+* **Why the paper's Figure 1 works.** There the embedder has 128 outputs for data in the plane, so the theorems with a box say nothing about training on
+  pairs, and yet the error does not grow with `N`. Statements that explain it for a linear-Gaussian model are written down
+  ([`FloorStatements`](UAT.Pairs.FloorStatements.html)) but not proved.
 * **Training.** Nothing here says that a training procedure finds an embedder
   meeting these hypotheses.
 

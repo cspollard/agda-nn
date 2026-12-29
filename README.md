@@ -30,6 +30,8 @@ in Agda that they are universal approximators.
 | `every-posterior`, `pairs-to-sums` | `UAT.Pairs.Sizes` | Sufficiency on sets of size 2 gives it at every size, with no continuity of the statistic, if the image contains a box and the data are joined to it |
 | `box-stable`, `pairs-stable` | `UAT.Pairs.StableBox`, `UAT.Pairs.StableChain` | An approximate form: if sums of a function over pairs with equal pools agree within δ, the function is within (2d − 1) δ of an affine function of the d outputs, on a box they fill; if they only contain a box and the data are joined to it by chains of bounded length, the same with a larger constant. So the error at size N grows at most linearly in N |
 | `tuples-posterior`, `fold-box` | `UAT.Pairs.Tuples`, `UAT.Pairs.Fold` | If only the sums of m embeddings contain a box (and every m-tuple is joined to it), sufficiency at one size M ≥ 2m gives it at every size (`tuple-stable` in `UAT.Pairs.TuplesStable` is the approximate form); the sum map at m inputs has a box in its image if their Jacobians side by side have a right inverse |
+| `one-more-exact`, `one-more-stable` | `UAT.Pairs.AnySizeExact`, `UAT.Pairs.AnySize` | One size M ≥ m + 1 is already enough, exactly or approximately, if the section of the box is steady (`Steady`: a small move of the sum can be made one datum at a time without leaving a larger box that is filled too) and the data are joined by short steps |
+| `noBasis` | `UAT.Pairs.Basis` | No fixed k functions on [0, 1]ᵈ serve every model: some 1-Lipschitz T has sums that every affine function of their sums misses by a multiple of N, on some data set of each size N (needs that the order is decidable) |
 | `strict⇒box` | `UAT.Pairs.Newton` | A map that is strictly differentiable at a point, with a derivative that has a right inverse, sends every neighbourhood of the point onto a box, with a section (Newton's iteration; needs Cauchy completeness) |
 | `jacobian-affine`, `regular-affine`, `nonpoly-affine` | `UAT.Pairs.Network` | The image of a deep network contains a box, and sufficiency on sets of size 2 determines an affine statistic on the inputs sent into it. For general activations: if the Jacobian has a right inverse at one interior input; if σ′ vanishes nowhere and every weight matrix has a right inverse; or, for suitable biases, if σ is differentiable and no polynomial and the product of the weights has a right inverse |
 | `continuous-affine` | `UAT.Pairs.Network` | The same for a σ that is only continuous and not constant, for example ReLU, for suitable biases, if every weight matrix has a right inverse. Assumes a total order (excluded middle) for the exact intermediate value theorem |
@@ -171,7 +173,9 @@ d coordinates of the parameters or of the data (`Stats.Pairs.Rates`). Networks r
 rates too, with no bound on their width (`Stats.Pairs.NetworkRates`). If only the
 sums of m embeddings contain a box, the head must be within η on sets of one size
 M ≥ 2m, and the bound on the KL is divided by m² (`Stats.Pairs.TuplesTrained`,
-`trained-tuples`); `Stats.Pairs.TuplesExample` is the case x ↦ (x, x²).
+`trained-tuples`); `Stats.Pairs.TuplesExample` is the case x ↦ (x, x²). M ≥ m + 1 is
+enough if small moves of the sum can be made one datum at a time
+(`Stats.Pairs.AnySize`, `trained-any`).
 
 `Stats.Pairs.AverageKL` needs only an average over the simulations. A normalised
 surrogate, linear in the pool, whose log-likelihood has mean square error κ on

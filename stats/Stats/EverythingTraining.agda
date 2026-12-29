@@ -3,6 +3,9 @@
 -- The modules of the statistical library about approximation and training,
 -- for their pages (`make html`); the others are in Stats.Everything.
 module Stats.EverythingTraining where
+import Stats.Pairs.AnySize
+import Stats.Pairs.AnySizeStatements
+import Stats.Pairs.AnySizeTests
 import Stats.Pairs.Approximate
 import Stats.Pairs.AverageAE
 import Stats.Pairs.AverageData

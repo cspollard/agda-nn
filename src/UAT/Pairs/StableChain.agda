@@ -72,34 +72,33 @@ private
 
 open import Data.Real.Abstract.Solver.Ring CR
 
-private
-  ½ : A
-  ½ = 1/[1+ 1 ]
+½ : A
+½ = 1/[1+ 1 ]
 
-  2½ : (½ + ½) ≈ 1#
-  2½ = trans (solve 1 (λ t → t :+ t := (con (+ 1) :+ (con (+ 1) :+ con (+ 0))) :* t) refl ½)
-             (1/[1+]-inverse 1)
+2½ : (½ + ½) ≈ 1#
+2½ = trans (solve 1 (λ t → t :+ t := (con (+ 1) :+ (con (+ 1) :+ con (+ 0))) :* t) refl ½)
+           (1/[1+]-inverse 1)
 
-  halve : ∀ t → ((t + t) * ½) ≈ t
-  halve t = trans (solve 2 (λ t h → (t :+ t) :* h := t :* (h :+ h)) refl t ½)
-                  (trans (*-cong refl 2½) (*-identityʳ t))
+halve : ∀ t → ((t + t) * ½) ≈ t
+halve t = trans (solve 2 (λ t h → (t :+ t) :* h := t :* (h :+ h)) refl t ½)
+                (trans (*-cong refl 2½) (*-identityʳ t))
 
-  -- A point at most half a width from the midpoint of [ l , u ].
-  centred : ∀ {l u e} → e ≤ (u - l) → (- e) ≤ (u - l) → ((l + u) + e) * ½ ∈[ l , u ]
-  centred {l} {u} {e} e≤ -e≤ = mk∈
-    (≤-respˡ-≈ (halve l) (*-mono-≤-nonneg (0≤1/[1+] 1) (0≤-⇒≤
-      (≤-respʳ-≈ (solve 3 (λ l u e → (u :- l) :- (:- e) := ((l :+ u) :+ e) :- (l :+ l)) refl l u e) (≤⇒0≤- -e≤)))))
-    (≤-respʳ-≈ (halve u) (*-mono-≤-nonneg (0≤1/[1+] 1) (0≤-⇒≤
-      (≤-respʳ-≈ (solve 3 (λ l u e → (u :- l) :- e := (u :+ u) :- ((l :+ u) :+ e)) refl l u e) (≤⇒0≤- e≤)))))
+-- A point at most half a width from the midpoint of [ l , u ].
+centred : ∀ {l u e} → e ≤ (u - l) → (- e) ≤ (u - l) → ((l + u) + e) * ½ ∈[ l , u ]
+centred {l} {u} {e} e≤ -e≤ = mk∈
+  (≤-respˡ-≈ (halve l) (*-mono-≤-nonneg (0≤1/[1+] 1) (0≤-⇒≤
+    (≤-respʳ-≈ (solve 3 (λ l u e → (u :- l) :- (:- e) := ((l :+ u) :+ e) :- (l :+ l)) refl l u e) (≤⇒0≤- -e≤)))))
+  (≤-respʳ-≈ (halve u) (*-mono-≤-nonneg (0≤1/[1+] 1) (0≤-⇒≤
+    (≤-respʳ-≈ (solve 3 (λ l u e → (u :- l) :- e := (u :+ u) :- ((l :+ u) :+ e)) refl l u e) (≤⇒0≤- e≤)))))
 
-  -- Two points symmetric about the midpoint, at the distance y − x.
-  balance : ∀ x y s → (x + ((s + (y - x)) * ½)) ≈ (y + ((s + (x - y)) * ½))
-  balance x y s =
-    trans (solve 4 (λ x y s h → x :+ (s :+ (y :- x)) :* h := (x :+ (s :+ (x :- y)) :* h) :+ ((y :- x) :+ (y :- x)) :* h)
-                 refl x y s ½)
-    (trans (+-cong refl (halve (y - x)))
-           (solve 4 (λ x y s h → (x :+ (s :+ (x :- y)) :* h) :+ (y :- x) := y :+ (s :+ (x :- y)) :* h)
-                  refl x y s ½))
+-- Two points symmetric about the midpoint, at the distance y − x.
+balance : ∀ x y s → (x + ((s + (y - x)) * ½)) ≈ (y + ((s + (x - y)) * ½))
+balance x y s =
+  trans (solve 4 (λ x y s h → x :+ (s :+ (y :- x)) :* h := (x :+ (s :+ (x :- y)) :* h) :+ ((y :- x) :+ (y :- x)) :* h)
+               refl x y s ½)
+  (trans (+-cong refl (halve (y - x)))
+         (solve 4 (λ x y s h → (x :+ (s :+ (x :- y)) :* h) :+ (y :- x) := y :+ (s :+ (x :- y)) :* h)
+                refl x y s ½))
 
 module _ {e} {D : Set e} (d′ : ℕ) (tω : D → Point) (f : D → A)
          (l u : Point) (l<u : ∀ i → i <ℕ suc d′ → l i < u i) (fill : Filled d′ tω f l u)

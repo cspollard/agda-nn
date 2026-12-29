@@ -93,6 +93,10 @@ the names under "Used by" and "Proposals" are modules of agda-mlir
 | `near-zero` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | – | Near 0 f g ⇔ f and g differ by a constant |
 | `near-reindex` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | – | f ↦ f ∘ t is non-expansive |
 | `topical-near` | `Upstream.Field.Distance` | `Data.Real.Abstract.Field.Abs` | `UAT.Pairs.Metric`, `Stats.Pairs.Distance` | a map of functions, on a domain, that is monotone and commutes with adding a constant (the record `IsTopical`) does not expand `Near` |
+| `DecidesOrder` | `Upstream.Field.Kernel` | `Data.Real.Abstract.Field.Properties` | `UAT.Pairs.BasisStatements` | ∀ x y → x ≤ y ⊎ y < x, a hypothesis |
+| `search` | `Upstream.Field.Kernel` | `Data.Real.Abstract.Field.Properties` | `UAT.Pairs.BasisHat`, `UAT.Pairs.Basis` | below m, some index has P or every index has Q; only about ℕ |
+| `Solution` | `Upstream.Field.Kernel` | `Data.Real.Abstract.Field.Properties` | `UAT.Pairs.Basis` | m equations in m + 1 unknowns: a solution with a coordinate 1 |
+| `kernel` | `Upstream.Field.Kernel` | `Data.Real.Abstract.Field.Properties` | `UAT.Pairs.Basis` | DecidesOrder ⇒ every such system has a Solution, by elimination |
 
 ## Proposals
 

@@ -775,6 +775,11 @@ of ⟨η, t x⟩ − A plus a function c of the datum (`Close`). Training and th
   `truth` and `guess` themselves took 90 s, and written with them 0.2 s (`kl-at`). A bound of the parameters taken from another module, whose
   proof used its own private terms, took 150 s.
 
+**No fixed basis is good for every model (2026-12-29)** (`UAT.Pairs.BasisStatements`, `Basis`, `BasisHat`; the linear system in `Upstream.Field.Kernel`): step B25b,
+the part in `src/`. `noBasis`: for any k functions φ on [0, 1]ᵈ and (1 + g)ᵈ ≥ k + 2 there is a T, 1-Lipschitz in the sup norm, such that every b + ⟨w, Σ φ⟩ misses Σ T
+by at least N t on some data set of size N in the cube, t = 1/(2g), for every N. T takes the values t and −t. One hypothesis more than planned: the order is decidable
+(`DecidesOrder`), which `stats/` has from excluded middle. *Not done*: the instance in `stats/`, for which the image of T has to contain [−t, t].
+
 **Errors as a distance (2026-12-29)** (`Upstream.Field.Distance`; statements `UAT.Pairs.MetricStatements`, `Stats.Pairs.MetricStatements`; proofs `UAT.Pairs.Metric`,
 `Stats.Pairs.Distance`; use `Stats.Pairs.DistanceFinal`). Asked for by the user, to give the estimates identities and composition.
 - *The layer*. `Near d f g`: f is within d of g + s for some constant s. It is a distance (`near-distance`), stated as a relation because a supremum need not exist.
@@ -959,7 +964,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23, B24 and B25a are done. B25b is next.
+   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23, B24, B25a and the `src/` part of B25b are done. Of B26, M ≥ m + 1 is proved, for posteriors too; `SmallSizesFail`, B27 and B28 have statements only.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -1248,7 +1253,81 @@ Such a head is not continuous. That a law of tω with a density would do in plac
    Then a prior that sees every θ needs care, as Θ is not finite: it stays a hypothesis at first.
 5. Then one law, to show that the hypotheses on ρ can be met with τ unbounded: an exponential law, which qbs has (`Continuous/ExpFamilyRate`).
 
-**Models that are only nearly exponential families** (B25; agreed with the user on 2026-12-28, after B24 and before B15; B25a is proved, the rest is not).
+**Every training size, by hand** (B26; asked for by the user on 2026-12-29). M ≥ m + 1 is proved, in `src/`: `one-more-stable` and `one-more-every-size` (`UAT.Pairs.AnySize`),
+`one-more-exact` (`UAT.Pairs.AnySizeExact`), as stated in `UAT.Pairs.AnySizeStatements`; for posteriors, `approximate-any` and `trained-any` (`Stats.Pairs.AnySize`, `AnySizeTests`). *Not proved*: `SmallSizesFail`, and `Steady` for any embedder with m > 1. Let m be a number of embeddings whose sums fill a box; for smooth embedders m ≥ k/d.
+
+| Training size | What holds |
+|---|---|
+| M ≤ m | Can fail completely (`SmallSizesFail`) |
+| M ≥ m + 1 | Proved (`one-more-exact`, `one-more-stable`, `trained-any`): enough, if the section of the box is steady; ε = J ((4k − 2) m + 1) δ per datum |
+| M ≥ 2m | Proved (`trained-tuples`), with ε = ((2k − 1) + J (4k − 1)) δ / m and J for tuples, no steadiness |
+
+*M ≥ m + 1.* Pad with copies of x₀ to M = m + 1. Let S z be the sum of f over the m data of the section at z.
+1. If z + φ x = z′ + φ y then S z + f x and S z′ + f y are within δ.
+2. Let the section at z be (xᵢ) and at z′ be (x′ᵢ). Start at c and exchange xᵢ for x′ᵢ, one i at a time: by 1, S (c + z′ − z) − S c is within m δ of S z′ − S z.
+   All sums on the way must stay in the outer box: that is `Steady`. A continuous section has it for a small inner box; for m = 1 there is nothing between.
+3. So S has defect m δ on pairs of points of the inner box, and `BoxStable` makes it affine there within (2k − 1) m δ, with slope w.
+4. A step of a chain has φ x′ − φ x = z′ − z for two points of the inner box, so f x′ − f x is within δ of S z′ − S z, and so within (1 + (4k − 2) m) δ of ⟨w, φ x′ − φ x⟩.
+   Add J of them from x₀.
+
+In Agda the data for `BoxStable` are the points themselves, with the embedder that clamps each coordinate to the inner box.
+For δ = 0 no bound on S is needed, nor that the field is Archimedean: by 3, 2ᵏ values of S sum to 2ᵏ times S at the mean, so the sum of S over any n points of the box depends only on n and their sum
+(pad to 2ᵏ points with the lower corner). Each f x is f x₀ plus differences of S along its chain.
+
+*M ≤ m.* For φ x = (x, …, xᵐ) the power sums of at most m data give the data up to order, so every f has defect 0. For f x = x^{m+1} this ends at m + 1:
+the sets {1, 5, 6} and {2, 3, 7} have equal Σ x and Σ x², but Σ x³ is 342 and 378. For general m such sets are the roots of a polynomial of degree m + 1 with only real, simple
+roots, before and after a small change of its last coefficient.
+
+**Mean and variance over runs, by hand** (B27; asked for by the user on 2026-12-29). Statements drafted and type-checked, *not proved*: `UAT.Pairs.SpreadStatements`.
+Let a run end with a head whose p parameters are off by Δ, and let H_N be the mean over data sets of size N of the posterior covariance of the head's derivatives of log q.
+1. The mean KL divergence at size N is Q = ½ ⟨Δ, H_N Δ⟩ up to a factor e^{± c}, if the head's log-weight is off by at most c between any two θ (`TiltKL`: KL is the integral of
+   (1 − t) Var_t over the tilts between the two posteriors).
+2. If Δ has the first four moments of a normal law with mean μ and covariance C (`QuadraticMean`, `QuadraticVariance`):
+   E Q = ½ ⟨μ, H μ⟩ + ½ tr(H C), and Var Q = ½ tr(H C H C) + ⟨H μ, C H μ⟩.
+3. For every μ, H ≥ 0 and C this gives Var Q ≤ 2 (E Q)²: the standard deviation is at most √2 times the mean (`SpreadByMean`; Cauchy–Schwarz for H).
+4. A head that contains the true posterior, trained to the optimum on S simulated sets of size M, has μ ≈ 0 and C ≈ H_M⁻¹ / S for large S, as H_M is the Fisher information of
+   one set. With R = H_N H_M⁻¹ (`AfterTraining`): **E KL ≈ tr R / (2S) and Var KL ≈ tr R² / (2S²)**. At M = N, tr R = p.
+5. For a new head at size N on a frozen embedder, loss = floor + excess (`split-law`), so the means add and Var = Var floor + Var excess + 2 Cov (`SplitSpread`). For small Δ the floor is
+   again such a form, with the Schur complement of the head's block in H_N in place of H_N.
+
+*Example*: θ ~ N(0, 1), x ~ N(θ, 1), the head θ u Σx − c M θ²/2 with u and c trained. A simulation with the exact KL (100 000 runs for each of 16 settings:
+N = 20 and 100, M from 1 to 20) agrees with 4: mean and standard deviation within 1.5 % of the formula for S ≥ 1000, and within 3 % and 7 % at S = 200. For N = 100:
+
+| M | 1 | 2 | 4 | 10 | 20 | 50 | 100 |
+|---|---|---|---|---|---|---|---|
+| tr R: mean × 2S, for S sets | 296 | 99 | 38 | 12.8 | 6.4 | 3.0 | 2 |
+| M tr R: mean × 2 S M, for S M data in all | 296 | 199 | 151 | 128 | 128 | 152 | 200 |
+| standard deviation / mean | 1.41 | 1.40 | 1.38 | 1.31 | 1.21 | 1.06 | 1.00 |
+
+So for a fixed number of simulated *sets* larger M is better, and for a fixed number of simulated *data* M hardly matters here beyond the smallest.
+What is assumed and not derived: the normal moments and the covariance in 4, for any training method; early stopping or a poor optimum gives another μ and C, for which 2 and 3 still hold.
+If only the initial weights vary and the simulated data are fixed, the error common to all runs is in μ. If the head cannot represent the posterior, μ includes that error too, and it depends on M.
+
+**Why the paper's Figure 1 works** (B28; the user's question of 2026-12-29). Statements drafted and type-checked, *not proved*:
+`UAT.Pairs.FloorStatements`. The rest is by hand and numerical. The figure: x | θ, ψ ~ N(θ, ψ) in the plane, θ the target, the
+covariance ψ hidden, 128 outputs, trained on sets of up to 2 and then with a new head at each N up to 10⁵.
+- *No box theorem explains it.* With k = 128 and d = 2, sums of m embeddings fill a box only for m ≥ 64, so B26 starts at M = 65 and `trained-tuples` at 128. With so many outputs a generic pool of two data gives the
+  data up to order, so the loss on pairs does not single out a good embedder. The paper's assumption (A3), an image with interior, fails too for a smooth embedder.
+- *Exact sufficiency is not needed.* As N grows, the pool is an average, and normal in the limit. The information on the parameters that it keeps is Cov(T, φ) Cov(φ)⁻¹ Cov(φ, T), against Cov(T) in the
+  data (T the statistic, φ the embedder, covariances under the model): the part of T that a *linear* function of φ explains. So for smooth models one expects, by the usual asymptotics,
+  floor → −½ log det of that share, a *constant* in N, 0 if T is affine in φ. The bound (N ε)² grows because it is for the worst data set.
+- *With the mean as target and the covariance hidden*, it is enough that x is affine in φ and that the pool determines ψ in the limit: the scores of mean and covariance are uncorrelated for a normal law. The other three
+  coordinates of T matter only through ψ, so the floor goes to 0 even if they are not affine in φ.
+- *Numbers.* One layer of random tanh features, *untrained*, at one θ and ψ like the paper's: the share of x₁ explained linearly is, in the median of 5 draws, 0.83 with 5 outputs, 0.9988 with 16 and 0.99999 with 40;
+  the last two lose 6 · 10⁻⁴ and under 10⁻⁵ nats. For x₁² it is 0.96 and 0.999. So with 128 outputs the figure may say little about training on pairs. A test: the same figure for an untrained embedder, and
+  for M = 1.
+- *The counterexample `PairsFail` is mild in this sense.* For normal data with both parameters unknown, (x, eˣ) keeps the share (σ⁴/2) / (e^{σ²} − 1 − σ²) for the variance: the expected loss tends to 0.04 nats
+  at σ = 0.5, 0.18 at σ = 1 and 0.91 at σ = 2, for all large N.
+- *The statements*, for the linear-Gaussian limit, with any number of outputs and at every N. Let ρ be the largest share of a score's mean square that is not linear in φ. The posterior variance from the pool is
+  at most 1/(1 − ρ) times that from the data (`FloorConstant`), so the mean KL divergence for one coordinate of θ is at most −½ log(1 − ρ) (`MeanKL`, `GapBound`). With a hidden ψ whose scores are uncorrelated with
+  those of θ, a share ρ for θ and any ρ′ < 1 for ψ give 1 − ρ/(1 − ρ′) in place of 1 − ρ (`HiddenShare`); for ρ = 0 nothing is lost (`HiddenFree`): the case of the figure.
+- *Proof, by hand.* The variance is v = sup 2⟨c, x⟩ − Q x y, so it falls as Q grows. The fit has energy at least 1 − ρ times that of the score (Pythagoras), so Q_pool ≥ (1 − ρ) Q_full. For `HiddenShare`, the cross term of the
+  fits is minus that of the residuals, at most √(ρ ρ′) by Cauchy–Schwarz; complete the square in y.
+- *Checks.* 20 000 random models: no violation, and `HiddenShare` can be nearly an equality. For a model that is not Gaussian, the limit was tested exactly: x in {0, 1, 2}, density ∝ exp(θ T x) with T = (0, 1, 4)/2, θ uniform on 41 points
+  of [−1, 1], and φ = (0, 1, 3), which is exact on pairs and not on triples. The loss is 0 for N ≤ 2, 0.0007 at 3, 0.0027 at 10, 0.0039 at 80 and 0.0041 at 160; extrapolated in 1/√N it tends to 0.0047, against 0.0048 from the formula.
+- *Not covered*: the limit itself (a quantitative Bernstein–von Mises theorem), a head that is not the best one, and why training keeps the statistic near the span (B21). Training on pairs does not enter these statements.
+
+**Models that are only nearly exponential families** (B25; agreed with the user on 2026-12-28, after B24 and before B15; B25a is proved, and B25b in `src/`; the rest is not).
 The question: how well does PAIRS do on a generic likelihood, compared with a histogram or a Barron–Sheu basis? Known without a nuisance: if
 log p(x given θ) is within ε of a(θ) + b(x) + ⟨w(θ), T x⟩ for some T with k outputs, the best posterior from T has KL ≤ (N ε)², and a trained embedder
 nearly that (`near-optimal`, `joined-final`). Missing: the same with a hidden nuisance, a lower bound for fixed bases, and the right growth with N.
@@ -1256,7 +1335,7 @@ nearly that (`near-optimal`, `joined-final`). Missing: the same with a hidden nu
 | Step | Statement | Route |
 |---|---|---|
 | B25a, done for finitely many θ (`nearly-hidden-final`; record above) | *A nearly exponential family with a hidden nuisance.* `hidden-final` for a likelihood within ε per datum, at every (θ, ψ), of the family, up to a function of x. With strong minimality of the family at 2e + 4Mε in place of 2e, E KL(p ‖ q) ≤ (N (H ζ + ε))² + κ_N, with ζ = C_J w / m | below; `set-loss` and `head-near` can be used as they are, as they hold for any ℓ; `near-final` asks that ℓ is the family's marginal, so it needs a version with an error Nε |
-| B25b | *No fixed basis is good for every model.* For any k functions φ on [0, 1]ᵈ there is a T, 1-Lipschitz, such that for the family exp(θ T x − A θ), θ ∈ {0, 1}, every head linear in the pool of φ is wrong in the log-odds by at least N t on some data set of size N, for every N; t = 1/(2g), where (1 + g)ᵈ ≥ k + 2, so t is of order k^{−1/d}. The embedder T, with one output, is exact, and `connected-pairs-theorem` applies to it | below; linear algebra on k + 2 points, in `src/` |
+| B25b, done in `src/` (`noBasis`); the instance in `stats/` is not | *No fixed basis is good for every model.* For any k functions φ on [0, 1]ᵈ there is a T, 1-Lipschitz, such that for the family exp(θ T x − A θ), θ ∈ {0, 1}, every head linear in the pool of φ is wrong in the log-odds by at least N t on some data set of size N, for every N; t = 1/(2g), where (1 + g)ᵈ ≥ k + 2, so t is of order k^{−1/d}. The embedder T, with one output, is exact, and `connected-pairs-theorem` applies to it | below; linear algebra on k + 2 points, in `src/` |
 | B25c | *Growth with N.* (i) Histograms on average: E KL ≤ N ε², not (N ε)² (item 97 of qbs's `plans/ExpFam.md`). (ii) An example in which the best head loses a bounded amount for all N | (i) the chain rule for KL, or `average-bound`; (ii) below |
 | Possible, after B25b | *The bound at size N for a profiled nuisance*, from `sup-topical`: which posterior a head trained on θ only is compared with is to be settled first, as in B17 | `Upstream.Field.Distance`, `Stats.Pairs.Distance` |
 
@@ -1369,7 +1448,7 @@ joins B11a to the training loss, and B9, B12 and B13 for finitely many parameter
 B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence. B24, Theorem 1 in the paper's form, comes before B15:
-B24 is done. B25, models that are only nearly exponential families, comes next, before B15; B25a is done.
+B24 is done. B25, models that are only nearly exponential families, comes next, before B15; B25a is done, and B25b in `src/`.
 
 **B11a, by hand.** Let p_θ be the density of a datum, π the prior, and
 q_θ(x) = p_θ(x) e^{−r_θ(x)} = exp(a(θ) + b(x) + ⟨w(θ), T x⟩) a normalised surrogate: r is
