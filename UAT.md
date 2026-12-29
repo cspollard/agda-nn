@@ -964,7 +964,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23, B24, B25a and the `src/` part of B25b are done. Of B26, M ≥ m + 1 is proved, for posteriors too; `SmallSizesFail`, B27 and B28 have statements only.
+   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23, B24, B25a and the `src/` part of B25b are done. Of B26, M ≥ m + 1 is proved, for posteriors too; `SmallSizesFail` and B27 have statements only. B28 is proved for the linear-Gaussian limit.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -1303,8 +1303,8 @@ So for a fixed number of simulated *sets* larger M is better, and for a fixed nu
 What is assumed and not derived: the normal moments and the covariance in 4, for any training method; early stopping or a poor optimum gives another μ and C, for which 2 and 3 still hold.
 If only the initial weights vary and the simulated data are fixed, the error common to all runs is in μ. If the head cannot represent the posterior, μ includes that error too, and it depends on M.
 
-**Why the paper's Figure 1 works** (B28; the user's question of 2026-12-29). Statements drafted and type-checked, *not proved*:
-`UAT.Pairs.FloorStatements`. The rest is by hand and numerical. The figure: x | θ, ψ ~ N(θ, ψ) in the plane, θ the target, the
+**Why the paper's Figure 1 works** (B28; the user's question of 2026-12-29). The statements for the linear-Gaussian limit, `UAT.Pairs.FloorStatements`, are all proved (2026-12-29): `fit-split`, `fit-best`
+(`UAT.Pairs.Floor`), `floor-constant`, `hidden-free`, `hidden-share` (`FloorVariance`), `mean-kl`, `gap-bound` (`FloorGap`). The rest is by hand and numerical. The figure: x | θ, ψ ~ N(θ, ψ) in the plane, θ the target, the
 covariance ψ hidden, 128 outputs, trained on sets of up to 2 and then with a new head at each N up to 10⁵.
 - *No box theorem explains it.* With k = 128 and d = 2, sums of m embeddings fill a box only for m ≥ 64, so B26 starts at M = 65 and `trained-tuples` at 128. With so many outputs a generic pool of two data gives the
   data up to order, so the loss on pairs does not single out a good embedder. The paper's assumption (A3), an image with interior, fails too for a smooth embedder.
@@ -1323,6 +1323,8 @@ covariance ψ hidden, 128 outputs, trained on sets of up to 2 and then with a ne
   those of θ, a share ρ for θ and any ρ′ < 1 for ψ give 1 − ρ/(1 − ρ′) in place of 1 − ρ (`HiddenShare`); for ρ = 0 nothing is lost (`HiddenFree`): the case of the figure.
 - *Proof, by hand.* The variance is v = sup 2⟨c, x⟩ − Q x y, so it falls as Q grows. The fit has energy at least 1 − ρ times that of the score (Pythagoras), so Q_pool ≥ (1 − ρ) Q_full. For `HiddenShare`, the cross term of the
   fits is minus that of the residuals, at most √(ρ ρ′) by Cauchy–Schwarz; complete the square in y.
+  In Agda the order is not decided, so `hidden-share` uses that variances are not negative in place of the sign of 1 − ρ′ − ρ, and neither square roots nor a division by ρ′. The symmetry of the priors is not used.
+  `gap-bound` needs exp > 0; the first draft left that out and was false (exp = −1).
 - *Checks.* 20 000 random models: no violation, and `HiddenShare` can be nearly an equality. For a model that is not Gaussian, the limit was tested exactly: x in {0, 1, 2}, density ∝ exp(θ T x) with T = (0, 1, 4)/2, θ uniform on 41 points
   of [−1, 1], and φ = (0, 1, 3), which is exact on pairs and not on triples. The loss is 0 for N ≤ 2, 0.0007 at 3, 0.0027 at 10, 0.0039 at 80 and 0.0041 at 160; extrapolated in 1/√N it tends to 0.0047, against 0.0048 from the formula.
 - *Not covered*: the limit itself (a quantitative Bernstein–von Mises theorem), a head that is not the best one, and why training keeps the statistic near the span (B21). Training on pairs does not enter these statements.

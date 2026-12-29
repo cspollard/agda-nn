@@ -6,14 +6,14 @@ Last written 2026-12-29.
 ## Where things stand
 
 - `main` pins agda-reals 89ab261 and qbs c238297. `lit/` is the user's: leave it alone.
-- Of the plan "Approximation quality under PAIRS training" (UAT.md), steps B1–B14, B18–B20, B22–B24, B25a, the `src/` part of B25b and B26 for M ≥ m + 1 are done but for B11c and B20e, some for finitely many θ only.
+- Of the plan "Approximation quality under PAIRS training" (UAT.md), steps B1–B14, B18–B20, B22–B24, B25a, the `src/` part of B25b, B26 for M ≥ m + 1 and B28 are done but for B11c and B20e, some for finitely many θ only.
   UAT.md has the record of each, README.md and the guide the results. Of 2026-12-28, beside B24 (below):
   - B23, Theorem 1 from almost every pair with a nuisance (`Stats.Pairs.AlmostMarginal*`);
   - B22, one bound at size N with a nuisance that training does not observe (`Stats.Pairs.Hidden*`; counterexample `UAT.Pairs.HiddenFail`);
   - B14, both bounds at size N for random training (`Stats.Pairs.Random*`: `joined-high-probability`, `joined-mean`, `hidden-high-probability`, `hidden-mean`).
 - `make check` and `make check-stats` skip every unchanged module, roots included, and list those over 60 s (`test/check_each_test.py` tests that).
   `make html` and `make profile` are not pre-commit checks (the user, 2026-12-28).
-- The guide (`stats/Stats/Guide.lagda.md`): a short prelude, six headlines in words, then one section for each with the assumptions, the proof idea and the Agda (2026-12-29). A new main result gets a line in its headline, text in that section and a row in "All results at a glance".
+- The guide (`stats/Stats/Guide.lagda.md`): a short prelude, seven headlines in words, then one section for each with the assumptions, the proof idea and the Agda (2026-12-29). A new main result gets a line in its headline, text in that section and a row in "All results at a glance".
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -58,20 +58,19 @@ In B25a the example took 83 % of the tokens. Loading imports takes 16–21 s of 
 4. Not agreed: a record for the model in place of `η A-stat finη finA ρ α t`; a kit for examples with two values of θ and of ψ; models as kernels, by qbs's monad (`QBS.CommMonad`), which `stats/` does not use.
    The length of `DistanceFinal` is in the measurability of the head's log-weight and the coordinates of the pool, so a better `log-marginal` would help more than more metric.
 
-## Next step: B28, the paper's Figure 1
+## Next step: B27, mean and variance over runs
 
-Just finished (2026-12-29): B25b in `src/` (`noBasis`, `UAT.Pairs.Basis`); B26, training at one size M ≥ m + 1 is enough where `trained-tuples` needs 2m (`UAT.Pairs.AnySizeExchange`, `AnySize`,
-`AnySizeExact`; `Stats.Pairs.AnySizeTests`, `AnySize`); and the statements `UAT.Pairs.SpreadStatements`, `FloorStatements`. Records in UAT.md, results in README.md and the guide.
+Just finished (2026-12-29): B28, the paper's Figure 1 for a linear-Gaussian model (`UAT.Pairs.Floor`, `FloorVariance`, `FloorGap`: all of `FloorStatements`); before it B26 for M ≥ m + 1 and B25b in `src/`.
+Records in UAT.md, results in README.md and the guide (headline 5).
 
-- *Statement*: `UAT.Pairs.FloorStatements` (UAT.md, "Why the paper's Figure 1 works"): the loss at size N is bounded by how well a linear function of the outputs explains the statistic in mean square,
-  with no growth in N, in the linear-Gaussian limit. The user wants the new proofs to reflect this case.
-- *Done* means `FitSplit`, `FitBest` and `HiddenFree` proved as stated, then `FloorConstant`, `HiddenShare`, `GapBound`. Finite algebra throughout, all in `src/`.
-- An agent was started on these on 2026-12-29.
-- *Pitfall*: the limit itself, that a smooth model behaves like the linear-Gaussian one at large N, is assumed and not among the statements.
+- *Statement*: `UAT.Pairs.SpreadStatements` (UAT.md, "Mean and variance over runs, by hand"): the mean and variance over training runs of the KL at size N, as functions of the training size M; asked for by the user.
+- *Done* means `QuadraticMean`, `QuadraticVariance`, `SpreadByMean`, `AfterTraining` and `SplitSpread` proved as stated: finite algebra, in `src/`. Then `NearQuadratic`; `TiltKL` last, as it needs integrals over tilts.
+- *Read*: `UAT.Pairs.Floor`, which has the lemmas on means and finite sums (`mean-+`, `mean-*ˡ`, `total-…`, `energy-comb`).
+- *Pitfalls*: read each statement for a missing hypothesis first (`GapBound` was false as drafted). State ring steps as lemmas over plain variables: written with sums in them, one exhausted the heap.
 
+Left of B28: the limit itself (Bernstein–von Mises with an error bound; large), and several coordinates of θ at once.
 Left of B26: `SmallSizesFail` (M ≤ m can fail; sums determine the data only up to ¬¬ over an abstract field, enough as ≤ is stable), and `Steady` for networks (from `UAT.Pairs.Newton`) and for
 (x, x²), without which `trained-any` has no example with m > 1.
-Then B27, mean and variance over runs (`UAT.Pairs.SpreadStatements`; UAT.md, "Mean and variance over runs, by hand"): finite algebra, except `TiltKL`. `SpreadByMean` first.
 Then the rest of B25b, in `stats/`: T of `noBasis` as an instance of `connected-pairs-theorem`; needs that its image contains [−t, t] (intermediate values) and that the cube is chain-connected.
 
 ## After that

@@ -97,7 +97,10 @@ import UAT.Pairs.Embedder
 import UAT.Pairs.FinalAlgebra
 import UAT.Pairs.FinalArithmetic
 import UAT.Pairs.FinalStatements
+import UAT.Pairs.Floor
+import UAT.Pairs.FloorGap
 import UAT.Pairs.FloorStatements
+import UAT.Pairs.FloorVariance
 import UAT.Pairs.Fold
 import UAT.Pairs.GaussCornerArithmetic
 import UAT.Pairs.HatNet

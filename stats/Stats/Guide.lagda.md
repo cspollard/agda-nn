@@ -99,22 +99,32 @@ the same form, if `t⋆` is minimal in a stronger sense. For random training bot
 [`hidden-final`](Stats.Pairs.Hidden.html#hidden-final), [`joined-mean`](Stats.Pairs.RandomJoined.html#joined-mean),
 [`hidden-mean`](Stats.Pairs.RandomHiddenFinal.html#hidden-mean).
 
-### 5. Networks meet the conditions on the embedder
+### 5. The error need not grow with N: the paper's Figure 1
+
+> In a linear-Gaussian model, let `ρ` be the largest share of the statistic's variance that a linear function of the outputs fails to explain. Then at every size `N` the best head's mean KL
+> divergence for one coordinate of `θ` is at most −½ log(1 − ρ).
+
+*Holds for* any number of outputs, with no box, and also with a hidden nuisance `ψ` whose scores are uncorrelated with those of `θ`, as for the mean and covariance of a normal law. Then an embedder that has the
+statistic for `θ` exactly loses nothing, however badly it describes `ψ`. That a smooth model behaves like a linear-Gaussian one at large `N` is *not* proved.
+
+→ [Details](#headline-5-an-error-that-does-not-grow-with-n). Agda: [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-share`](UAT.Pairs.FloorVariance.html#hidden-share), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free).
+
+### 6. Networks meet the conditions on the embedder
 
 > For data in a box of inputs, the embeddings of a deep network contain a box and the data are connected, if its Jacobian has a right inverse at one input. And for each `N`,
 > large enough networks are as close to sufficient as one likes.
 
 *Holds for* smooth activations; there are versions for ReLU and other continuous ones, for suitable biases.
 
-→ [Details](#headline-5-networks). Agda: [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs),
+→ [Details](#headline-6-networks). Agda: [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs),
 [`network-posteriors`](Stats.Pairs.Universal.html#network-posteriors).
 
-### 6. The conditions matter
+### 7. The conditions matter
 
 > Without a box, an embedder can be sufficient on pairs and at no larger size. With a head that is only measurable, the paper's Theorem 1 fails. With a hidden nuisance, an
 > embedder can be right on sets of 1 and 2 and wrong on 3.
 
-→ [Details](#headline-6-what-cannot-be-dropped). Agda: [`not-sufficient`](Stats.Pairs.PairsFail.html#not-sufficient),
+→ [Details](#headline-7-what-cannot-be-dropped). Agda: [`not-sufficient`](Stats.Pairs.PairsFail.html#not-sufficient),
 [`continuity-needed`](Stats.Pairs.MeasurableFail.html#continuity-needed), [`HiddenFail`](UAT.Pairs.HiddenFail.html).
 
 **Where to go next.** [What is not proved](#what-is-not-proved) lists the gaps, [Checking this on a simulator](#checking-this-on-a-simulator) what you can test on your own embedder, and
@@ -480,7 +490,7 @@ exponential law, and `e^{−2b} = τ`, as in the Gaussian density up to a consta
 
 The two rows in bold ask for more than the paper states, and most others ask for less. So neither theorem contains the other.
 The paper too goes from almost every data set to every one by continuity. Here the continuity that this step uses is assumed
-openly. It cannot be left out: see [headline 6](#headline-6-what-cannot-be-dropped).
+openly. It cannot be left out: see [headline 7](#headline-7-what-cannot-be-dropped).
 
 ```agda
 open import Stats.Pairs.TheoremOneStatements lem₁
@@ -874,7 +884,44 @@ except for runs of probability `v`. Then the bound for the whole chain, with `τ
 [`joined-mean`](Stats.Pairs.RandomJoined.html#joined-mean) and [`hidden-mean`](Stats.Pairs.RandomHiddenFinal.html#hidden-mean) bound the mean over runs,
 if almost every run meets the hypotheses. No value of `K₁`, `K₂` or `v` is proved for any training method.
 
-## Headline 5: networks
+## Headline 5: an error that does not grow with N
+
+In the paper's Figure 1 the data are normal in the plane, `θ` is their mean, and their covariance is the hidden nuisance. The embedder has 128 outputs and is trained on sets of at most 2. A new head at each `N` then does well
+up to `N = 10⁵`. The theorems of headlines 1 to 4 do not explain this. With 128 outputs and two data dimensions one needs `m ≥ 64` for a box, and the bounds of headlines 3 and 4 grow like `N²`, as
+they allow for the worst data set.
+
+### The model
+
+The theorems here are about a **linear-Gaussian** model ([`Model`](UAT.Pairs.FloorStatements.html#Model)), the form that a smooth model is expected to take at large `N`. A datum has scores `T` for `θ` and `U` for `ψ`: how its log-likelihood
+changes with each parameter. The posterior is normal, and its precision is that of the prior plus `N` times the covariance of the scores. From the pool one sees only the part of each score that is linear in the outputs `φ`: the
+least-squares fit ([`Fitted`](UAT.Pairs.FloorStatements.html#Fitted)). It is the best one ([`fit-best`](UAT.Pairs.Floor.html#fit-best)), and the variance of a score is that of its fit plus that of the rest
+([`fit-split`](UAT.Pairs.Floor.html#fit-split)). The outputs may be dependent, and there may be any number of them.
+
+### What is proved
+
+Take one coordinate `⟨c , θ⟩` with posterior variance `v` from the data and `u` from the pool. At **every** `N`:
+
+| Assumption | Conclusion | Theorem |
+|------|------|---|
+| In every direction of `(θ , ψ)`, at most a share `ρ < 1` of the score's variance is not linear in `φ`. | `(1 − ρ) u ≤ v ≤ u` | [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant) |
+| The scores of `θ` and `ψ` are uncorrelated. The share is at most `ρ` for `θ`, and at most `ρ′ < 1` for `ψ`. | `(1 − ρ / (1 − ρ′)) u ≤ v ≤ u` | [`hidden-share`](UAT.Pairs.FloorVariance.html#hidden-share) |
+| The scores are uncorrelated, and those of `θ` are linear in `φ`. | `v = u`, whatever happens to `ψ` | [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free) |
+
+The mean KL divergence from the posterior given the data to that given the pool is `½ log (u / v)` ([`mean-kl`](UAT.Pairs.FloorGap.html#mean-kl)). So it is at most `−½ log (1 − ρ)` in the first case
+([`gap-bound`](UAT.Pairs.FloorGap.html#gap-bound)), and `ρ / (1 − ρ′)` replaces `ρ` in the second. In the third it is 0.
+
+**How this explains the figure.** For a normal law the scores of the mean and the covariance are uncorrelated, and the score of the mean is linear in `x`. So it is enough that `x` is a linear function of the 128
+outputs; or nearly one, if `ρ` is small beside `1 − ρ′`, that is, if the outputs also describe `ψ` a little.
+
+**Why it is true.** By Pythagoras the fit keeps at least a share `1 − ρ` of the variance of each score, so the pool gives at least `1 − ρ` of the precision that the data give. The factor is the same at every `N`.
+
+**What it does not say.**
+
+* That a smooth model is close to this one at large `N`. This is the Bernstein–von Mises theorem, with an error bound; it is assumed.
+* Why training on pairs finds an embedder with a small `ρ`. Training does not enter. Numerically, 40 *untrained* random features already have a tiny `ρ` for `x`, so the figure alone may say little about training.
+* Anything about several coordinates of `θ` at once, or about a head that is not the best one. By [`split-law`](Stats.Pairs.Split.html#split-law) the head's own loss is added.
+
+## Headline 6: networks
 
 Here the data are the inputs in a box `[ a , b ]`, the embedder is a deep
 network, and the conclusion is
@@ -923,7 +970,7 @@ the pooled outputs of `N` data is within KL `2 N H / (n+1)` of the true one,
 in both directions. The prior must give a positive finite evidence. The
 bound grows with `N`.
 
-## Headline 6: what cannot be dropped
+## Headline 7: what cannot be dropped
 
 ### The box
 
@@ -1235,6 +1282,7 @@ statement and its proof.
 | A small mean KL on pairs gives a small mean KL at size `N`, for heads linear in the pool. | [`loss-sizes`](Stats.Pairs.LossTheorem.html#loss-sizes) |
 | A small mean KL on pairs gives the bound of `trained-pairs`, for any head and finitely many parameters. | [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) |
 | The error at size `N` is what the embedder loses plus what the head loses, and the best head is the posterior given the pool. | [`split-law`](Stats.Pairs.Split.html#split-law), [`best-head`](Stats.Pairs.Split.html#best-head) |
+| In a linear-Gaussian model the best head's error does not grow with `N`: it is set by the share of the statistic that is not linear in the outputs. A hidden nuisance costs nothing if the statistic for `θ` is linear in them. | [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free) |
 | No fixed set of `k` functions of a datum in `[0, 1]ᵈ` serves every model: for some 1-Lipschitz statistic, every head linear in their pool is off by at least a multiple of `N` on some data set of size `N`. | [`noBasis`](UAT.Pairs.Basis.html#noBasis) |
 | The whole chain, from the two training losses and the number of outputs to the error at size `N`. | [`grid-final`](Stats.Pairs.FinalRates.html#grid-final), [`grid-net-final`](Stats.Pairs.NetworkFinal.html#grid-net-final) |
 
@@ -1290,9 +1338,8 @@ statement and its proof.
   nothing is proved for a nuisance that is profiled out.
 * **An example for `trained-any`** with `m > 1`: that small moves of the sum can be made one datum at a time is not derived for any
   such embedder yet.
-* **Why the paper's Figure 1 works.** There the embedder has 128 outputs for data in the plane, so the theorems with a box say nothing about training on
-  pairs, and yet the error does not grow with `N`. Statements that explain it for a linear-Gaussian model are written down
-  ([`FloorStatements`](UAT.Pairs.FloorStatements.html)) but not proved.
+* **The paper's Figure 1 for the real model.** [Headline 5](#headline-5-an-error-that-does-not-grow-with-n) explains it for a linear-Gaussian model. That a smooth model is close to such a
+  model at large `N`, and why training on pairs leaves a small `ρ`, is not proved.
 * **Training.** Nothing here says that a training procedure finds an embedder
   meeting these hypotheses.
 

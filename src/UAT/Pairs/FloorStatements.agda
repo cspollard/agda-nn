@@ -2,10 +2,14 @@
 
 ------------------------------------------------------------------------
 -- What an embedder loses at large N, by how well its outputs explain the
--- sufficient statistic linearly and in mean square: the statements.
--- DRAFT: none of them is proved yet (UAT.md, "Why the paper's Figure 1
--- works").  No box, no bound on the number of outputs, no training size,
--- and a loss that does not grow with N.
+-- sufficient statistic linearly and in mean square: the statements
+-- (UAT.md, "Why the paper's Figure 1 works").  No box, no bound on the
+-- number of outputs, no training size, and a loss that does not grow
+-- with N.  All are proved:
+--
+--   UAT.Pairs.Floor           FitSplit, FitBest
+--   UAT.Pairs.FloorVariance   FloorConstant, HiddenFree, HiddenShare
+--   UAT.Pairs.FloorGap        MeanKL, GapBound
 --
 -- The model is linear-Gaussian, the limit of a smooth model for large N
 -- (that limit is NOT proved here).  A datum has scores T (k of them, for
