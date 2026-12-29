@@ -150,6 +150,8 @@ is 0 over simulated data sets of size M ≥ 2, the head is right for almost ever
 so the same conclusion holds (`perfect-pairs`).
 `Stats.Pairs.TheoremOne` is the paper's Theorem 1 for any likelihood, with a nuisance that the head never sees: from a mean excess loss of 0 at one
 size and a continuous head, sufficiency at every size and a statistic that is affine in the embedding (`theorem-1`).
+The continuity is needed: `Stats.Pairs.MeasurableFail` has a head that is measurable and right almost everywhere on pairs, with an embedder that is not
+sufficient on triples (`continuity-needed`).
 `Stats.Pairs.AlmostMarginalNull` is `almost-pairs` with a nuisance integrated out that the head never sees
 (`almost-marginal-pairs`), if the marginal likelihood is continuous in the sum of the statistic; bounded natural
 parameters are enough for that (`bounded-continuous`).

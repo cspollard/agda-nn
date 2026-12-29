@@ -82,6 +82,8 @@ import UAT.PL.Lattice
 import UAT.PL.Product
 import UAT.Pairs.Active
 import UAT.Pairs.Affine
+import UAT.Pairs.AtomArithmetic
+import UAT.Pairs.AtomField
 import UAT.Pairs.Bias
 import UAT.Pairs.Connected
 import UAT.Pairs.Embedder

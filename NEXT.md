@@ -13,6 +13,7 @@ Last written 2026-12-28.
   - B14, both bounds at size N for random training (`Stats.Pairs.Random*`: `joined-high-probability`, `joined-mean`, `hidden-high-probability`, `hidden-mean`).
 - `make check` and `make check-stats` skip every unchanged module, roots included, and list those over 60 s (`test/check_each_test.py` tests that).
   `make html` and `make profile` are not pre-commit checks (the user, 2026-12-28).
+- The guide (`stats/Stats/Guide.lagda.md`) has a section "The paper's Theorem 1": every symbol, every assumption, the differences from the paper.
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -37,6 +38,7 @@ that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 | One bound at size N from the excess losses, finitely many θ | `joined-final`, `grid-final`, `grid-net-final` | `near-final`, `hidden-final` | open | – |
 | The same for random training | `joined-high-probability`, `joined-mean` | `hidden-high-probability`, `hidden-mean` | open | – |
 | Pairs fail for k > p | `not-sufficient` | – | – | – |
+| Theorem 1 fails for a head that is only measurable | `continuity-needed` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
 ## Next step (agreed with the user, 2026-12-28): B24, Theorem 1 in the paper's form
@@ -44,14 +46,19 @@ that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 The plan, the hypotheses against the paper's and the routes: UAT.md, "Theorem 1 in the paper's form".
 - Done: B24a to B24c, one theorem `theorem-1` (`Stats.Pairs.TheoremOneStatements`, `TheoremOne`): any likelihood p(x given θ, ψ), ψ integrated out and never shown to the head; mean excess loss 0 at one size M ≥ 2m, a head
   continuous in the pool, s minimal at M and sufficient at every N. Then tω is sufficient for θ at every N, the head is right on every set of size M, and s = A tω + b.
-- Next, B24d: a head that is only measurable is not enough. Done when Agda has a model, with Θ = {0, 1}, tω x = x and s x = x² on [0, 1], that meets every hypothesis of
-  `theorem-1-right` but the continuity of the head, at the sizes 1 and 2, with a jointly measurable head, where tω is not sufficient at size 3.
-  Start with the arithmetic (sums of two points of E determine the pair) over ℕ and ℚ, in `src/`.
-- Then B24e, a nuisance with unbounded natural parameters, and B24f, a Gaussian instance.
-- Read: UAT.md as above; `Stats.Pairs.TheoremOneStatements`, `PairsFail` (a failure at N = 3), `PerfectExample` (a law of full support).
+- Done: B24d, `continuity-needed` (`Stats.Pairs.MeasurableFail*`): without a continuous head the theorem is false, for a jointly measurable head that is right almost everywhere at sizes 1 and 2.
+- Next, B24e: a nuisance with unbounded natural parameters. Statement: for a family in (θ, ψ), if ∫ e^{⟨η, T⟩ − M A} dρ is finite at the corners of a box around T, for each θ, its logarithm
+  is continuous at T. So `ContinuousMarginal` holds for such a family. `bounded-continuous` is the special case of bounded η. Done when Agda has this, and a corollary that feeds `theorem-1`.
+  Route, with no Hölder inequality: e^{r⟨η, h⟩} ≤ 1 − r + r e^{⟨η, h⟩} for 0 ≤ r ≤ 1, and e^{⟨η, h⟩} is at most the sum of its values at the corners; the same from T + rh back to T.
+- Then B24f, an instance: a Gaussian mean whose precision is the nuisance, with a law of the precision that decays exponentially (the paper's Figure 1), in dimension 1.
+- Read: UAT.md as above; `Stats.Pairs.TheoremOneStatements` (`ContinuousMarginal`), `Stats.Pairs.AlmostMarginalBounded` (the bounded case), `Stats.Pairs.GaussNuisance` (for B24f).
 
 ## After that
 
+- B25 (agreed with the user, 2026-12-28), models that are only nearly exponential families; statements and hand proofs in UAT.md, "Models that are only nearly exponential families":
+  - B25a, `hidden-final` for a likelihood within ε per datum of a family: E KL ≤ (N (H ζ + ε))² + κ_N. The shortest; read `Stats.Pairs.HiddenStatements` and `Hidden`;
+  - B25b, for any k functions fixed in advance a model with one statistic that they miss by k^{−1/d}, while one trained output is exact;
+  - B25c, growth with N: histograms on average, and an example with a loss bounded in N.
 - B15, first part: a mean excess loss for a linear head trained by stochastic gradient descent on a frozen embedder: at most D²/(2γn) + γG²/2 above *the best linear head*, for the
   averaged weights. So K₂ in `joined-mean` and `hidden-mean` becomes that plus the best linear head's own excess over the posterior given the pool, which a nonlinear head need not
   have. The linear head bounds a nonlinear one only if that one's loss is no larger, which can be measured on held-out simulations. B17 (profiles) is the alternative.
@@ -63,7 +70,7 @@ The plan, the hypotheses against the paper's and the routes: UAT.md, "Theorem 1 
 2. An example for `small-loss` whose error varies with the data, so that `mean-to-uniform` is used in earnest: the model of `PerfectExample`
    with a head off by e · min(x₁ + x₂, 1). B9 for infinitely many parameters. For B9a: an example with κ > 0, and that the log-ratio g of the evidences exists.
 3. The goal, set by the user: a final theorem on how well PAIRS approximates the posterior or the profile
-   likelihood ratio, (a) at the optimum and (b) after training (B14–B17; UAT.md, "The goal"). Smaller items of qbs's `plans/ExpFam.md`: histograms on average (97), the comparison with Barron–Sheu bases (98).
+   likelihood ratio, (a) at the optimum and (b) after training (B14–B17; UAT.md, "The goal"). Smaller items of qbs's `plans/ExpFam.md`: histograms on average (97), the comparison with Barron–Sheu bases (98; B25b is its lower bound).
 4. An example for `perfect-pairs` whose embedder is not the statistic itself, or with Gaussian data.
 5. The first counterexample of UAT.md (k), ψ ~ N(0, τ²): η′ depends on N; needs a Gaussian integral.
 6. Corollary 2 (⇒) for i.i.d. data without a nuisance (Koopman–Pitman–Darmois): large.

@@ -57,6 +57,14 @@ import Stats.Pairs.Logistic
 import Stats.Pairs.Marginal
 import Stats.Pairs.MarginalFamily
 import Stats.Pairs.MarginalStatements
+import Stats.Pairs.MeasurableFail
+import Stats.Pairs.MeasurableFailAtoms
+import Stats.Pairs.MeasurableFailMeasurable
+import Stats.Pairs.MeasurableFailModel
+import Stats.Pairs.MeasurableFailNormal
+import Stats.Pairs.MeasurableFailPosterior
+import Stats.Pairs.MeasurableFailStatements
+import Stats.Pairs.MeasurableFailTable
 import Stats.Pairs.Minimal
 import Stats.Pairs.MinimalExample
 import Stats.Pairs.MinimalFacts

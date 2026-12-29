@@ -37,7 +37,8 @@ small sets are then enough is a theorem of its own: see [Nuisance parameters](#n
 
 Some theorems here ask for exact sufficiency, others allow an error. None of them says that
 training finds a good embedder. To see what is proved, read
-[The main theorems in plain words](#the-main-theorems-in-plain-words) first.
+[The main theorems in plain words](#the-main-theorems-in-plain-words) first. For the theorem of the paper, with every symbol
+and every assumption explained, read [The paper's Theorem 1](#the-papers-theorem-1).
 
 ## The setting
 
@@ -50,7 +51,7 @@ log-likelihood in place of an exponential family.
   statistics. Anyone who uses a result must supply `lem₁`.
 * **Numbers** are qbs's signed values [`Sg`](QBS.Analysis.SignedOmega.html),
   its real numbers. A vector `Vec k` has `k` of them.
-* **Data** have any type `D`. The statistic is a function `tstar : D → Vec k`
+* **Data** have any type `D`. The statistic `t⋆` is a function `tstar : D → Vec k`
   and the embedder is `tω : D → Vec m`.
 * **The model** is an exponential family over a parameter space `Θ`: a natural
   parameter `η` with `k` components and a log-partition `A-stat`. Both are
@@ -89,8 +90,9 @@ below give the details and the code.
 
 **These four are for models without a nuisance.** In them `θ` stands for *all* parameters, and the observations are
 independent given `θ`. With a nuisance `ψ` one could read `(θ , ψ)` for `θ`, but then the heads would have to be trained
-on `ψ` too, and PAIRS does not do that. For PAIRS with a nuisance, theorem 1 has its own version
-([`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums)); theorems 2 to 4 have none yet.
+on `ψ` too, and PAIRS does not do that. For PAIRS with a nuisance, theorem 1 of this list has its own versions
+([The paper's Theorem 1](#the-papers-theorem-1) and [`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums)), and so has
+theorem 4, for finitely many `θ` ([`hidden-final`](Stats.Pairs.Hidden.html#hidden-final)).
 
 ### 1. Exact on pairs means exact at every size
 
@@ -191,6 +193,152 @@ gives `κ`. Together they fix how small `η` can be, and so the first term: what
 **What it does not say.** That training reaches any given `κ` or `κN`. How to measure them: the usual
 cross-entropy loss also contains an unknown constant. And as in theorem 2, the first term is a worst case that grows like `N²`.
 
+## The paper's Theorem 1
+
+*Theorem:* [`theorem-1`](Stats.Pairs.TheoremOne.html#theorem-1); its type is [`TheoremOne`](Stats.Pairs.TheoremOneStatements.html#TheoremOne).
+This is the version closest to the paper. It allows a nuisance `ψ`, and any likelihood.
+
+**In one sentence.** If the model *has* a statistic `t⋆` whose sums are sufficient for `θ` at every size, and an embedder
+`tω` is trained to zero excess loss on sets of one size `M`, then the sums of `tω` are sufficient for `θ` at every size too,
+and `t⋆` is an affine function of `tω`.
+
+**Two functions, not to be confused.**
+
+* `t⋆` belongs to the **model**. The theorem *assumes* that it exists. Nobody trains it or needs to compute it.
+* `tω` is the **trained embedder**. The theorem assumes that it does well at size `M` only, and *proves* that it is
+  sufficient at every size.
+
+### What the symbols mean
+
+| Symbol | In the code | Meaning |
+|-----|-----|--------------------|
+| **The model** | | |
+| `x` | `D` | One observation; `D` is the type of observations. |
+| `θ` | `Θ` | The parameters of interest. |
+| `ψ` | `Ψ` | The nuisance: one value shared by the whole data set, never shown to the head. |
+| `L x (θ , ψ)` | `L-lik` | The likelihood of one observation. Given `(θ , ψ)`, the observations are independent. |
+| `ρ θ` | `ρ` | The law of `ψ` given `θ`. It is fixed, and `ψ` is integrated out with it. |
+| `t⋆` | `s` | The model's statistic, with `j` components. |
+| **The training** | | |
+| `tω` | `tω` | The embedder, with `n` outputs. |
+| pool | `sumV` | The sum of the embeddings of a data set. |
+| `q` | `q`, `finq` | The head. From the pool it computes a finite log-weight for each `θ`; its posterior is the prior times the exponential of this, normalised. |
+| `M` | `M` | The size of the training sets. There is one such size. |
+| `π` | `π` | The prior of `θ` used in training. |
+| `P` | `P`, `𝒳`, `sets` | The law of the training sets. `𝒳` is the space it lives on, and `sets` turns a point of `𝒳` into `M` observations. |
+| `loss` | `loss` | The *excess* loss at one training set: the KL divergence from the exact marginal posterior of `θ` to the head's, under `π`. The usual cross-entropy is this plus a term that does not depend on the network. |
+| **The proof** | | |
+| `N` | `N` | Any size, in the conclusion. |
+| `m` | `m` | How many embeddings one must add for the sums to contain a box. If single embeddings contain a box, `m = 1`. |
+| `Near k x y` | `Near` | "`x` and `y` are close, at precision `k`". You choose what close means for your data. |
+| `A`, `b` | `W`, `b` | The matrix and the vector in `t⋆ x = A · tω x + b`. |
+
+The **marginal posterior** is the posterior of `θ` with `ψ` integrated out. The **marginal likelihood** of a data set is its
+likelihood with `ψ` integrated out; it still depends on `θ`.
+
+*Letters change meaning between theorems.* Here `m` is a number of embeddings and `n` the number of outputs. In
+[The setting](#the-setting) and in the code of the theorems on pairs, `m` is the number of outputs. The code calls the
+statistic `s` here and `tstar` there.
+
+### What is assumed
+
+**About the model.** These are properties of `t⋆` and the likelihood. Training has no influence on them.
+
+| Assumption | What it is for | Can you check it? |
+|------------|-------|-------|
+| **`t⋆` is sufficient at every size** ([`MarginalSufficient`](Stats.Pairs.TheoremOneStatements.html#MarginalSufficient)): two data sets of equal size with equal sums of `t⋆` have the same marginal posterior, under every prior of `θ`. | It carries the result from `M` to every `N`. Without it, training at size `M` says nothing about other sizes. | By a calculation on the model, not from samples. |
+| **`t⋆` is minimal at `M`** ([`MarginalMinimal`](Stats.Pairs.TheoremOneStatements.html#MarginalMinimal)): conversely, two data sets of size `M` with the same marginal posteriors have equal sums of `t⋆`. | It makes the pool of `tω` determine the sum of `t⋆`. | By a calculation on the model: see [When the statistic is minimal](#when-the-statistic-is-minimal). |
+| **The marginal likelihood is continuous** ([`ContinuousMarginal`](Stats.Pairs.TheoremOneStatements.html#ContinuousMarginal)): at each `θ` it is positive and finite for every set of size `M`, and its logarithm is continuous in the data. | It carries "right at almost every data set" to "right at every data set". | By a calculation on the model. A nuisance without bounds needs care. |
+
+**About the embedder.**
+
+| Assumption | What it is for | Can you check it? |
+|------------|-------|-------|
+| **The sums of `m` embeddings contain a box** ([`TupleBox`](Stats.Pairs.TupleStatements.html#TupleBox)), with `m ≥ 1`: every point of some product of intervals, however small, is such a sum. | The outputs can then vary independently of each other. | Yes, for a smooth network: by the rank of a Jacobian ([Checking this on a simulator](#checking-this-on-a-simulator)). |
+| **The data are connected** ([`ChainConnected`](Stats.Pairs.Affine.html#ChainConnected)): one can move between any two observations in steps that change the embedding as little as one likes. | It extends what is known on the box to all data. | It holds for a network on a box of inputs. It usually fails if the data have labels or counts. |
+| **`t⋆` is bounded on the box** ([`BoundedOnBox`](Stats.Pairs.TheoremOneStatements.html#BoundedOnBox)): on the sets of `m` observations whose sum of embeddings lies in the box, the sum of `t⋆` is bounded. | It excludes wild additive functions, so that `t⋆` is affine in `tω`. | It holds if `t⋆` is bounded on the data. |
+| **The embedder is continuous** ([`EmbedderContinuous`](Stats.Pairs.TheoremOneStatements.html#EmbedderContinuous)), for the chosen `Near`. | As for the marginal likelihood. | Yes, from the architecture. |
+
+**About the training.**
+
+| Assumption | What it is for | Can you check it? |
+|------------|-------|-------|
+| **`M ≥ 2 m`**. | Two groups of `m` observations can then be varied against each other. | Yes: you choose `M`. With `m = 1`, pairs are enough. |
+| **The mean excess loss is 0** ([`Law`](Stats.Pairs.TheoremOneStatements.html#Law), [`LossIsKL`](Stats.Pairs.TheoremOneStatements.html#LossIsKL)): the mean is over `P`, at size `M` only. | So the head is right for almost every training set. | No. It is an ideal that no training reaches, and the usual loss does not show the excess. See [When training is not perfect](#when-training-is-not-perfect). |
+| **The training sets have full support** ([`FullSupport`](Stats.Pairs.TheoremOneStatements.html#FullSupport)): near every data set of size `M` there are others that `P` gives positive probability. | "Almost every" data set is then dense among all of them. | From the simulator. |
+| **The prior sees every `θ`** ([`SeesOff`](Stats.Pairs.TheoremOneStatements.html#SeesOff)): `π` leaves out no `θ` at which the head's likelihood and the true one could differ. | The head is then right at every `θ`, not just at most. | From the prior. It holds if every `θ` has positive probability. |
+| **The head is continuous in the pool** ([`HeadContinuous`](Stats.Pairs.AlmostStatements.html#HeadContinuous)), at each `θ`. | As for the marginal likelihood. | Yes, from the architecture. |
+
+There is one more condition, on your choice of `Near`: close at a finer precision implies close at a coarser one
+([`Decreasing`](Stats.Pairs.TheoremOneStatements.html#Decreasing)). [`Sizes`](Stats.Pairs.TheoremOneStatements.html#Sizes) and [`Continuity`](Stats.Pairs.TheoremOneStatements.html#Continuity) pack several of these assumptions together.
+
+### What is proved
+
+The conclusion, [`Everything`](Stats.Pairs.TheoremOneStatements.html#Everything), has three parts:
+
+1. **`tω` is sufficient at every size `N`**: two data sets of `N` observations with equal pools have the same marginal
+   posterior, under every prior of `θ`.
+2. **The trained head is right for every data set of size `M`**, not just almost every one, and under every prior of `θ`, not just
+   `π` ([`RightAt`](Stats.Pairs.TheoremOneStatements.html#RightAt)).
+3. **`t⋆` is affine in `tω`**: `t⋆ x = A · tω x + b` for every observation `x`.
+
+**Why it is true.**
+
+1. A mean excess loss of 0 makes the head right for almost every set of size `M`. By continuity it is right for every one. So `tω`
+   is sufficient at `M`.
+2. `t⋆` is minimal at `M`, so at that size equal pools of `tω` give equal sums of `t⋆`.
+3. The box and the connected data extend this to every size.
+4. `t⋆` is sufficient at every size, so `tω` is too. And a bounded function that respects sums in this way is affine.
+
+**What it does not say.**
+
+* That a `t⋆` exists. This is a strong condition on the model.
+* That training reaches a loss of 0, or what happens if it does not.
+* That the head trained at size `M` can be used at another size. For that one needs a new head.
+
+[`theorem-1-right`](Stats.Pairs.TheoremOne.html#theorem-1-right) is the same theorem for a head that is right for almost every training set, without
+mentioning a loss. [`example`](Stats.Pairs.TheoremOneExample.html#example) meets all the assumptions at once in a
+small model. There the embedder is the statistic itself, so it shows only that the assumptions do not exclude each other.
+
+### How it differs from the paper
+
+| | The paper | Here |
+|----|------|------|
+| `t⋆` is sufficient | at every size | at every size |
+| `t⋆` is minimal | at every size | at `M` only |
+| Sizes used in training | 1 and 2 | one size `M ≥ 2 m`; 2 if `m = 1` |
+| Range of the embedder | the embeddings of single observations have an interior point | sums of `m` embeddings contain a box |
+| Regularity | `t⋆` is continuous and `tω` is a quotient map | `t⋆` is bounded on the box; the data are connected |
+| Support | the prior of `(θ , ψ)` and the law of `x` have full support | the training sets have full support; the prior sees every `θ` |
+| The head | any measurable function | **continuous in the pool** |
+| The marginal likelihood | no continuity is stated | **its logarithm is continuous in the data** |
+| The head in the conclusion | trained again at each `N`, it gives the posterior almost everywhere | the head trained at `M` is right on every set of size `M` |
+| The pool | the mean, with `N` given to the head | the sum, at a fixed size |
+
+The two rows in bold ask for more than the paper states, and most others ask for less. So neither theorem contains the other.
+The paper too goes from almost every data set to every one by continuity. Here the continuity that this step uses is assumed
+openly.
+
+**The head's continuity cannot be dropped.** [`continuity-needed`](Stats.Pairs.MeasurableFail.html#continuity-needed) is a counterexample. The data lie in
+`[0, 1]`, `tω x = x` and `t⋆ x = x²`. The law of the data is discrete: it charges countably many points, dense in `[0, 1]`, chosen so that the sum of two of them tells which two they are.
+So a head can look up the pair, and be right for almost every single observation and almost every pair. It is measurable
+([`head-measurable`](Stats.Pairs.MeasurableFailMeasurable.html#head-measurable)) but not continuous. All other assumptions hold, and also the paper's: `t⋆` is
+sufficient and minimal at every size. But `1/4 + 1/4 + 1/4 = 0 + 0 + 3/4`, and these two sets of three have different posteriors. So `tω` is not sufficient at size 3, and
+`t⋆` is not affine in `tω`. Such a head is a lookup table; a network with a continuous activation cannot be one. Whether the
+assumption can be dropped if the data have a density is open.
+
+```agda
+open import Stats.Pairs.TheoremOneStatements lem₁
+  using (TheoremOne; Sizes; Everything; MarginalSufficient; MarginalMinimal; BoundedOnBox; ContinuousMarginal;
+         EmbedderContinuous; Decreasing; Continuity; Law; FullSupport; LossIsKL; SeesOff; RightAt)
+open import Stats.Pairs.TupleStatements lem₁ using (TupleBox)
+open import Stats.Pairs.AlmostStatements lem₁ using (HeadContinuous)
+open import Stats.Pairs.TheoremOne lem₁ using (theorem-1; theorem-1-right)
+open import Stats.Pairs.TheoremOneExample lem₁ using (example)
+open import Stats.Pairs.MeasurableFail using (continuity-needed)
+open import Stats.Pairs.MeasurableFailMeasurable using (head-measurable)
+```
+
 ## All results at a glance
 
 "Sufficient" is short for: data sets with equal pools have the same posterior. Each name links to the
@@ -237,7 +385,8 @@ statement and its proof.
 |---|---|
 | If the head learns the posterior with the nuisance integrated out, one large enough training size still makes the pool determine the sum of a statistic at every size, if that statistic is minimal for this posterior. | [`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums) |
 | For that posterior too, the head need only be right for almost every training set, if it is continuous and the model keeps the nuisance under control. | [`almost-marginal-pairs`](Stats.Pairs.AlmostMarginalNull.html#almost-marginal-pairs) |
-| The paper's Theorem 1, for any likelihood with a hidden nuisance: a mean excess loss of 0 at one size and a continuous head make the embedder sufficient at every size, and the statistic is an affine function of it. | [`theorem-1`](Stats.Pairs.TheoremOne.html#theorem-1) |
+| The paper's Theorem 1, for any likelihood with a hidden nuisance: a mean excess loss of 0 at one size and a continuous head make the embedder sufficient at every size, and the statistic is an affine function of it. | [`theorem-1`](Stats.Pairs.TheoremOne.html#theorem-1), [explained above](#the-papers-theorem-1) |
+| That theorem fails if the head is only measurable. | [`continuity-needed`](Stats.Pairs.MeasurableFail.html#continuity-needed) |
 | The same as the first line with the nuisance maximised over (the profile likelihood). | [`profile-sums`](Stats.Pairs.Profile.html#profile-sums) |
 | When the statistic is minimal: if the differences of the natural parameter span the whole space. | [`corollary-2-if`](Stats.Pairs.Minimal.html#corollary-2-if) |
 
@@ -246,11 +395,13 @@ statement and its proof.
 | What it says | Theorem |
 |---|---|
 | Pools other than sums, such as the maximum. | [`one-size-minimal`](UAT.Exchange.Minimal.html#one-size-minimal) |
-| Theorem 1 for likelihood ratios, with no priors and no excluded middle. | [`box-sizes`](UAT.Pairs.Ratio.html#box-sizes) |
+| Exact on pairs means exact at every size, for likelihood ratios, with no priors and no excluded middle. | [`box-sizes`](UAT.Pairs.Ratio.html#box-sizes) |
 | Every problem has a smallest sufficient embedder, and every other sufficient one maps to it. | [`terminal`](UAT.Exchange.Syntactic.html#terminal) |
 | A head that is exact at one large enough size gives posteriors, marginal posteriors, profiles and a factorisation of the likelihood at every size. | [`join`](Stats.Join.html#join) |
 
-## Theorem 1 in detail: from pairs to every size
+## From pairs to every size, in detail
+
+This section has the details of theorem 1 of the [list above](#the-main-theorems-in-plain-words), for models without a nuisance.
 
 [`SufficientAt`](Stats.Pairs.Theorem.html#SufficientAt) `N` says: for any two
 data sets of `N` observations with equal sums of embeddings, the posteriors
@@ -286,7 +437,7 @@ open import Stats.Pairs.Theorem lem₁
 [`Separates`](Stats.Pairs.Theorem.html#Separates) holds: the differences
 `η θ₀ − η θ₁` tell any two vectors apart. Then
 [`statistic-affine`](Stats.Pairs.Theorem.html#statistic-affine) gives a matrix
-`M` and a vector `b` with `tstar x ≃ M · tω x + b`
+`M` and a vector `b` with `t⋆ x ≃ M · tω x + b`
 ([`Affine`](QBS.Inference.PairsTheorem.html#Affine)). It asks for a filled box,
 sufficiency on sets of 2, and a statistic that is uniformly continuous in the
 embedding ([`ContinuousIn`](Stats.Pairs.Affine.html#ContinuousIn)). The
@@ -433,7 +584,7 @@ open import Stats.Pairs.Universal lem₁ using (network-posteriors)
 **Large networks are nearly sufficient.** The theorems above ask for an
 exactly sufficient embedder.
 [`network-posteriors`](Stats.Pairs.Universal.html#network-posteriors) does not.
-Take a statistic `tstar` that is uniformly continuous on a box, and an
+Take a statistic `t⋆` that is uniformly continuous on a box, and an
 activation that is uniformly continuous on every interval and not a
 polynomial. For every `n` and every hidden depth of at least 1 there is one
 network such that, for every family with this statistic whose natural
@@ -448,7 +599,7 @@ A **nuisance** `ψ` is a parameter shared by the whole data set that one does
 not care about. The parameters are `(θ , ψ)`. PAIRS does not reveal `ψ` to the
 head, neither when the embedder is pretrained on small sets nor when the head is
 trained at the final size `N`. A head trained for `θ` alone
-learns less than the joint posterior. So the theorems of this section, and not theorems 1 to 4, are the ones about
+learns less than the joint posterior. So the theorems of this section, and not the four [main theorems](#the-main-theorems-in-plain-words), are the ones about
 PAIRS with a nuisance. There are two ways to remove `ψ`. The
 **marginal** posterior integrates it out. The **profile** likelihood maximises
 over it.
@@ -652,7 +803,7 @@ open import Stats.JoinExample lem₁ using (not-enough)
 
 ## Without excluded middle or priors
 
-Theorem 1 speaks of posteriors, so it needs measures, and qbs builds
+The theorem on pairs speaks of posteriors, so it needs measures, and qbs builds
 those with excluded middle. The argument itself does not.
 [RatioStatements](UAT.Pairs.RatioStatements.html) states it for **likelihood
 ratios**, over any ordered field, for any type of parameters and any finite
@@ -707,7 +858,7 @@ such as a posterior or a profile likelihood ratio.
 [`pairs-factor`](UAT.Pairs.RatioFactor.html#pairs-factor) puts the two sections together, with the likelihood
 ratios as the answer. Whether the factor is measurable is open.
 
-**Theorem 1 in two halves.** For independent data the log-likelihood ratios add up,
+**The theorem on pairs in two halves.** For independent data the log-likelihood ratios add up,
 so they are a homomorphism from data sets to a group. Then the proof has two parts.
 
 1. *About the embedder only.* If its image contains a box and the data are joined to it, the
