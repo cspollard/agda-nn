@@ -37,6 +37,7 @@ that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 | Error split into the embedder's and the head's, any N, finitely many θ | `split-law`, `best-head` | – | – | – |
 | No fixed k functions serve every model | `noBasis` (heads linear in the pool; no instance in `stats/`) | – | – | – |
 | Rates: (1 + m)ᵈ outputs, error L/(1 + m) | `grid-rates`, `histogram-rates`; networks `grid-net-rates`, `hat-net-rates` | – | – | – |
+| Any real likelihood within ε per datum, mean KL ≤ N ε² | `uniform-loss`, `histogram-mean`, `grid-mean`, `trained-mean` | `hidden-uniform` and the same cases | open | – |
 | One bound at size N from the excess losses, finitely many θ | `joined-final`, `grid-final`, `grid-net-final` | `near-final`, `hidden-final` | open | – |
 | The same for a likelihood within ε per datum of a family | – | `nearly-hidden-final`; at size N only, `distance-final` | open; the distance only, `sup-topical` | – |
 | The same for random training | `joined-high-probability`, `joined-mean` | `hidden-high-probability`, `hidden-mean` | open | – |
@@ -58,23 +59,23 @@ In B25a the example took 83 % of the tokens. Loading imports takes 16–21 s of 
 4. Not agreed: a record for the model in place of `η A-stat finη finA ρ α t`; a kit for examples with two values of θ and of ψ; models as kernels, by qbs's monad (`QBS.CommMonad`), which `stats/` does not use.
    The length of `DistanceFinal` is in the measurability of the head's log-weight and the coordinates of the pool, so a better `log-marginal` would help more than more metric.
 
-## Next step: B29c with a hidden nuisance, statements first
+## Next step: B29c with a head that is trained at N, statements first
 
-Just finished and pushed (2026-12-29): B29c, for any embedder and any real likelihood a mean KL of at most N E e² ≤ N ε². `Stats.Pairs.NearLinear` (`embedder-loss`, `uniform-loss`), `NearLinearPool`, `AnyEmbedder` (histograms, grids, pairs); by hand in UAT.md, "B29c, by hand".
+Just finished and pushed (2026-12-29): B29c with a hidden nuisance. For any embedder and any real likelihood within ε ≤ ½ per datum, at every (θ, ψ), of a function linear in the outputs, the marginal posterior of θ has mean KL at most N ε². `Stats.Pairs.AnyEmbedderHidden` (`hidden-uniform` and the uses), `Processing`, `NearLinearHiddenMean`, `NearLinearHiddenPool`.
 Agreed with the user: finite bounds first, parametric in the errors of the embedder, of the head trained at M and of the head trained at N; then large-M and large-N limits where needed, with empirical laws for the neural errors if need be.
 
-- *Why*: PAIRS never shows ψ to a head, and B29c is about the posterior of all the parameters.
-- *Statement*: s (θ , ψ , x) within ε, at every (θ, ψ), of a function linear in φ x. Then the marginal posterior of θ is within mean KL N E e² of the marginal of the surrogate's, which depends on the data only through N and the pool.
-- *By hand*: B29c with Θ × Ψ in place of Θ, then: taking the marginal does not increase KL. This is about which φ is good enough, *not* a proposal to train on (θ, ψ).
-- *Done* is: statements drafted, tested by numbers, agreed with the user, then proved.
-- *Read*: `Stats.Pairs.NearLinearStatements`, `NearLinear`, `AverageStatements` (`StepThree`), `HiddenStatements`, `HiddenMarginal`. Look first for a data-processing inequality for KL in qbs and in `AverageKL`; whether there is one that fits has not been checked.
-- *Pitfalls*: comparing `atSg` of particular tests can take 50 s: use the lemmas over variables in `NearLinearDensity` (`atSg-+T`, `atSg-∘T`, `atSg-logT`; `atSg-*T` is in `NearLinearMean`). A bound on the value of a signed test says nothing about its two parts, so integrability needs a hypothesis or `logT (expWT e)`.
-  `TrainedMean` and `AnyEmbedder` need `-c` or 2 GB.
+- *Why*: the bounds are for a surrogate that we construct. PAIRS trains a new head at N, and what can be measured is its loss.
+- *Statement*: let κ_N be the mean KL from the true posterior given the pool to the head's. Then the head's mean KL from the true posterior is at most N ε² + κ_N, also with a hidden nuisance, for θ only.
+- *By hand*: E KL (p ‖ head) = E KL (p ‖ r) + E KL (r ‖ head), with r the posterior given the pool (`split-law`), and r is no worse than any surrogate that sees only the pool (`best-head`), so E KL (p ‖ r) ≤ N ε² by `uniform-loss` or `hidden-uniform`.
+- *First question*: `split-law` and `best-head` are for finitely many θ, and assume that r exists. Finitely many θ (ψ in any space) may be enough to start with; whether the notions of posterior there (`Logs`) and here (`post`, `marginal`) can be joined cheaply has not been checked.
+- *Read*: `Stats.Pairs.SplitStatements`, `Split`, `NearLinearHiddenStatements`, `AnyEmbedderHidden`.
+- *Pitfalls*: stating `DivergenceAt` on the `marginal` terms hangs for minutes: state it with the two measures as variables and move it over with `subst₂` along `refl` (`At′` in `NearLinearHiddenMean`). Comparing `atSg` of particular tests can take 50 s: use the lemmas over variables in `NearLinearDensity`.
+  `TrainedMean` needs `-c` or 2 GB.
 
 Offered and put off (the user, 2026-12-29, "not now"): an index of all signatures, one generated file per module in `build/`, with a script to search it. Too large to read whole (0.8 MB for `src/` and `stats/`).
 
 Small, from the linear-Gaussian model: log ∫ exp satisfies `Invariant` (in `stats/`, needs a translation-invariant measure on ℝⁿ), so that `eliminate` covers the marginal likelihood; how biased a head trained at M is at N when ψ has a prior of its own.
-Then the constant ½ in B29c (Hoeffding's lemma), the head trained at N on top of B29c, B29b (errors that are any function of θ) and f (the limit); the moments C, K₃, K₄ for an average over S independent sets, or a measured law; `TiltKL` (`SpreadStatements`), KL against its quadratic form for one posterior; then smooth models (Laplace, Bernstein–von Mises).
+Then the constant ½ in B29c (Hoeffding's lemma), B29b (errors that are any function of θ) and f (the limit); the moments C, K₃, K₄ for an average over S independent sets, or a measured law; `TiltKL` (`SpreadStatements`), KL against its quadratic form for one posterior; then smooth models (Laplace, Bernstein–von Mises).
 
 Left of B28: the limit itself (Bernstein–von Mises with an error bound; large), and several coordinates of θ at once.
 Left of B26: `SmallSizesFail` (M ≤ m can fail; sums determine the data only up to ¬¬ over an abstract field, enough as ≤ is stable), and `Steady` for networks (from `UAT.Pairs.Newton`) and for
@@ -100,6 +101,7 @@ Then the rest of B25b, in `stats/`: T of `noBasis` as an instance of `connected-
    likelihood ratio, (a) at the optimum and (b) after training (B14–B17; UAT.md, "The goal"). Smaller items of qbs's `plans/ExpFam.md`: histograms on average (97), the comparison with Barron–Sheu bases (98; B25b is its lower bound).
 4. An example for `perfect-pairs` whose embedder is not the statistic itself, or with Gaussian data.
 5. The first counterexample of UAT.md (k), ψ ~ N(0, τ²): η′ depends on N; needs a Gaussian integral.
+   Also `Stats.Pairs.Processing` (data processing for KL) and `ProcessingPoint`: general, could move to qbs.
 6. Corollary 2 (⇒) for i.i.d. data without a nuisance (Koopman–Pitman–Darmois): large.
 7. Possible, not planned (the user's question of 2026-12-27): why embedders with more outputs than data dimensions often
    generalise from pairs; B21 in UAT.md.

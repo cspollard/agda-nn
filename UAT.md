@@ -1400,7 +1400,14 @@ Let Z θ = E_θ exp (− e) and r = e + log Z. Then q = p e^{−r} is a density,
 - *Checks* (`build/scratch/nearlinear.py`, `histogram.py`): 110 000 random finite models with random φ and 186 000 histograms, up to 4 parameters, N ≤ 3 by enumeration: no violation. The largest E r was 0.56 E e² (at ε = ½), so the constant could be near ½ for small ε.
 - *Heap*: `TrainedStatements` alone needs over 1700M to import, as `RatesStatements` does too. Its hypotheses in a record or a data type exhaust 2 GB; as a plain definition (`Stats.Pairs.WithTrained`) they check in 12 s.
 - *A correction in the proof*: the draft of `EmbedderLoss` claimed that e² is integrable. ∣e∣ ≤ ε bounds only the value of e, not its positive and negative parts, so this can fail; it is now a hypothesis. `UniformLoss` does not need it: its proof takes log (exp e) in place of e.
-- *Not covered*: the error of the head that is trained at N, which comes on top; that training finds such a φ; a nuisance.
+- *Not covered*: the error of the head that is trained at N, which comes on top; that training finds such a φ; a nuisance (next).
+
+*B29c with a hidden nuisance* (done 2026-12-29: statements in `Stats.Pairs.NearLinearHiddenStatements`; `processing` in `Processing`, `marginalise` in `NearLinearHiddenMean`, `marginal-pool-only` in `NearLinearHiddenPool`, all cases in `AnyEmbedderHidden`). The prior is π ⋉ ρ, with ρ depending on θ or not, one ψ for the whole data set, and s within ε, at every (θ, ψ), of a function linear in φ x. Compared are the marginal posteriors of θ.
+1. `Processing`: for a function g of the parameter, KL (g P ‖ g Q) ≤ KL (P ‖ Q). With v the density of g P by g Q, KL (P ‖ Q) = KL (g P ‖ g Q) + KL (P ‖ Q (v ∘ g)), and Q (v ∘ g) has mass 1, so the last term is not negative. The proof integrates one inequality for x = dP/dQ and u = v ∘ g in [0, ∞], x log x + u ≥ x + x log u (`ProcessingPoint.point`), which holds at 0 and ∞ too, so it needs no null sets. It does not use that Q has mass 1.
+2. `Marginalise`: `LossAtMost` κ for (θ, ψ) gives `MarginalLossAtMost` κ for θ, by 1 at almost every data set. v is the ratio of the marginal likelihoods, normalised by the evidences. So every case of B29c carries over, with no new work for histograms, grids or trained embedders.
+3. `MarginalPoolOnly`: `pool-only`, pushed forward.
+- *Checks* (`build/scratch/nearlinear_hidden.py`): 51 000 random finite models, up to 3 values each of θ and ψ, N ≤ 3 by enumeration: no violation of 1 or of the bound N E e²; the largest mean divergence for θ was 0.50 N E e².
+- *Enough, not necessary*: a φ that is poor for ψ may be good for θ (`hidden-free`). Nothing is said on how φ is trained, and ψ is shown to no head. A profiled ψ is not covered.
 
 **Why the paper's Figure 1 works** (B28; the user's question of 2026-12-29). The statements for the linear-Gaussian limit, `UAT.Pairs.FloorStatements`, are all proved (2026-12-29): `fit-split`, `fit-best`
 (`UAT.Pairs.Floor`), `floor-constant`, `hidden-free`, `hidden-share` (`FloorVariance`), `mean-kl`, `gap-bound` (`FloorGap`). The rest is by hand and numerical. The figure: x | θ, ψ ~ N(θ, ψ) in the plane, θ the target, the

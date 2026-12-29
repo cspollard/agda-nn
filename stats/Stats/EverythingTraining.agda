@@ -4,6 +4,7 @@
 -- for their pages (`make html`); the others are in Stats.Everything.
 module Stats.EverythingTraining where
 import Stats.Pairs.AnyEmbedder
+import Stats.Pairs.AnyEmbedderHidden
 import Stats.Pairs.AnySize
 import Stats.Pairs.AnySizeStatements
 import Stats.Pairs.AnySizeTests
@@ -66,6 +67,11 @@ import Stats.Pairs.LossTheorem
 import Stats.Pairs.MetricStatements
 import Stats.Pairs.NearLinear
 import Stats.Pairs.NearLinearDensity
+import Stats.Pairs.NearLinearHiddenMean
+import Stats.Pairs.NearLinearHiddenMeanAE
+import Stats.Pairs.NearLinearHiddenMeanData
+import Stats.Pairs.NearLinearHiddenPool
+import Stats.Pairs.NearLinearHiddenStatements
 import Stats.Pairs.NearLinearMean
 import Stats.Pairs.NearLinearPool
 import Stats.Pairs.NearLinearStatements
@@ -91,6 +97,8 @@ import Stats.Pairs.PerfectExample
 import Stats.Pairs.PerfectGibbs
 import Stats.Pairs.PerfectLaw
 import Stats.Pairs.PerfectStatements
+import Stats.Pairs.Processing
+import Stats.Pairs.ProcessingPoint
 import Stats.Pairs.Random
 import Stats.Pairs.RandomExample
 import Stats.Pairs.RandomFinal
