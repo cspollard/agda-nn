@@ -1355,7 +1355,7 @@ The model that `ThreeErrors` and `Capacity` ask for, at every N and M, for any n
 - *Checks.* 1500 random models with 2 + 2 parameters, finite laws of the truth and the data, N up to 10⁴: the three identities (`Eliminate`, `Divergence`, `SizeMean`, the last by enumeration of the data) hold to 10⁻¹³; no violation of `Growth`, `Reuse`, `ReuseFair`, each nearly an equality in some case.
 - *Not covered*: heads with a wrong posterior width (an error quadratic in θ; then the KL has a logarithm, as in B28), so the posterior given the pool, which is wider, is not in the class. That log ∫ exp satisfies `Invariant` belongs in `stats/`.
 
-**No sufficient statistic** (B29; asked for by the user on 2026-12-29). B29a, d and e are proved (2026-12-29): statements in `UAT.Pairs.MisfitStatements`, proofs in `UAT.Pairs.MisfitShare` (`share`, `cells`, `every-truth`) and `UAT.Pairs.MisfitRuns` (`young`, `misfit-limit`, `four-errors`). B29b, c and f are open. `GaussianStatements` assumes that T and U are sufficient; only the embedder may miss part of them. What if no statistic of fixed size is
+**No sufficient statistic** (B29; asked for by the user on 2026-12-29). B29a, d and e are proved (2026-12-29): statements in `UAT.Pairs.MisfitStatements`, proofs in `UAT.Pairs.MisfitShare` (`share`, `cells`, `every-truth`) and `UAT.Pairs.MisfitRuns` (`young`, `misfit-limit`, `four-errors`). B29c is proved too (2026-12-29): `Stats.Pairs.NearLinear` (`embedder-loss`, `uniform-loss`), `NearLinearPool` (`pool-only`) and `AnyEmbedder` (`histogram-mean`, `grid-mean`, `trained-mean`). B29b and f are open. `GaussianStatements` assumes that T and U are sufficient; only the embedder may miss part of them. What if no statistic of fixed size is
 sufficient, but k outputs come close, as in Barron and Sheu? *Known*: likelihoods within ε per datum of a family, with a loss of order (N ε)² (`near-optimal`, `nearly-hidden-final`); outputs with ε = L/(1 + m) for (1 + m)ᵈ of them (`grid-rates`);
 no k functions serve every model (`noBasis`). *Missing* before B29: the misfit as an error of its own in the bounds over runs, and the right growth with N.
 The object is the misfit of the likelihood itself, m(θ, x) = log p(x given θ) − ⟨w θ, φ x⟩ − a θ, up to a function of x, for the best w and a. No t* appears. Three regimes, by hand, for ε(k) the size of m:
@@ -1363,7 +1363,7 @@ The object is the misfit of the likelihood itself, m(θ, x) = log p(x given θ) 
 | Regime | Loss | Status |
 |---|---|---|
 | Worst case over data sets, ε uniform | (N ε)² | proved |
-| On average over data, any θ | N ε², up to a constant, as in Barron and Sheu | proved for a surrogate that is a density (`per-datum-bound`); one made from k outputs is missing, B25c (i) |
+| On average over data, any θ | N ε², up to a constant, as in Barron and Sheu | proved, for a surrogate made from any k outputs (`uniform-loss`, B29c) |
 | Smooth model, large N | constant in N: −½ log(1 − ρ(k)), with ρ(k) the largest share, over the truths θ₀, of the variance of the score ∂ log p(x given θ₀) that is not linear in φ | proved for the linear-Gaussian model (B28), with one ρ for all truths (B29d); the limit is open |
 
 In the last, what is sufficient near θ₀ is the score at θ₀, which always exists for a smooth model. It changes with θ₀, and *that* is why no fixed t* exists: k outputs must approximate a whole family of scores in mean square, a Barron–Sheu problem for scores.
@@ -1374,7 +1374,7 @@ so a large-N loss of 0.062, 0.0043 and 0.00027 nats by the formula.
 |---|---|---|
 | B29a | *Misfit in the bounds over runs.* `Errors` with a fourth error, the misfit, apart from what the embedder loses by training; loss ≤ (1 + t) (the bound without it) + (1 + 1/t) (the misfit's), for any t > 0 | as `remainder-variance` |
 | B29b | *Errors that are any function of θ*, in place of ⟨θ, e⟩: `SizeMean` for the variance under the posterior of Σ m(θ, xᵢ), so a part shared by all data and one that averages out | the form is Cov under the posterior; finitely many θ first |
-| B29c | *N ε² on average* (B25c (i)), for a histogram: q (θ , ·) the mean of p (θ , ·) over each cell | `per-datum-bound`, which has the chain rule in it; ∣r∣ ≤ ε if log p varies by at most ε in a cell |
+| B29c | *N ε² on average* (B25c (i)), for any embedder and any likelihood; histograms and trained embedders as uses. Done (2026-12-29): `uniform-loss`, `histogram-mean`, `grid-mean`, `trained-mean`; statements in `Stats.Pairs.NearLinearStatements`, `HistogramStatements`, `TrainedMeanStatements` | `step-three`, which has the chain rule in it, and log z ≤ z − 1; below |
 | B29d | *Scores in place of t**: the linear-Gaussian bounds at each θ₀ with φ the same for all, ρ = ρ(k) uniform in θ₀ | `floor-constant` as it stands, at each θ₀ |
 | B29e | *Rates*: ρ(k) ≤ (L/(1 + m))² / I for scores with Lipschitz constant L in x and (1 + m)ᵈ bins; smoother scores and splines or polynomials later | `grid-rates`; Barron–Sheu for the smooth case |
 | B29f | *The limit*: a smooth model against its linear-Gaussian one, with a remainder in N | Laplace, Bernstein–von Mises; large |
@@ -1389,6 +1389,18 @@ B29a, d and e need no limit, and give a bound in k, M, N and the numbers of simu
 5. *`FourErrors`.* The best head at N is no worse than the fair one, trained ⊞ m; `Young`, then `ReuseFair` for the trained part and `growth` with `MisfitLimit` for m. The misfit is taken at size N, so it is not multiplied by c.
 - *Checks.* 4000 random models (2 parameters, finite laws, N up to 1000, `build/scratch/misfit.py`): no violation of `Share` with `Cells`, of `EveryTruth`, `Young`, `MisfitLimit` or `FourErrors` (the last for one truth); all but `Share` are within 6 % of an equality in some case, `Share` within 27 %.
 - *Two ways to count the misfit.* `EveryTruth` lets the head be the posterior given the pool; `FourErrors` keeps the head's width right and asks for one use of the outputs at all truths. The second is larger, but covers training.
+
+*B29c, by hand.* The user asked for a statement that is not only about histograms (2026-12-29). Take any finite log-density s and any k outputs φ, and write s (θ , x) = a θ + b x + ⟨w θ, φ x⟩ + e (θ , x), ∣e∣ ≤ ε.
+Let Z θ = E_θ exp (− e) and r = e + log Z. Then q = p e^{−r} is a density, and log q (θ , x) = c θ + b x + ⟨w θ, φ x⟩, so its posterior depends on the pool only (`PoolOnly`, by `pool-posterior`).
+1. ∣e∣ ≤ ε gives ∣log Z∣ ≤ ε, so ∣r∣ ≤ 2ε. `step-three` needs r ≥ −1, hence 2ε ≤ 1.
+2. log Z ≤ Z − 1 and exp (− e) ≤ 1 − e + e² (for e ≥ −1) give E_θ r ≤ E_θ e + Z θ − 1 ≤ E_θ e².
+3. `step-three`: E KL + KL (marginals) = N E r, and the second term is not negative. So E KL ≤ N E e² (`EmbedderLoss`), the mean square as in Barron and Sheu, and ≤ N ε² (`UniformLoss`). The hypothesis there is qbs's `Separated`.
+4. *Histograms*: a point in each cell gives `Separated` (`HistogramSeparated`, proved in qbs), so N ε² (`HistogramLoss`) and, with the grid, N (L/(1 + m))² for (1 + m)ᵈ cells (`GridLoss`). The cells may have mass 0.
+5. *Trained embedders*: `separated` (`Stats.Pairs.TrainedPairs`) gives `Separated` with C = chainEps J (2η) from a head within η on every pair. So N C² on average (`TrainedLoss`), against (N C)² for the worst data set. b x = s (θ₀ , x) is a signed test. The outputs must be, too.
+- *Checks* (`build/scratch/nearlinear.py`, `histogram.py`): 110 000 random finite models with random φ and 186 000 histograms, up to 4 parameters, N ≤ 3 by enumeration: no violation. The largest E r was 0.56 E e² (at ε = ½), so the constant could be near ½ for small ε.
+- *Heap*: `TrainedStatements` alone needs over 1700M to import, as `RatesStatements` does too. Its hypotheses in a record or a data type exhaust 2 GB; as a plain definition (`Stats.Pairs.WithTrained`) they check in 12 s.
+- *A correction in the proof*: the draft of `EmbedderLoss` claimed that e² is integrable. ∣e∣ ≤ ε bounds only the value of e, not its positive and negative parts, so this can fail; it is now a hypothesis. `UniformLoss` does not need it: its proof takes log (exp e) in place of e.
+- *Not covered*: the error of the head that is trained at N, which comes on top; that training finds such a φ; a nuisance.
 
 **Why the paper's Figure 1 works** (B28; the user's question of 2026-12-29). The statements for the linear-Gaussian limit, `UAT.Pairs.FloorStatements`, are all proved (2026-12-29): `fit-split`, `fit-best`
 (`UAT.Pairs.Floor`), `floor-constant`, `hidden-free`, `hidden-share` (`FloorVariance`), `mean-kl`, `gap-bound` (`FloorGap`). The rest is by hand and numerical. The figure: x | θ, ψ ~ N(θ, ψ) in the plane, θ the target, the
@@ -1425,7 +1437,7 @@ nearly that (`near-optimal`, `joined-final`). Missing: the same with a hidden nu
 |---|---|---|
 | B25a, done for finitely many θ (`nearly-hidden-final`; record above) | *A nearly exponential family with a hidden nuisance.* `hidden-final` for a likelihood within ε per datum, at every (θ, ψ), of the family, up to a function of x. With strong minimality of the family at 2e + 4Mε in place of 2e, E KL(p ‖ q) ≤ (N (H ζ + ε))² + κ_N, with ζ = C_J w / m | below; `set-loss` and `head-near` can be used as they are, as they hold for any ℓ; `near-final` asks that ℓ is the family's marginal, so it needs a version with an error Nε |
 | B25b, done in `src/` (`noBasis`); the instance in `stats/` is not | *No fixed basis is good for every model.* For any k functions φ on [0, 1]ᵈ there is a T, 1-Lipschitz, such that for the family exp(θ T x − A θ), θ ∈ {0, 1}, every head linear in the pool of φ is wrong in the log-odds by at least N t on some data set of size N, for every N; t = 1/(2g), where (1 + g)ᵈ ≥ k + 2, so t is of order k^{−1/d}. The embedder T, with one output, is exact, and `connected-pairs-theorem` applies to it | below; linear algebra on k + 2 points, in `src/` |
-| B25c | *Growth with N.* (i) Histograms on average: E KL ≤ N ε², not (N ε)² (item 97 of qbs's `plans/ExpFam.md`). (ii) An example in which the best head loses a bounded amount for all N | (i) the chain rule for KL, or `average-bound`; (ii) below |
+| B25c | *Growth with N.* (i), done as B29c: histograms on average: E KL ≤ N ε², not (N ε)² (item 97 of qbs's `plans/ExpFam.md`). (ii) An example in which the best head loses a bounded amount for all N | (i) the chain rule for KL, or `average-bound`; (ii) below |
 | Possible, after B25b | *The bound at size N for a profiled nuisance*, from `sup-topical`: which posterior a head trained on θ only is compared with is to be settled first, as in B17 | `Upstream.Field.Distance`, `Stats.Pairs.Distance` |
 
 *B25a, by hand.* Let ℓ be the log marginal likelihood of the family and ℓ̃ the true one, after taking off the function of x.

@@ -106,9 +106,9 @@ the same form, if `t⋆` is minimal in a stronger sense. For random training bot
 
 *Holds for* any number of outputs, with no box, and also with a hidden nuisance `ψ` whose scores are uncorrelated with those of `θ`, as for the mean and covariance of a normal law. Then an embedder that has the
 statistic for `θ` exactly loses nothing, however badly it describes `ψ`. For imperfect heads there are bounds at every `N` and `M`: the loss of a head trained at `M` and used at `N` can grow like `N/M`; that of a new head at `N` does not grow,
-but for the head's own error. No sufficient statistic of fixed size is needed: it is enough that the outputs approximate the scores at every truth. That a smooth model behaves like a linear-Gaussian one at large `N` is *not* proved.
+but for the head's own error. No sufficient statistic of fixed size is needed: it is enough that the outputs approximate the scores at every truth. For any real likelihood whose logarithm is within `ε ≤ ½` per datum of a linear function of the outputs, some pooled surrogate has a mean KL divergence of at most `N ε²`, for any prior and every `N`. That a smooth model behaves like a linear-Gaussian one at large `N` is *not* proved.
 
-→ [Details](#headline-5-an-error-that-does-not-grow-with-n). Agda: [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-share`](UAT.Pairs.FloorVariance.html#hidden-share), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free), [`every-truth`](UAT.Pairs.MisfitShare.html#every-truth).
+→ [Details](#headline-5-an-error-that-does-not-grow-with-n). Agda: [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-share`](UAT.Pairs.FloorVariance.html#hidden-share), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free), [`every-truth`](UAT.Pairs.MisfitShare.html#every-truth), [`uniform-loss`](Stats.Pairs.NearLinear.html#uniform-loss).
 
 ### 6. Networks meet the conditions on the embedder
 
@@ -967,6 +967,18 @@ of scores, as a Barron–Sheu basis approximates a family of densities. The mode
 
 For large `N` it therefore matters more that the misfit averages out than that it is small.
 
+**For the real likelihood**, with nothing linear-Gaussian, there is a bound on average over data, for any embedder `φ` with outputs that are measurable. Write the log-likelihood of one datum as `s(θ, x) = a(θ) + b(x) + ⟨w(θ), φ(x)⟩ + e(θ, x)`,
+with `|e| ≤ ε` and `2 ε ≤ 1`, and let the prior have mass 1.
+
+* **The bound.** There is a surrogate density whose log is linear in `φ(x)`, such that the KL divergence from the true posterior to the surrogate's has a mean of at most `N E e²`, for every `N` ([`embedder-loss`](Stats.Pairs.NearLinear.html#embedder-loss), for `e²` integrable), and so at most `N ε²`
+  ([`uniform-loss`](Stats.Pairs.NearLinear.html#uniform-loss)). The mean is over `θ` from the prior and `N` data from the likelihood. The surrogate's posterior depends on the data only through `N` and the pool ([`pool-only`](Stats.Pairs.NearLinearPool.html#pool-only)).
+* **The idea.** Take `e` out of the likelihood and normalise: `q = p e^(−r)` with `r = e + log Z(θ)`. By the chain rule the mean divergence is at most `N E r`, and `log z ≤ z − 1` gives `E r ≤ E e²`, since the first order cancels.
+* **Histograms.** If `s` varies by at most `ε` in `x` within each of `k` cells, their indicators give `N ε²` ([`histogram-mean`](Stats.Pairs.AnyEmbedder.html#histogram-mean)). If `s` is `L`-Lipschitz in `d` coordinates in `[0, 1]`, then `(1 + m)ᵈ` cells give `N (L/(1 + m))²`
+  ([`grid-mean`](Stats.Pairs.AnyEmbedder.html#grid-mean)), if `2 L ≤ 1 + m`.
+* **An embedder trained on pairs.** If some head is within `η` of the log-likelihood ratios on every pair, then under the hypotheses of `trained-pairs` the mean is at most `N C²`, with `C` its error per datum and `2 C ≤ 1` ([`trained-mean`](Stats.Pairs.AnyEmbedder.html#trained-mean)), against `(N C)²` for the worst data set.
+
+This is about the best use of the outputs that we can write down. A head that training finds at `N` adds its own error, and the bound still grows with `N`, unlike the one for linear-Gaussian models.
+
 ## Headline 6: networks
 
 Here the data are the inputs in a box `[ a , b ]`, the embedder is a deep
@@ -1330,6 +1342,7 @@ statement and its proof.
 | The error at size `N` is what the embedder loses plus what the head loses, and the best head is the posterior given the pool. | [`split-law`](Stats.Pairs.Split.html#split-law), [`best-head`](Stats.Pairs.Split.html#best-head) |
 | In a linear-Gaussian model the best head's error does not grow with `N`: it is set by the share of the statistic that is not linear in the outputs. A hidden nuisance costs nothing if the statistic for `θ` is linear in them. | [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free) |
 | With no sufficient statistic, in a model that is linear-Gaussian at each truth: outputs that approximate the scores at every truth to `ε²` lose at most `−½ log(1 − ε²/ι)` for one coordinate, at every `N`. Over runs, the misfit is a fourth error, at most `½ κ (N β² + ε²)`. | [`every-truth`](UAT.Pairs.MisfitShare.html#every-truth), [`cells`](UAT.Pairs.MisfitShare.html#cells), [`four-errors`](UAT.Pairs.MisfitRuns.html#four-errors) |
+| For any real likelihood and any embedder: if the log-likelihood of a datum is within `ε ≤ ½` of a linear function of the outputs, a pooled surrogate has mean KL at most `N ε²` at every `N`. Histograms, grids and embedders trained on pairs are cases. | [`uniform-loss`](Stats.Pairs.NearLinear.html#uniform-loss), [`embedder-loss`](Stats.Pairs.NearLinear.html#embedder-loss), [`histogram-mean`](Stats.Pairs.AnyEmbedder.html#histogram-mean), [`grid-mean`](Stats.Pairs.AnyEmbedder.html#grid-mean), [`trained-mean`](Stats.Pairs.AnyEmbedder.html#trained-mean) |
 | The mean and mean square of the error at size `N`, from those of the embedder, of the head trained at `M` and of the head trained at `N`, whatever their laws. | [`three-errors`](UAT.Pairs.ScalingMeans.html#three-errors) |
 | The mean and the variance over runs of a quadratic loss, exactly, for any law of the runs; which directions pay for a larger `N`. | [`mean-law`](UAT.Pairs.ScalingQuadratic.html#mean-law), [`variance-law`](UAT.Pairs.ScalingQuadratic.html#variance-law), [`capacity`](UAT.Pairs.ScalingSizes.html#capacity) |
 | In a linear-Gaussian model, with heads off by a function linear in `θ`: the law of the loss for large `N`, with its rate; the price of using a head trained at `M` for sets of `N`; a new head at `N` has a loss that does not grow but for its own error. | [`growth`](UAT.Pairs.GaussianSizes.html#growth), [`reuse`](UAT.Pairs.GaussianSizes.html#reuse), [`retrained`](UAT.Pairs.GaussianRuns.html#retrained) |
@@ -1390,9 +1403,8 @@ statement and its proof.
   such embedder yet.
 * **The paper's Figure 1 for the real model.** [Headline 5](#headline-5-an-error-that-does-not-grow-with-n) explains it for a linear-Gaussian model. That a smooth model is close to such a
   model at large `N`, and why training on pairs leaves a small `ρ`, is not proved.
-* **Models with no sufficient statistic of fixed size** that `k` outputs approximate well: for the real model there are only the bounds of order `(N ε)²`, for a likelihood within `ε` per datum of a family, and
-  [`per-datum-bound`](Stats.Pairs.AverageKL.html#per-datum-bound), of order `N ε²` on average, for a surrogate that is a density. No such surrogate has been built from `k` outputs. The bounds of [Headline 5](#with-no-sufficient-statistic) that are constant in `N`
-  need the model to be linear-Gaussian at each truth, and take `ε` as given: no Lipschitz model has been worked out.
+* **Models with no sufficient statistic of fixed size**, further than [Headline 5](#with-no-sufficient-statistic). For the real model the bounds still grow with `N`: `(N ε)²` for the worst data and `N ε²` on average. The bounds that are constant in `N`
+  need the model to be linear-Gaussian at each truth. `N ε²` is not proved with a hidden nuisance, nor for a head that is trained at `N`.
 * **Scaling laws.** `three-errors` and `variance-law` take the moments of the errors as given. The factor `c` is derived only for the linear-Gaussian model. That the KL divergence of a smooth model is nearly quadratic, its large-`M` and large-`N` limits, and any
   law in the number of simulated sets or the size of the network, are not proved.
 * **Training.** Nothing here says that a training procedure finds an embedder

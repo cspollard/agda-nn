@@ -58,21 +58,23 @@ In B25a the example took 83 % of the tokens. Loading imports takes 16–21 s of 
 4. Not agreed: a record for the model in place of `η A-stat finη finA ρ α t`; a kit for examples with two values of θ and of ψ; models as kernels, by qbs's monad (`QBS.CommMonad`), which `stats/` does not use.
    The length of `DistanceFinal` is in the measurability of the head's log-weight and the coordinates of the pool, so a better `log-marginal` would help more than more metric.
 
-## Next step: B29c, a histogram of a real likelihood loses at most N ε² on average
+## Next step: B29c with a hidden nuisance, statements first
 
-Just finished and pushed (2026-12-29): B29a, d, e, all of `UAT.Pairs.MisfitStatements`, in `UAT.Pairs.MisfitShare` and `UAT.Pairs.MisfitRuns`; guide ("With no sufficient statistic"), README and UAT.md updated. Before it: the linear-Gaussian model (`3817d26`).
+Just finished and pushed (2026-12-29): B29c, for any embedder and any real likelihood a mean KL of at most N E e² ≤ N ε². `Stats.Pairs.NearLinear` (`embedder-loss`, `uniform-loss`), `NearLinearPool`, `AnyEmbedder` (histograms, grids, pairs); by hand in UAT.md, "B29c, by hand".
 Agreed with the user: finite bounds first, parametric in the errors of the embedder, of the head trained at M and of the head trained at N; then large-M and large-N limits where needed, with empirical laws for the neural errors if need be.
 
-- *Why*: B29a, d, e take the model to be linear-Gaussian at each truth. For a real likelihood, `per-datum-bound` (`Stats.Pairs.AverageKL`) already gives E KL ≤ N · E r² with no sufficient statistic, for any surrogate q = p e^{−r}
-  that is a density, r ≥ −1. Missing is a surrogate from k outputs with a small E r².
-- *Statement, to be drafted first and shown to the user*: let log p (θ , x) vary by at most ε ≤ 1 in x within each of k cells of positive finite measure, for every θ. Let q (θ , ·) be the mean of p (θ , ·) over the cell of x.
-  Then q is a density, ∣r∣ ≤ ε, q is linear in the k indicators of the cells (so its posterior depends on the counts only, `PoolPosterior`), and the mean KL at every N is at most N ε².
-  With log p Lipschitz (constant L) on the cube and (1 + m)ᵈ cells: N (L/(1 + m))², up to the constant of the norm.
-- *Read*: `Stats.Pairs.AverageStatements` (`Normalised`, `LowerBounded`, `PerDatumBound`, `PoolPosterior`), `Stats.Pairs.Rates` (the grid); UAT.md, "No sufficient statistic" and B25c.
-- *Pitfalls*: r must be a signed test, finite at every point, so p > 0 is needed; q needs the integral over a cell as a function of θ to be a map of `S`.
+- *Why*: PAIRS never shows ψ to a head, and B29c is about the posterior of all the parameters.
+- *Statement*: s (θ , ψ , x) within ε, at every (θ, ψ), of a function linear in φ x. Then the marginal posterior of θ is within mean KL N E e² of the marginal of the surrogate's, which depends on the data only through N and the pool.
+- *By hand*: B29c with Θ × Ψ in place of Θ, then: taking the marginal does not increase KL. This is about which φ is good enough, *not* a proposal to train on (θ, ψ).
+- *Done* is: statements drafted, tested by numbers, agreed with the user, then proved.
+- *Read*: `Stats.Pairs.NearLinearStatements`, `NearLinear`, `AverageStatements` (`StepThree`), `HiddenStatements`, `HiddenMarginal`. Look first for a data-processing inequality for KL in qbs and in `AverageKL`; whether there is one that fits has not been checked.
+- *Pitfalls*: comparing `atSg` of particular tests can take 50 s: use the lemmas over variables in `NearLinearDensity` (`atSg-+T`, `atSg-∘T`, `atSg-logT`; `atSg-*T` is in `NearLinearMean`). A bound on the value of a signed test says nothing about its two parts, so integrability needs a hypothesis or `logT (expWT e)`.
+  `TrainedMean` and `AnyEmbedder` need `-c` or 2 GB.
+
+Offered and put off (the user, 2026-12-29, "not now"): an index of all signatures, one generated file per module in `build/`, with a script to search it. Too large to read whole (0.8 MB for `src/` and `stats/`).
 
 Small, from the linear-Gaussian model: log ∫ exp satisfies `Invariant` (in `stats/`, needs a translation-invariant measure on ℝⁿ), so that `eliminate` covers the marginal likelihood; how biased a head trained at M is at N when ψ has a prior of its own.
-Then B29b (errors that are any function of θ) and f (the limit); the moments C, K₃, K₄ for an average over S independent sets, or a measured law; `TiltKL` (`SpreadStatements`), KL against its quadratic form for one posterior; then smooth models (Laplace, Bernstein–von Mises).
+Then the constant ½ in B29c (Hoeffding's lemma), the head trained at N on top of B29c, B29b (errors that are any function of θ) and f (the limit); the moments C, K₃, K₄ for an average over S independent sets, or a measured law; `TiltKL` (`SpreadStatements`), KL against its quadratic form for one posterior; then smooth models (Laplace, Bernstein–von Mises).
 
 Left of B28: the limit itself (Bernstein–von Mises with an error bound; large), and several coordinates of θ at once.
 Left of B26: `SmallSizesFail` (M ≤ m can fail; sums determine the data only up to ¬¬ over an abstract field, enough as ≤ is stable), and `Steady` for networks (from `UAT.Pairs.Newton`) and for
@@ -81,7 +83,7 @@ Then the rest of B25b, in `stats/`: T of `noBasis` as an instance of `connected-
 
 ## After that
 
-- B25c, growth with N: histograms on average, and an example with a loss bounded in N.
+- B25c (ii), growth with N: an example with a loss bounded in N.
 - B15, first part: a mean excess loss for a linear head trained by stochastic gradient descent on a frozen embedder: at most D²/(2γn) + γG²/2 above *the best linear head*, for the
   averaged weights. So K₂ in `joined-mean` and `hidden-mean` becomes that plus the best linear head's own excess over the posterior given the pool, which a nonlinear head need not
   have. The linear head bounds a nonlinear one only if that one's loss is no larger, which can be measured on held-out simulations. B17 (profiles) is the alternative.

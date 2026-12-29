@@ -3,6 +3,7 @@
 -- The modules of the statistical library about approximation and training,
 -- for their pages (`make html`); the others are in Stats.Everything.
 module Stats.EverythingTraining where
+import Stats.Pairs.AnyEmbedder
 import Stats.Pairs.AnySize
 import Stats.Pairs.AnySizeStatements
 import Stats.Pairs.AnySizeTests
@@ -47,6 +48,8 @@ import Stats.Pairs.HiddenMarginal
 import Stats.Pairs.HiddenNear
 import Stats.Pairs.HiddenStatements
 import Stats.Pairs.HiddenSums
+import Stats.Pairs.Histogram
+import Stats.Pairs.HistogramStatements
 import Stats.Pairs.Inputs
 import Stats.Pairs.LossAlg
 import Stats.Pairs.LossBase
@@ -61,6 +64,11 @@ import Stats.Pairs.LossSquare
 import Stats.Pairs.LossStatements
 import Stats.Pairs.LossTheorem
 import Stats.Pairs.MetricStatements
+import Stats.Pairs.NearLinear
+import Stats.Pairs.NearLinearDensity
+import Stats.Pairs.NearLinearMean
+import Stats.Pairs.NearLinearPool
+import Stats.Pairs.NearLinearStatements
 import Stats.Pairs.Nearly
 import Stats.Pairs.NearlyExample
 import Stats.Pairs.NearlyExampleBounds
@@ -110,6 +118,8 @@ import Stats.Pairs.SplitParts
 import Stats.Pairs.SplitStatements
 import Stats.Pairs.TrainedCoefficients
 import Stats.Pairs.TrainedHead
+import Stats.Pairs.TrainedMean
+import Stats.Pairs.TrainedMeanStatements
 import Stats.Pairs.TrainedOptimal
 import Stats.Pairs.TrainedPairs
 import Stats.Pairs.TrainedStatements
@@ -118,3 +128,4 @@ import Stats.Pairs.TuplesExample
 import Stats.Pairs.TuplesExampleBox
 import Stats.Pairs.TuplesTrained
 import Stats.Pairs.TuplesTrainedStatements
+import Stats.Pairs.WithTrained
