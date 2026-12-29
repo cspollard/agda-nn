@@ -116,6 +116,9 @@ import UAT.Pairs.Jacobian
 import UAT.Pairs.Layers
 import UAT.Pairs.Metric
 import UAT.Pairs.MetricStatements
+import UAT.Pairs.MisfitRuns
+import UAT.Pairs.MisfitShare
+import UAT.Pairs.MisfitStatements
 import UAT.Pairs.NearlyArithmetic
 import UAT.Pairs.Network
 import UAT.Pairs.NetworkAlgebra

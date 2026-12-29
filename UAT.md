@@ -1355,16 +1355,16 @@ The model that `ThreeErrors` and `Capacity` ask for, at every N and M, for any n
 - *Checks.* 1500 random models with 2 + 2 parameters, finite laws of the truth and the data, N up to 10⁴: the three identities (`Eliminate`, `Divergence`, `SizeMean`, the last by enumeration of the data) hold to 10⁻¹³; no violation of `Growth`, `Reuse`, `ReuseFair`, each nearly an equality in some case.
 - *Not covered*: heads with a wrong posterior width (an error quadratic in θ; then the KL has a logarithm, as in B28), so the posterior given the pool, which is wider, is not in the class. That log ∫ exp satisfies `Invariant` belongs in `stats/`.
 
-**No sufficient statistic** (B29; asked for by the user on 2026-12-29; a plan, nothing is stated in Agda). `GaussianStatements` assumes that T and U are sufficient; only the embedder may miss part of them. What if no statistic of fixed size is
+**No sufficient statistic** (B29; asked for by the user on 2026-12-29). B29a, d and e are proved (2026-12-29): statements in `UAT.Pairs.MisfitStatements`, proofs in `UAT.Pairs.MisfitShare` (`share`, `cells`, `every-truth`) and `UAT.Pairs.MisfitRuns` (`young`, `misfit-limit`, `four-errors`). B29b, c and f are open. `GaussianStatements` assumes that T and U are sufficient; only the embedder may miss part of them. What if no statistic of fixed size is
 sufficient, but k outputs come close, as in Barron and Sheu? *Known*: likelihoods within ε per datum of a family, with a loss of order (N ε)² (`near-optimal`, `nearly-hidden-final`); outputs with ε = L/(1 + m) for (1 + m)ᵈ of them (`grid-rates`);
-no k functions serve every model (`noBasis`). *Missing*: the misfit as an error of its own in the bounds over runs, and the right growth with N.
+no k functions serve every model (`noBasis`). *Missing* before B29: the misfit as an error of its own in the bounds over runs, and the right growth with N.
 The object is the misfit of the likelihood itself, m(θ, x) = log p(x given θ) − ⟨w θ, φ x⟩ − a θ, up to a function of x, for the best w and a. No t* appears. Three regimes, by hand, for ε(k) the size of m:
 
 | Regime | Loss | Status |
 |---|---|---|
 | Worst case over data sets, ε uniform | (N ε)² | proved |
-| On average over data, any θ | N ε², up to a constant, as in Barron and Sheu | B25c (i), open |
-| Smooth model, large N | constant in N: −½ log(1 − ρ(k)), with ρ(k) the largest share, over the truths θ₀, of the variance of the score ∂ log p(x given θ₀) that is not linear in φ | proved for the linear-Gaussian model (B28), the limit is open |
+| On average over data, any θ | N ε², up to a constant, as in Barron and Sheu | proved for a surrogate that is a density (`per-datum-bound`); one made from k outputs is missing, B25c (i) |
+| Smooth model, large N | constant in N: −½ log(1 − ρ(k)), with ρ(k) the largest share, over the truths θ₀, of the variance of the score ∂ log p(x given θ₀) that is not linear in φ | proved for the linear-Gaussian model (B28), with one ρ for all truths (B29d); the limit is open |
 
 In the last, what is sufficient near θ₀ is the score at θ₀, which always exists for a smooth model. It changes with θ₀, and *that* is why no fixed t* exists: k outputs must approximate a whole family of scores in mean square, a Barron–Sheu problem for scores.
 *Example*: the Cauchy location model, no sufficient statistic of fixed size. With k fixed histogram bins, for θ₀ in [−1, 1], numerically ρ(k) ≈ 8.8/k²: 0.117 at k = 8, 0.0085 at 32, 0.00054 at 128,
@@ -1374,12 +1374,21 @@ so a large-N loss of 0.062, 0.0043 and 0.00027 nats by the formula.
 |---|---|---|
 | B29a | *Misfit in the bounds over runs.* `Errors` with a fourth error, the misfit, apart from what the embedder loses by training; loss ≤ (1 + t) (the bound without it) + (1 + 1/t) (the misfit's), for any t > 0 | as `remainder-variance` |
 | B29b | *Errors that are any function of θ*, in place of ⟨θ, e⟩: `SizeMean` for the variance under the posterior of Σ m(θ, xᵢ), so a part shared by all data and one that averages out | the form is Cov under the posterior; finitely many θ first |
-| B29c | *N ε² on average* (B25c (i)) | the chain rule for KL |
+| B29c | *N ε² on average* (B25c (i)), for a histogram: q (θ , ·) the mean of p (θ , ·) over each cell | `per-datum-bound`, which has the chain rule in it; ∣r∣ ≤ ε if log p varies by at most ε in a cell |
 | B29d | *Scores in place of t**: the linear-Gaussian bounds at each θ₀ with φ the same for all, ρ = ρ(k) uniform in θ₀ | `floor-constant` as it stands, at each θ₀ |
 | B29e | *Rates*: ρ(k) ≤ (L/(1 + m))² / I for scores with Lipschitz constant L in x and (1 + m)ᵈ bins; smoother scores and splines or polynomials later | `grid-rates`; Barron–Sheu for the smooth case |
 | B29f | *The limit*: a smooth model against its linear-Gaussian one, with a remainder in N | Laplace, Bernstein–von Mises; large |
 
-B29a, d and e need no limit, and give a bound in k, M, N and the numbers of simulated sets together.
+B29a, d and e need no limit, and give a bound in k, M, N and the numbers of simulated sets together. *By hand*, in the linear-Gaussian model at each truth t:
+1. *`Share`.* If each combination z of the scores at t is within εε ∣z∣² in mean square of a linear function of φ, so is its fit (`fit-best`, as the fit of T and of U together is that of z). With information ≥ ι in every direction that is at most ρ = εε/ι
+   of the score's variance. `EveryTruth`: `floor-constant` at each t, with one ρ. So the loss for one coordinate is at most −½ log(1 − ρ) at every N and t (`gap-bound`), and no t* was used.
+2. *`Cells`.* In a cell every score is within ε of its centre; take the centre's combination as the weight, then Cauchy–Schwarz. The number of cells and a Lipschitz constant give ε as in `grid-rates`; that arithmetic is in `stats/`.
+   The outputs of a histogram sum to 1, so centred scores have centred fits. For other φ a constant output must be among them, or φ centred at each t.
+3. *`Young`.* 2 ⟨e, S m⟩ ≤ t ⟨e, S e⟩ + s ⟨m, S m⟩ for s t = 1, then means, by `size-mean`.
+4. *`MisfitLimit`.* tr(J V) = E ⟨m, J m⟩ − ⟨b, J b⟩ ≤ κ E ∣m∣², and ⟨b, J b⟩ ≤ κ ∣b∣². So one formula, ½ κ (n β² + ε²), has two of the three regimes above: n ε² if the misfit may be biased, constant if it is not.
+5. *`FourErrors`.* The best head at N is no worse than the fair one, trained ⊞ m; `Young`, then `ReuseFair` for the trained part and `growth` with `MisfitLimit` for m. The misfit is taken at size N, so it is not multiplied by c.
+- *Checks.* 4000 random models (2 parameters, finite laws, N up to 1000, `build/scratch/misfit.py`): no violation of `Share` with `Cells`, of `EveryTruth`, `Young`, `MisfitLimit` or `FourErrors` (the last for one truth); all but `Share` are within 6 % of an equality in some case, `Share` within 27 %.
+- *Two ways to count the misfit.* `EveryTruth` lets the head be the posterior given the pool; `FourErrors` keeps the head's width right and asks for one use of the outputs at all truths. The second is larger, but covers training.
 
 **Why the paper's Figure 1 works** (B28; the user's question of 2026-12-29). The statements for the linear-Gaussian limit, `UAT.Pairs.FloorStatements`, are all proved (2026-12-29): `fit-split`, `fit-best`
 (`UAT.Pairs.Floor`), `floor-constant`, `hidden-free`, `hidden-share` (`FloorVariance`), `mean-kl`, `gap-bound` (`FloorGap`). The rest is by hand and numerical. The figure: x | θ, ψ ~ N(θ, ψ) in the plane, θ the target, the

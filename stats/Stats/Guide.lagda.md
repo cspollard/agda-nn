@@ -106,9 +106,9 @@ the same form, if `t⋆` is minimal in a stronger sense. For random training bot
 
 *Holds for* any number of outputs, with no box, and also with a hidden nuisance `ψ` whose scores are uncorrelated with those of `θ`, as for the mean and covariance of a normal law. Then an embedder that has the
 statistic for `θ` exactly loses nothing, however badly it describes `ψ`. For imperfect heads there are bounds at every `N` and `M`: the loss of a head trained at `M` and used at `N` can grow like `N/M`; that of a new head at `N` does not grow,
-but for the head's own error. That a smooth model behaves like a linear-Gaussian one at large `N` is *not* proved.
+but for the head's own error. No sufficient statistic of fixed size is needed: it is enough that the outputs approximate the scores at every truth. That a smooth model behaves like a linear-Gaussian one at large `N` is *not* proved.
 
-→ [Details](#headline-5-an-error-that-does-not-grow-with-n). Agda: [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-share`](UAT.Pairs.FloorVariance.html#hidden-share), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free).
+→ [Details](#headline-5-an-error-that-does-not-grow-with-n). Agda: [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-share`](UAT.Pairs.FloorVariance.html#hidden-share), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free), [`every-truth`](UAT.Pairs.MisfitShare.html#every-truth).
 
 ### 6. Networks meet the conditions on the embedder
 
@@ -951,6 +951,22 @@ Now let the head be imperfect: its log-density is off by `⟨θ , Σ e(xᵢ)⟩`
 These heads also satisfy the hypotheses of [`three-errors`](UAT.Pairs.ScalingMeans.html#three-errors), with no rest ([`model-errors`](UAT.Pairs.GaussianRuns.html#model-errors)). The laws of the truth and of the data are arbitrary, so the simulation may be wrong; that enters as a bias.
 If `ψ` has a prior of its own and is correlated with `θ`, the score that the head should learn changes with `N` ([`efficient`](UAT.Pairs.GaussianNuisance.html#efficient) is the case without a prior), and a head trained at `M` is biased at `N`. How much is not worked out.
 
+### With no sufficient statistic
+
+Many likelihoods have no sufficient statistic of fixed size; the Cauchy location model is one. Near a truth `t`, what matters about a datum is its **scores** at `t`, and these change with `t`. So one set of outputs `φ` has to approximate a whole family
+of scores, as a Barron–Sheu basis approximates a family of densities. The model at each truth is still taken to be linear-Gaussian.
+
+* **One share for all truths.** Suppose that at every truth each combination `z` of the scores is within `ε² ∣z∣²` in mean square of a linear function of `φ` ([`Close`](UAT.Pairs.MisfitStatements.html#Close)), and that one datum has information at least `ι` in every
+  direction. Then `ρ = ε²/ι` bounds the share that `φ` misses ([`share`](UAT.Pairs.MisfitShare.html#share)). If `ρ < 1`, then `(1 − ρ) u ≤ v ≤ u` at every truth and every `N` ([`every-truth`](UAT.Pairs.MisfitShare.html#every-truth)), so the mean KL divergence for one coordinate is at most
+  `−½ log (1 − ρ)`.
+* **Histograms.** If `φ` tells the cell of a datum, and in each cell the scores at `t` stay within `ε` of a centre, then they are `Close` with that `ε²` ([`cells`](UAT.Pairs.MisfitShare.html#cells)).
+* **The misfit in the bounds over runs.** Let `m` be what a fixed use of the outputs gets wrong on one datum, whatever the training. Let its mean square be at most `ε²`, the square of its mean at most `β²`, both at every truth, and the inverse
+  information at most `κ`. Then its loss is at most `½ κ (N β² + ε²)` ([`misfit-limit`](UAT.Pairs.MisfitRuns.html#misfit-limit)). So a biased misfit costs up to `N ε²`, and one that averages out costs a constant.
+* **All the errors together.** With a new head at `N`, for any `s, t ≥ 0` with `s t = 1`, the mean loss over runs is at most `(1 + t) c · E(embedder) + (1 + s) · ½ κ (N β² + ε²) + E(new head)` ([`four-errors`](UAT.Pairs.MisfitRuns.html#four-errors)). Here `embedder` is the loss at
+  `M` of an unbiased head, from what training loses beyond the misfit, and `c ≤ 1 + π/M` is the factor above. The misfit is not multiplied by `c`.
+
+For large `N` it therefore matters more that the misfit averages out than that it is small.
+
 ## Headline 6: networks
 
 Here the data are the inputs in a box `[ a , b ]`, the embedder is a deep
@@ -1313,6 +1329,7 @@ statement and its proof.
 | A small mean KL on pairs gives the bound of `trained-pairs`, for any head and finitely many parameters. | [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) |
 | The error at size `N` is what the embedder loses plus what the head loses, and the best head is the posterior given the pool. | [`split-law`](Stats.Pairs.Split.html#split-law), [`best-head`](Stats.Pairs.Split.html#best-head) |
 | In a linear-Gaussian model the best head's error does not grow with `N`: it is set by the share of the statistic that is not linear in the outputs. A hidden nuisance costs nothing if the statistic for `θ` is linear in them. | [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free) |
+| With no sufficient statistic, in a model that is linear-Gaussian at each truth: outputs that approximate the scores at every truth to `ε²` lose at most `−½ log(1 − ε²/ι)` for one coordinate, at every `N`. Over runs, the misfit is a fourth error, at most `½ κ (N β² + ε²)`. | [`every-truth`](UAT.Pairs.MisfitShare.html#every-truth), [`cells`](UAT.Pairs.MisfitShare.html#cells), [`four-errors`](UAT.Pairs.MisfitRuns.html#four-errors) |
 | The mean and mean square of the error at size `N`, from those of the embedder, of the head trained at `M` and of the head trained at `N`, whatever their laws. | [`three-errors`](UAT.Pairs.ScalingMeans.html#three-errors) |
 | The mean and the variance over runs of a quadratic loss, exactly, for any law of the runs; which directions pay for a larger `N`. | [`mean-law`](UAT.Pairs.ScalingQuadratic.html#mean-law), [`variance-law`](UAT.Pairs.ScalingQuadratic.html#variance-law), [`capacity`](UAT.Pairs.ScalingSizes.html#capacity) |
 | In a linear-Gaussian model, with heads off by a function linear in `θ`: the law of the loss for large `N`, with its rate; the price of using a head trained at `M` for sets of `N`; a new head at `N` has a loss that does not grow but for its own error. | [`growth`](UAT.Pairs.GaussianSizes.html#growth), [`reuse`](UAT.Pairs.GaussianSizes.html#reuse), [`retrained`](UAT.Pairs.GaussianRuns.html#retrained) |
@@ -1373,7 +1390,9 @@ statement and its proof.
   such embedder yet.
 * **The paper's Figure 1 for the real model.** [Headline 5](#headline-5-an-error-that-does-not-grow-with-n) explains it for a linear-Gaussian model. That a smooth model is close to such a
   model at large `N`, and why training on pairs leaves a small `ρ`, is not proved.
-* **Models with no sufficient statistic of fixed size** that `k` outputs approximate well: only the bounds of order `(N ε)²`, for a likelihood within `ε` per datum of a family.
+* **Models with no sufficient statistic of fixed size** that `k` outputs approximate well: for the real model there are only the bounds of order `(N ε)²`, for a likelihood within `ε` per datum of a family, and
+  [`per-datum-bound`](Stats.Pairs.AverageKL.html#per-datum-bound), of order `N ε²` on average, for a surrogate that is a density. No such surrogate has been built from `k` outputs. The bounds of [Headline 5](#with-no-sufficient-statistic) that are constant in `N`
+  need the model to be linear-Gaussian at each truth, and take `ε` as given: no Lipschitz model has been worked out.
 * **Scaling laws.** `three-errors` and `variance-law` take the moments of the errors as given. The factor `c` is derived only for the linear-Gaussian model. That the KL divergence of a smooth model is nearly quadratic, its large-`M` and large-`N` limits, and any
   law in the number of simulated sets or the size of the network, are not proved.
 * **Training.** Nothing here says that a training procedure finds an embedder
