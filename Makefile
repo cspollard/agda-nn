@@ -29,7 +29,7 @@ $(REALS):
 $(QBS):
 	git submodule update --init lib/qbs
 
-.PHONY: check check-stats html profile layout upstream docs-check test-harness clean
+.PHONY: check check-stats live live-stop html profile layout upstream docs-check test-harness clean
 
 check: $(LIBS)
 	$(CHECK) src/AgdaNN/Everything.agda -- $(AGDA)
@@ -37,6 +37,16 @@ check: $(LIBS)
 # The statistical library, with the part of qbs that it imports.
 check-stats: $(LIBS) $(QBS)
 	$(CHECK) $$(find stats/Stats -name '*.agda' -o -name '*.lagda.md' | sort) -- $(AGDA)
+
+# One module, in an Agda process that stays alive between calls: for the
+# edits in between, not in place of the two targets above.
+#   make -s live F=stats/Stats/Guide.lagda.md [T=seconds]
+T ?= 100
+live: $(LIBS) $(QBS)
+	@python3 -I scripts/live.py --timeout $(T) $(F) -- $(AGDA)
+
+live-stop:
+	@python3 -I scripts/live.py --stop
 
 # The site, in build/html: the landing page docs/index.md, the guide
 # (stats/Stats/Guide.lagda.md), and every module as a clickable page.  The
@@ -87,6 +97,7 @@ test-harness:
 	python3 -I test/layout_test.py
 	python3 -I test/guide_links_test.py
 	python3 -I test/check_each_test.py
+	python3 -I test/live_test.py
 
 clean:
 	rm -rf build _build stats/_build

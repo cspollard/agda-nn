@@ -18,6 +18,8 @@ if "BAD" in src.read_text():
     sys.exit(1)
 project = top / "stats" if src.is_relative_to(top / "stats") else top
 out = project / "_build/0/agda" / src.relative_to(project).with_suffix(".agdai")
+if out.exists():
+    sys.exit("would load an interface instead of checking")
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("")
 with open(top / "log", "a") as log:
@@ -63,6 +65,7 @@ def main():
         (top / "src/C.agda").write_text("BAD")
         run("", 1)                  # a failure is reported
         run("", 1)                  # and not recorded as checked
+        assert not list(top.rglob("*.old"))
         (top / "src/C.agda").write_text("")
         run("")                     # back to what did check
         (top / "stats/stats.agda-lib").write_text("flags: --safe")

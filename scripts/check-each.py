@@ -15,7 +15,8 @@ hashes its source, the keys of its imports, the projects' .agda-lib
 files and the Agda command (without the path of the checkout) and version.
 File times play no part, so _build directories restored into a fresh checkout
 (CI) or copied with it still count.  The
-roots are skipped like the rest.  To check a module again, remove its
+roots are skipped like the rest.  Any other is checked from its source, even
+if Agda has an interface for it from elsewhere (scripts/live.py).  To check a module again, remove its
 interface; to check everything again, remove the _build directories.
 
 Each module checked is printed with its time, and those that took over a
@@ -72,13 +73,13 @@ def project_of(src):
     return next(p for p in PROJECTS if src.is_relative_to(SOURCES[p]))
 
 
-def has_interface(src):
+def interfaces(src):
     project = project_of(src)
     # Agda names the interface of M.lagda.md M.agdai.
     name = str(src.relative_to(project))
     suffix = next(x for x in SUFFIXES if name.endswith(x))
     rel = name.removesuffix(suffix) + ".agdai"
-    return any(project.glob(f"_build/*/agda/{rel}"))
+    return list(project.glob(f"_build/*/agda/{rel}"))
 
 
 def digest(*parts):
@@ -150,11 +151,20 @@ def main():
         rel = src.relative_to(TOP)
         project = project_of(src)
         name = str(src.relative_to(project))
-        if records[project].get(name) == key[src] and has_interface(src):
+        if records[project].get(name) == key[src] and interfaces(src):
             continue
+        # Another process may have checked this source (scripts/live.py does).
+        # Agda would load that interface, and the time and the heap measured
+        # here would not be those of a check.  Put back after a failure, for
+        # the source that it belongs to.
+        aside = [(f, f.with_name(f.name + ".old")) for f in interfaces(src)]
+        for f, old in aside:
+            f.replace(old)
         start = time.time()
         code = subprocess.run(agda + [str(src)], capture_output=True, text=True,
                               cwd=TOP if project in BASE else STATS)
+        for f, old in aside:
+            old.unlink() if code.returncode == 0 else old.replace(f)
         if code.returncode != 0:
             sys.stdout.write(code.stdout + code.stderr)
             print(f"FAILED: {rel}")

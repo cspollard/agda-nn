@@ -49,6 +49,12 @@ rules, cut down to what applies to this library.
   (`scripts/check-each.py`), because one process keeps the memory of
   every module it has checked; do the same rather than checking
   `AgdaNN.Everything` from cold.
+- **While working on a module**, check it with `make -s live F=FILE`: one
+  Agda process, with the same cap, stays alive and has the imports loaded.
+  It is one process for all who call it, and counts as one of the two that
+  this machine has room for; `make live-stop` ends it. It does not replace
+  `make check` and `make check-stats`: only those measure time and heap from
+  a new process.
 - **Every module must type-check in under 60 s.** `make check`
   and `make check-stats` print the time of each module they check, loading
   its dependencies included, and list those over the limit; time such a
