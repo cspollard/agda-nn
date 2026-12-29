@@ -13,7 +13,7 @@ Last written 2026-12-29.
   - B14, both bounds at size N for random training (`Stats.Pairs.Random*`: `joined-high-probability`, `joined-mean`, `hidden-high-probability`, `hidden-mean`).
 - `make check` and `make check-stats` skip every unchanged module, roots included, and list those over 60 s (`test/check_each_test.py` tests that).
   `make html` and `make profile` are not pre-commit checks (the user, 2026-12-28).
-- The guide (`stats/Stats/Guide.lagda.md`) has a section "The paper's Theorem 1": every symbol, every assumption, the differences from the paper.
+- The guide (`stats/Stats/Guide.lagda.md`): a short prelude, six headlines in words, then one section for each with the assumptions, the proof idea and the Agda (2026-12-29). A new main result gets a line in its headline, text in that section and a row in "All results at a glance".
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a

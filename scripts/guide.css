@@ -11,6 +11,14 @@ body {
 h1, h2, h3 { line-height: 1.25; }
 h2 { margin-top: 2rem; border-bottom: 1px solid #ddd; }
 a { color: #0b57b0; }
+blockquote {
+  margin: 0.75rem 0;
+  padding: 0.6rem 1rem;
+  border-left: 4px solid #0b57b0;
+  background: #f2f6fc;
+  font-size: 1.05em;
+}
+blockquote p { margin: 0; }
 table { border-collapse: collapse; }
 th, td { border: 1px solid #ddd; padding: 0.3rem 0.6rem; text-align: left; vertical-align: top; }
 code, pre { font-family: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 0.88em; }
