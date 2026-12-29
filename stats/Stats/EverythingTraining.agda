@@ -55,6 +55,16 @@ import Stats.Pairs.LossSizes
 import Stats.Pairs.LossSquare
 import Stats.Pairs.LossStatements
 import Stats.Pairs.LossTheorem
+import Stats.Pairs.Nearly
+import Stats.Pairs.NearlyExample
+import Stats.Pairs.NearlyExampleBounds
+import Stats.Pairs.NearlyExampleLogs
+import Stats.Pairs.NearlyExampleLoss
+import Stats.Pairs.NearlyExampleModel
+import Stats.Pairs.NearlyExampleNumbers
+import Stats.Pairs.NearlyExampleTraining
+import Stats.Pairs.NearlyMarginal
+import Stats.Pairs.NearlyStatements
 import Stats.Pairs.NetworkFinal
 import Stats.Pairs.NetworkFinalStatements
 import Stats.Pairs.NetworkGrid

@@ -209,6 +209,9 @@ These bounds are for models with no nuisance. `Stats.Pairs.Hidden` has one for a
 never shown to a head: with a small loss on θ at size M ≥ 2m, the mean KL divergence from the marginal posterior is at most
 (N H ζ)² + κ_N (`hidden-final`). It assumes that the sum of the statistic is minimal at size M in a quantitative sense. Without some such
 hypothesis an embedder can be right for θ on up to 2 data and wrong on 3 (`UAT.Pairs.HiddenFail`).
+`Stats.Pairs.Nearly` has the same for a likelihood that is only within ε per datum of an exponential family, up to a function of the datum:
+the bound is (N (H ζ + ε))² + κ_N (`nearly-hidden-final`), with the minimality asked of the family at 2e + 4Mε, for a width w ≥ 0.
+`Stats.Pairs.NearlyExample` meets its hypotheses with ε > 0.
 Both bounds also hold for random training: `Stats.Pairs.RandomJoined` and `RandomHiddenFinal` turn bounds on the mean losses over runs into
 one that holds but for runs of small mass (`joined-high-probability`, `hidden-high-probability`), and one on the mean (`joined-mean`, `hidden-mean`).
 `Stats.Pairs.NetworkFinal` compares the loss with that of networks only (`grid-net-final`).

@@ -755,6 +755,26 @@ data do not.
 
 `RandomJoined` and `RandomHidden` need 1.7 GB, so `RandomHiddenFinal`, which puts `hidden-final` in at every run, is a module of its own.
 
+**A nearly exponential family with a hidden nuisance (2026-12-29)** (`Stats.Pairs.NearlyStatements`; proofs in `NearlyMarginal` and `Nearly`,
+arithmetic in `UAT.Pairs.NearlyArithmetic`): step B25a, for finitely many θ. The true log-likelihood of a datum is within ε, at every (θ, ψ),
+of ⟨η, t x⟩ − A plus a function c of the datum (`Close`). Training and the posteriors are those of the true marginal likelihood.
+- *The bound* (`nearly-hidden-final`). The hypotheses of `hidden-final`, with `StrongMinimal` asked of the family's marginals at
+  2 (e + 2Mε) and with w ≥ 0. Then
+    E KL(p(θ | xs) ‖ q) ≤ (N (H ζ + ε))² + κ_N, with ζ = C_J w / m.
+- *Its parts*: `marginal-near` (the true log marginals at size N are within Nε of the family's plus Σ c), `nearly-loss` and `nearly-final`
+  (from `StatisticNear ζ` to size N). `set-loss` and `head-near` are used as they are, as planned.
+- *One hypothesis more than planned*: w ≥ 0 (ζ ≥ 0 in `nearly-loss` and `nearly-final`). With no statistic (k = 0) `StrongMinimal` and
+  `StatisticNear` hold for every w and ζ, and a negative one could cancel Nε, which would make the bound false (by hand, not formalised). For ε = 0 the square hides the sign.
+- *Example* (`NearlyExample`; parts in `NearlyExampleModel`, `NearlyExampleBounds`, `NearlyExampleLogs`, `NearlyExampleLoss`, `NearlyExampleNumbers`,
+  `NearlyExampleTraining`). The model of `HiddenExample` with ε (t x)² added to the exponent at θ = 3, ψ = 2; the embedder is still t, the head
+  the unperturbed model's, and ε = γ / 64 with γ a lower bound of the posterior masses, so ε > 0 (`0<ε`). Its loss is at most (2ε)².
+- *Not proved in the example*: that the loss is not 0, or that the perturbation or ψ changes a posterior. The embedder is chosen, not trained,
+  and the data sets are drawn from uniform laws, not from the model.
+- *Pitfalls*: a `record` with `sixtyfour` in the type of a field exhausts the heap (in the positivity check); and writing out again the types of
+  the facts of `choose` took over 30 s, so `NearlyExampleNumbers` keeps them as one product. `Val` is a function: a proof of `KLAt` whose value was not written with
+  `truth` and `guess` themselves took 90 s, and written with them 0.2 s (`kl-at`). A bound of the parameters taken from another module, whose
+  proof used its own private terms, took 150 s.
+
 **Networks with a given number of outputs (2026-12-28)** (`Stats.Pairs.NetworkRatesStatements`, `NetworkFinalStatements`; proofs in
 `UAT.Pairs.HatNet`, `NetworkAlgebra`, `Stats.Pairs.NetworkGrid`, `NetworkHats`, `NetworkRates`, `NetworkFinal`): step B10 for networks, item
 88 of qbs's `plans/ExpFam.md`. The data lie in a box of Aᵖ, and h = 1/(1 + m).
@@ -926,7 +946,7 @@ almost all weights is not stated. (5) An instance for the compiled networks.
    (b) *Nearly sufficient at size 2 ⇒ nearly sufficient at size N*, the
    approximate form of PAIRS, and how good an embedder trained on pairs is:
    planned on 2026-12-27, in "Approximation quality under PAIRS training" below.
-   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23 and B24 are done. B25 is next.
+   Steps B1 to B10, B9a, B11a, B11b, B12, B13, and B14, B18 to B20 (but B20e), B22, B23, B24 and B25a are done. B25b is next.
    (c) Deep sets whose embedder is trained together with the readout: apply the
    theorem to the embedder part of `SetNetᵈ`.
    (d) *How many outputs k the embedder needs* for a given tolerance, by the
@@ -1215,14 +1235,14 @@ Such a head is not continuous. That a law of tω with a density would do in plac
    Then a prior that sees every θ needs care, as Θ is not finite: it stays a hypothesis at first.
 5. Then one law, to show that the hypotheses on ρ can be met with τ unbounded: an exponential law, which qbs has (`Continuous/ExpFamilyRate`).
 
-**Models that are only nearly exponential families** (B25; agreed with the user on 2026-12-28, after B24 and before B15; nothing is proved yet).
+**Models that are only nearly exponential families** (B25; agreed with the user on 2026-12-28, after B24 and before B15; B25a is proved, the rest is not).
 The question: how well does PAIRS do on a generic likelihood, compared with a histogram or a Barron–Sheu basis? Known without a nuisance: if
 log p(x given θ) is within ε of a(θ) + b(x) + ⟨w(θ), T x⟩ for some T with k outputs, the best posterior from T has KL ≤ (N ε)², and a trained embedder
 nearly that (`near-optimal`, `joined-final`). Missing: the same with a hidden nuisance, a lower bound for fixed bases, and the right growth with N.
 
 | Step | Statement | Route |
 |---|---|---|
-| B25a | *A nearly exponential family with a hidden nuisance.* `hidden-final` for a likelihood within ε per datum, at every (θ, ψ), of the family, up to a function of x. With strong minimality of the family at 2e + 4Mε in place of 2e, E KL(p ‖ q) ≤ (N (H ζ + ε))² + κ_N, with ζ = C_J w / m | below; `set-loss` and `head-near` can be used as they are, as they hold for any ℓ; `near-final` asks that ℓ is the family's marginal, so it needs a version with an error Nε |
+| B25a, done for finitely many θ (`nearly-hidden-final`; record above) | *A nearly exponential family with a hidden nuisance.* `hidden-final` for a likelihood within ε per datum, at every (θ, ψ), of the family, up to a function of x. With strong minimality of the family at 2e + 4Mε in place of 2e, E KL(p ‖ q) ≤ (N (H ζ + ε))² + κ_N, with ζ = C_J w / m | below; `set-loss` and `head-near` can be used as they are, as they hold for any ℓ; `near-final` asks that ℓ is the family's marginal, so it needs a version with an error Nε |
 | B25b | *No fixed basis is good for every model.* For any k functions φ on [0, 1]ᵈ there is a T, 1-Lipschitz, such that for the family exp(θ T x − A θ), θ ∈ {0, 1}, every head linear in the pool of φ is wrong in the log-odds by at least N t on some data set of size N, for every N; t = 1/(2g), where (1 + g)ᵈ ≥ k + 2, so t is of order k^{−1/d}. The embedder T, with one output, is exact, and `connected-pairs-theorem` applies to it | below; linear algebra on k + 2 points, in `src/` |
 | B25c | *Growth with N.* (i) Histograms on average: E KL ≤ N ε², not (N ε)² (item 97 of qbs's `plans/ExpFam.md`). (ii) An example in which the best head loses a bounded amount for all N | (i) the chain rule for KL, or `average-bound`; (ii) below |
 
@@ -1335,7 +1355,7 @@ joins B11a to the training loss, and B9, B12 and B13 for finitely many parameter
 B10 and B12 complete part (a) of the goal, B13 and B14 give part (b) with the
 convergence of training as a hypothesis,
 B17 is the profile version, and B15 and B16 prove the convergence. B24, Theorem 1 in the paper's form, comes before B15:
-B24 is done. B25, models that are only nearly exponential families, comes next, before B15.
+B24 is done. B25, models that are only nearly exponential families, comes next, before B15; B25a is done.
 
 **B11a, by hand.** Let p_θ be the density of a datum, π the prior, and
 q_θ(x) = p_θ(x) e^{−r_θ(x)} = exp(a(θ) + b(x) + ⟨w(θ), T x⟩) a normalised surrogate: r is

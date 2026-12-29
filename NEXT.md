@@ -1,12 +1,12 @@
 # Next step
 
 Read this first, then only the files named here. Rewrite it when a task is complete.
-Last written 2026-12-28.
+Last written 2026-12-29.
 
 ## Where things stand
 
 - `main` pins agda-reals 89ab261 and qbs c238297. `lit/` is the user's: leave it alone.
-- Of the plan "Approximation quality under PAIRS training" (UAT.md), steps B1–B14, B18–B20 and B22–B24 are done but for B11c and B20e, some for finitely many θ only.
+- Of the plan "Approximation quality under PAIRS training" (UAT.md), steps B1–B14, B18–B20, B22–B24 and B25a are done but for B11c and B20e, some for finitely many θ only.
   UAT.md has the record of each, README.md and the guide the results. Of 2026-12-28, beside B24 (below):
   - B23, Theorem 1 from almost every pair with a nuisance (`Stats.Pairs.AlmostMarginal*`);
   - B22, one bound at size N with a nuisance that training does not observe (`Stats.Pairs.Hidden*`; counterexample `UAT.Pairs.HiddenFail`);
@@ -36,27 +36,31 @@ that apply; "No nuisance" is not PAIRS with (θ, ψ) in place of θ.
 | Error split into the embedder's and the head's, any N, finitely many θ | `split-law`, `best-head` | – | – | – |
 | Rates: (1 + m)ᵈ outputs, error L/(1 + m) | `grid-rates`, `histogram-rates`; networks `grid-net-rates`, `hat-net-rates` | – | – | – |
 | One bound at size N from the excess losses, finitely many θ | `joined-final`, `grid-final`, `grid-net-final` | `near-final`, `hidden-final` | open | – |
+| The same for a likelihood within ε per datum of a family | – | `nearly-hidden-final` | open | – |
 | The same for random training | `joined-high-probability`, `joined-mean` | `hidden-high-probability`, `hidden-mean` | open | – |
 | Pairs fail for k > p | `not-sufficient` | – | – | – |
 | Theorem 1 from the loss for a Gaussian mean, conditions on the precision's law only | – | `theorem-1-gauss` | open | – |
 | Theorem 1 fails for a head that is only measurable | `continuity-needed` | – | – | – |
 | Corollary 3 (any M ≥ 2) | `one-size` | any M ≥ 2m | any M ≥ 2m | `one-size-minimal` |
 
-## Next step (agreed with the user, 2026-12-28): B25a, a likelihood that is only nearly an exponential family
+## Next step (agreed with the user, 2026-12-28): B25b, no fixed basis is good for every model
 
-B24 (Theorem 1 in the paper's form) is done: `theorem-1`, `continuity-needed`, `theorem-1-unbounded` and, last, `theorem-1-gauss` (`Stats.Pairs.GaussTheorem*`): a Gaussian mean with a hidden
-precision τ, every hypothesis on the model reduced to simple ones; `gauss-unbounded-example` meets those on τ with τ = 1 + an exponential variable. Records in UAT.md.
+B25a is done (2026-12-29): `nearly-hidden-final` (`Stats.Pairs.NearlyStatements`, `Nearly`), `hidden-final` for a likelihood within ε per datum of a family, with the bound
+(N (H ζ + ε))² + κ_N. One hypothesis more than planned: w ≥ 0. `NearlyExample` meets its hypotheses with ε > 0; it does not show that its loss is not 0, or that ψ or the
+perturbation changes a posterior. Record in UAT.md.
 
-- *Statement*: `hidden-final` for a likelihood within ε per datum, at every (θ, ψ), of an exponential family, up to a function of x. With strong minimality of the family at 2e + 4Mε
-  in place of 2e, E KL(p ‖ q) ≤ (N (H ζ + ε))² + κ_N, with ζ = C_J w / m; finitely many θ. For ε = 0 it is `hidden-final`.
-- *Done* means: that theorem, and an example with ε > 0 and a nuisance that matters.
-- *Read*: UAT.md, "Models that are only nearly exponential families" (hand proof of B25a); `Stats.Pairs.HiddenStatements` and `Hidden`; then `set-loss`, `head-near`, `near-final` (grep in `stats/Stats/Pairs`).
-- *Pitfalls*: `set-loss` and `head-near` hold for any ℓ and can be used as they are. `near-final` asks that ℓ is the family's marginal: it needs a version with an error Nε, not 2Nε.
-  Even with perfect training a floor stays, from ε and from w at 4Mε.
+- *Statement*: for any k functions φ on [0, 1]ᵈ and g with (1 + g)ᵈ ≥ k + 2 there is a T, 1-Lipschitz in the sup norm, such that for the family exp(θ T x − A θ), θ ∈ {0, 1},
+  every head linear in the pool of φ (N a + ⟨w, Σ φ⟩, for any a and w) misses the log-odds by at least N t on some data set of size N, for every N ≥ 1; t = 1/(2g).
+  The embedder T, with one output, is exact.
+- *Done* means: that theorem in `src/`, and, in `stats/`, T as an instance of `connected-pairs-theorem` (its image contains a box, and the data are chain-connected).
+- *Read*: UAT.md, "B25b, by hand"; `connected-pairs-theorem` (`stats/Stats/Pairs/Theorem.agda`) and `UAT.Pairs.Connected`; the grid in `UAT.Pairs.HatNet`. Search `src/` and agda-reals first for a
+  nonzero solution of k + 1 homogeneous equations in k + 2 unknowns.
+- *Pitfalls*: that solution, and T(p) = ±t by the sign of c_p, need case splits on the order: see UAT.md §1 for how they are done over an abstract field. "At least N t at some p"
+  is an existence claim over finitely many points; settle its constructive form (∃, or ¬ all <) with the statement. T depends on φ, so this says nothing against a basis chosen
+  for a model.
 
 ## After that
 
-- B25b, for any k functions fixed in advance a model with one statistic that they miss by k^{−1/d}, while one trained output is exact;
 - B25c, growth with N: histograms on average, and an example with a loss bounded in N.
 - B15, first part: a mean excess loss for a linear head trained by stochastic gradient descent on a frozen embedder: at most D²/(2γn) + γG²/2 above *the best linear head*, for the
   averaged weights. So K₂ in `joined-mean` and `hidden-mean` becomes that plus the best linear head's own excess over the posterior given the pool, which a nonlinear head need not
@@ -112,5 +116,7 @@ precision τ, every hypothesis on the model reduced to simple ones; `gauss-unbou
   (`MissingTypeSignatureForOpaque`). Write the signatures.
 - `check-each.py` skips unchanged modules in a copy of the repository too, since its keys leave out the checkout's path (2026-12-28; until then a
   copy went through all of qbs, 20 min), and roots like any other module. So keep every `_build` when copying, `stats/_build` included, and delete only the interfaces to be rechecked.
+- A `record` with `sixtyfour` in the type of a field exhausts the heap: use a product. `Val` is a function: write its arguments exactly as the target type does (90 s
+  became 0.2 s). A proof that meets another module's private terms can take minutes: define the term again.
 - `touch` does not force a recheck, as Agda compares contents. Delete that module's own `.agdai`, named
   exactly: a wildcard on `Converse*` also matches `UAT/Graph/Converse`.

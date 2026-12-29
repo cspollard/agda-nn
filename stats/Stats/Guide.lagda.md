@@ -1119,6 +1119,12 @@ likelihood ratios of `θ`, their sums of the statistic are within `w`. Some such
 [`HiddenFail`](UAT.Pairs.HiddenFail.html) has an embedder that is right for `θ` on up to 2 data and wrong on 3.
 [`HiddenExample`](Stats.Pairs.HiddenExample.html) meets all the hypotheses at every `N`, with the statistic as embedder and an exact head.
 
+**A model that is only nearly an exponential family.** Let the log-likelihood of each datum be within `ε`, at every `(θ , ψ)`, of that of the
+family plus a function of the datum. [`nearly-hidden-final`](Stats.Pairs.Nearly.html#nearly-hidden-final) then gives `(N (H ζ + ε))² + κN`.
+Training and the posteriors are those of the true model; `StrongMinimal` is asked of the family, for ratios within `2 e + 4 M ε`, with a width `w ≥ 0`.
+[`NearlyExample`](Stats.Pairs.NearlyExample.html) meets all the hypotheses at every `N` with `ε > 0`. It does not show that the loss of its head
+is not 0, or that `ψ` or the perturbation changes a posterior.
+
 **Random training.** Initial weights, simulated data and batches are random, so the losses are too. Suppose that the mean of the training
 loss over runs is at most `K₁` (without a nuisance, of its excess over the least loss), that of the excess loss at size `N` at most `K₂`, and that the other hypotheses hold
 except for runs of probability `v`. Then the bound above, with `τ` in place of `κN`, holds except for runs of probability at most `v + K₁/κ + K₂/τ`:

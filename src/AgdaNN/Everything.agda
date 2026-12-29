@@ -98,6 +98,7 @@ import UAT.Pairs.HiddenFailStatements
 import UAT.Pairs.HiddenNearAlgebra
 import UAT.Pairs.Jacobian
 import UAT.Pairs.Layers
+import UAT.Pairs.NearlyArithmetic
 import UAT.Pairs.Network
 import UAT.Pairs.NetworkAlgebra
 import UAT.Pairs.Newton
