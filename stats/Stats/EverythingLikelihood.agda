@@ -43,3 +43,7 @@ import Stats.Pairs.GibbsWithin
 import Stats.Pairs.WithinGibbs
 import Stats.Pairs.LawExpectation
 import Stats.Pairs.QualityKL
+import Stats.Pairs.QualityRuns
+import Stats.Pairs.QualityRunsStatements
+import Stats.Pairs.Rivals
+import Stats.Pairs.RivalsStatements

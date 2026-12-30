@@ -154,6 +154,12 @@ import UAT.Pairs.RatioFailArithmetic
 import UAT.Pairs.RatioRestated
 import UAT.Pairs.RatioStable
 import UAT.Pairs.RatioStatements
+import UAT.Pairs.Rivals
+import UAT.Pairs.RivalsExample
+import UAT.Pairs.RivalsStatements
+import UAT.Pairs.Runs
+import UAT.Pairs.RunsExample
+import UAT.Pairs.RunsStatements
 import UAT.Pairs.ScalingCauchy
 import UAT.Pairs.Sandwich
 import UAT.Pairs.SandwichExample

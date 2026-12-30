@@ -160,6 +160,8 @@ The staged lemmas above are the first request. Beyond them:
 | Weighted square of a sum | r s = 1, 0 ≤ r, 0 ≤ s → (x + y)² ≤ (1 + r) x² + (1 + s) y² | `young` in `UAT.Pairs.LinearHead`, with variants in `ScalingMeans` and `SizeTransferForms` | nothing |
 | Sums over `Fin (m * n)` | Σ over pairs = double sum | `total-combine` in `UAT.Pairs.PowerLaw` | `Σ-swap`, for sums over ℕ. Only if agda-reals wants sums over `Fin` |
 | Comparing numerals by computation | for fractions (p − m)/(1 + d) in the field: ≤ and ≈ decided by a comparison in ℕ | the numbers of finite examples; `UAT.Pairs.FeatureFractions`, which needs the ordered Heyting field only and could move as it is | the ring solver, which does not decide ≤ |
+| Strict order of ℕ in the field | m < n → fromℕ m < fromℕ n | `lt` in `UAT.Pairs.RivalsExample` | `fromℕ-mono-≤` |
+| Equal differences | y − x ≈ w − z → (x < y ⇔ z < w) | `exactly` in `UAT.Pairs.Rivals` | `x<y⇔0<y-x`, which gives it in two steps |
 | Bounds for `erf` | −1 ≤ erf x ≤ 1, erf odd, and a bound for u (1 − erf u), u ≥ 0 | GELU as an instance of `gelu-uat` (`UAT.Act.Gated`), where Φ is a parameter | `Abstract.Erf` has the power series, with no bounds |
 | Existence for ordinary differential equations | Picard–Lindelöf for a Lipschitz field | flows (UAT.md) | nothing |
 

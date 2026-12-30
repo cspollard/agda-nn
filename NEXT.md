@@ -5,6 +5,8 @@ Last written 2026-12-30.
 
 ## Where things stand
 
+- Goals 1, 2 and 3 are proved in the safe library, committed and pushed on `main` (2026-12-30): `quality-kl`, `quality-runs`, `rivals`. Nothing is in progress.
+  All local checks passed. GitHub had not started the workflows of `c5ab75e` (goal 1) 90 minutes after that push, so look at CI first: neither it nor the commit after it was seen to pass there.
 - `main` pins agda-reals 89ab261 and qbs c238297. `lit/` is the user's: leave it alone.
 - Of the plan "Approximation quality under PAIRS training" (UAT.md), steps B1–B14, B18–B20, B22–B24, B25a, the `src/` part of B25b, B26 for M ≥ m + 1 and B28 are done but for B11c and B20e, some for finitely many θ only.
   UAT.md has the record of each, README.md and the guide the results. Of 2026-12-28, beside B24 (below):
@@ -61,18 +63,26 @@ In B25a the example took 83 % of the tokens. Loading imports takes 16–21 s of 
 4. Not agreed: a record for the model in place of `η A-stat finη finA ρ α t`; a kit for examples with two values of θ and of ψ; models as kernels, by qbs's monad (`QBS.CommMonad`), which `stats/` does not use.
    The length of `DistanceFinal` is in the measurability of the head's log-weight and the coordinates of the pool, so a better `log-marginal` would help more than more metric.
 
-## Next step: state goal 2, the mean and variance of the loss over training runs (B31e, f)
+## Next step: how large are mismatch, gap, S and Λ in realistic models?
 
-The goal (the user): k fixed, an embedder trained at M with ψ hidden, frozen, and a new head trained at N. Bound the mean KL between the true and the estimated marginal posterior, then its mean and variance over runs, with the training errors as parameters; then compare with the rivals (B32). Profiled versions later. Little more work on the linear-Gaussian model. Implementations go to a Sonnet agent, after the statements are written and checked here.
+The goal (the user): k fixed, an embedder trained at M with ψ hidden, frozen, and a new head trained at N. *All three goals are reached* (`stats/Goals.agda` has no postulate): the mean KL between the true and the estimated marginal posterior (`quality-kl`), its mean and variance over runs (`quality-runs`), and when end-to-end training is better (`rivals`). Profiled versions later. Little more work on the linear-Gaussian model.
 
-- *Goal 1 is reached*: `quality-kl` (`Stats.Pairs.QualityKL`): loss_N ≤ S + ½ (√mismatch + √(2λ (M ε² + e_φ)) + √gap)² + e_N, for real likelihoods and the KL of qbs, safe, no postulate. The argument over abstract expectations is `quality` in `UAT.Pairs.Feature`, with an example that meets every hypothesis (`UAT.Pairs.FeatureExample`; the bound is not sharp there). UAT.md, "The parts of the goal".
-- *To state*, in `stats/Goals.agda` (`make goals`; rules in docs/STYLE.md, "Goals"), or first over an abstract `Expectation` in `src/`. Over runs e_φ, e_N, λ, gap and S are random, as they depend on the trained networks; mismatch and ε are not. With (x + y)² ≤ (1 + 1/r) x² + (1 + r) y², for r > 0 and a bound λ that holds in every run:
-  E loss_N ≤ E S + ½ (1 + 1/r) E (√mismatch + √gap)² + (1 + r) λ (M ε² + E e_φ) + E e_N.
-  The mean square of the bound the same way, so an upper bound for the variance of the loss. *Approximate* means and variances (B31f) need the leading order as well, not a bound only.
-- *Done* when both are stated and type-check, the numbers are tried in Python, and the hand proofs are in UAT.md, split into parts.
-- *Read*: UAT.md, table of B31e and f and "B31f, to leading order"; `UAT.Pairs.ScalingMeans` (`three-errors`, `mean-law`, `variance-law`), `Stats.Pairs.RandomJoined`, `RandomHidden`; `UAT.Pairs.FeatureStatements`.
-- *Pitfalls*: an upper bound for the loss gives no lower bound for its mean, so no exact variance; say which is meant. In examples make expectations and fractions abstract ("Limits and lessons").
-- *Then*: goal 3 (B32 d, h, i, j: when the rivals are better, with the user's cost model as a parameter); what makes mismatch, gap and S small; an example for `quality-kl` itself, if cheap.
+- *Why*: the budget is E S + ½ (1 + w) E (√mismatch + √gap)² + (1 + 1/w) Λ (M ε² + E e_φ), and all three goals are only as good as it is small. Nothing proved bounds mismatch, gap, S or Λ outside the linear-Gaussian model, and in `FeatureExample` the bound is 0.86 against a loss of 0.064.
+- *First, numbers, no Agda*: compute each term, for the best normal head and features T, U, in the models of `build/scratch/realistic.py` and `realistic_upper.py` (bins, one ψ, exact sums; scratch files, not in git), for M = 1 to 16 and N/M up to 8. Which term dominates, and how does each fall with M?
+- *Then state* a bound for the dominant one as goal 4 in `Goals`. *Done* when the table is in UAT.md and the statement type-checks with a hand proof.
+- *Read*: UAT.md, "The parts of the goal" and "Goals 2 and 3"; `UAT.Pairs.FeatureStatements` (`Setting`); `mismatch-quarter` in `UAT.Pairs.SizeTransfer`, the bound in the linear-Gaussian model; "Checks" under B31h-2.
+- *Pitfall*: a record with fields such as `C.Pre (XW (At n))` or `Head …` exhausts the heap, whatever its length: use a telescope, with the plain numbers in a record over the abstract field (`Terms` in `RunsStatements`). Pass the `k` of `Head` explicitly.
+
+### Other steps that could come next
+
+None needs the numbers above. The user has not chosen among them.
+
+1. *A lower bound for the per-datum rival L*, which sees ψ, beyond the linear-Gaussian model (`size-mean`, `growth`). Without it "PAIRS beats L" is conditional. Hard; the two-sided bound of B31h-2 is the way in (UAT.md, B32).
+2. *A sharper constant*: Hoeffding's lemma in place of `tails` makes λ 4 times smaller. Self-contained; it helps the third term of the budget only.
+3. *An example for `quality-kl` itself*, with qbs's measures, if cheap: `FeatureExample` is for the abstract form only.
+4. *The spread over data sets in one run* (B31g): the goals speak of the mean over data sets.
+5. *Profiled versions* of the three goals (B31p): settle first which loss a profile head is compared by.
+6. *Measured training errors*: small networks, to see how e_φ, e_N and e_E fall with cost, and so which side of `crossing` they are on. No Agda.
 
 ### Later: largest entropy, in `stats/` (B31h-2b)
 
@@ -84,7 +94,7 @@ Needed for the one-coordinate theorem, and to bound S_N; not for the general one
 - *Done* when it is proved in `stats/`, with a normal law as the case of equality, or the lemmas missing in qbs are listed in UPSTREAM.md, "Requests" (one row is there already; the user makes the requests).
 - *Read*: qbs `Continuous/KLDiv`, `Entropy`, `ExpFamilyGaussKL`; `UAT.Pairs.SandwichStatements`; "Limits and lessons" below, on signed values.
 - *Pitfall*: qbs may lack the change of base measure between Lebesgue and a normal law in the form needed; look for that first.
-- *Then*: h-2c (the marginal score, by parts), h-2e, h-2d (Stam). In parallel B32d, h, i, j, which need no model.
+- *Then*: h-2c (the marginal score, by parts), h-2e, h-2d (Stam). B32d, h and i are done (`rivals`, `UAT.Pairs.Rivals`).
 - *Smaller, for 2g*: a mean-square curvature in place of the worst case K, which grows with M ("B31h-2g′" in UAT.md); a law of one datum that is not finite.
 
 ## Behind it: B30a in Agda, stability from sets of size M with no box (no nuisance)
