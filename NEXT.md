@@ -1,7 +1,7 @@
 # Next step
 
 Read this first, then only the files named here. Rewrite it when a task is complete.
-Last written 2026-12-29.
+Last written 2026-12-30.
 
 ## Where things stand
 
@@ -14,6 +14,7 @@ Last written 2026-12-29.
 - `make check` and `make check-stats` skip every unchanged module, roots included, and list those over 60 s (`test/check_each_test.py` tests that).
   `make html` and `make profile` are not pre-commit checks (the user, 2026-12-28).
 - The guide (`stats/Stats/Guide.lagda.md`): a short prelude, seven headlines in words, then one section for each with the assumptions, the proof idea and the Agda (2026-12-29). A new main result gets a line in its headline, text in that section and a row in "All results at a glance".
+  Compared with the source on 2026-12-30 and completed (`head-loss` in headline 5; the steps `set-loss`, `head-near`, `near-final`; which training sizes are enough; rows for the results with a nuisance, random training and networks).
 - agda-mlir (not on this machine) must move its agda-reals pin to 89ab261.
 
 Goal: the theorems of "It Just Takes Two" (`lit/2605.07972v2.pdf`, not tracked), also with a
@@ -60,9 +61,46 @@ In B25a the example took 83 % of the tokens. Loading imports takes 16–21 s of 
 4. Not agreed: a record for the model in place of `η A-stat finη finA ρ α t`; a kit for examples with two values of θ and of ψ; models as kernels, by qbs's monad (`QBS.CommMonad`), which `stats/` does not use.
    The length of `DistanceFinal` is in the measurability of the head's log-weight and the coordinates of the pool, so a better `log-marginal` would help more than more metric.
 
-## Next step: κ as an excess loss, without the posterior given the pool
+## Next step: state goal 2, the mean and variance of the loss over training runs (B31e, f)
 
-Just finished and pushed (2026-12-29): the bound N ε² + κ for a head trained at N, with ψ hidden and θ in any space. `Stats.Pairs.HeadAtN` (`head-loss` and the cases), `NewHead`, `HeadAtNMean*`, `NearCases` (`Near`: the hypothesis on the embedder, for each case).
+The goal (the user): k fixed, an embedder trained at M with ψ hidden, frozen, and a new head trained at N. Bound the mean KL between the true and the estimated marginal posterior, then its mean and variance over runs, with the training errors as parameters; then compare with the rivals (B32). Profiled versions later. Little more work on the linear-Gaussian model. Implementations go to a Sonnet agent, after the statements are written and checked here.
+
+- *Goal 1 is reached*: `quality-kl` (`Stats.Pairs.QualityKL`): loss_N ≤ S + ½ (√mismatch + √(2λ (M ε² + e_φ)) + √gap)² + e_N, for real likelihoods and the KL of qbs, safe, no postulate. The argument over abstract expectations is `quality` in `UAT.Pairs.Feature`, with an example that meets every hypothesis (`UAT.Pairs.FeatureExample`; the bound is not sharp there). UAT.md, "The parts of the goal".
+- *To state*, in `stats/Goals.agda` (`make goals`; rules in docs/STYLE.md, "Goals"), or first over an abstract `Expectation` in `src/`. Over runs e_φ, e_N, λ, gap and S are random, as they depend on the trained networks; mismatch and ε are not. With (x + y)² ≤ (1 + 1/r) x² + (1 + r) y², for r > 0 and a bound λ that holds in every run:
+  E loss_N ≤ E S + ½ (1 + 1/r) E (√mismatch + √gap)² + (1 + r) λ (M ε² + E e_φ) + E e_N.
+  The mean square of the bound the same way, so an upper bound for the variance of the loss. *Approximate* means and variances (B31f) need the leading order as well, not a bound only.
+- *Done* when both are stated and type-check, the numbers are tried in Python, and the hand proofs are in UAT.md, split into parts.
+- *Read*: UAT.md, table of B31e and f and "B31f, to leading order"; `UAT.Pairs.ScalingMeans` (`three-errors`, `mean-law`, `variance-law`), `Stats.Pairs.RandomJoined`, `RandomHidden`; `UAT.Pairs.FeatureStatements`.
+- *Pitfalls*: an upper bound for the loss gives no lower bound for its mean, so no exact variance; say which is meant. In examples make expectations and fractions abstract ("Limits and lessons").
+- *Then*: goal 3 (B32 d, h, i, j: when the rivals are better, with the user's cost model as a parameter); what makes mismatch, gap and S small; an example for `quality-kl` itself, if cheap.
+
+### Later: largest entropy, in `stats/` (B31h-2b)
+
+Needed for the one-coordinate theorem, and to bound S_N; not for the general one.
+
+- *Why*: every bound of B31h-2 assumes it (`widest` in `Posterior`, or the loss of a normal head), and it is the hypothesis that qbs is nearest to giving.
+- *Statement*: for a density p on ℝ with mean μ and finite variance v > 0, ∫ p log (1/p) ≤ ½ log (2πe v). Write it so that it gives exp (2h) ≤ spread after the constant 2πe is taken out, as `Posterior` has it.
+- *By hand*: KL (p ‖ normal (μ, v)) ≥ 0 (qbs `KLDiv.KL-nonneg`), and −∫ p log normal = ½ log (2πv) + ½.
+- *Done* when it is proved in `stats/`, with a normal law as the case of equality, or the lemmas missing in qbs are listed in UPSTREAM.md, "Requests" (one row is there already; the user makes the requests).
+- *Read*: qbs `Continuous/KLDiv`, `Entropy`, `ExpFamilyGaussKL`; `UAT.Pairs.SandwichStatements`; "Limits and lessons" below, on signed values.
+- *Pitfall*: qbs may lack the change of base measure between Lebesgue and a normal law in the form needed; look for that first.
+- *Then*: h-2c (the marginal score, by parts), h-2e, h-2d (Stam). In parallel B32d, h, i, j, which need no model.
+- *Smaller, for 2g*: a mean-square curvature in place of the worst case K, which grows with M ("B31h-2g′" in UAT.md); a law of one datum that is not finite.
+
+## Behind it: B30a in Agda, stability from sets of size M with no box (no nuisance)
+
+The user's long-term goal (2026-12-30): any reasonably smooth log-likelihood, approximated by PAIRS to any precision. B30 in UAT.md ("Any smooth likelihood, to any precision, from one training size") has the statements and the hand proof; no Agda yet.
+It gives an error 4 ε_k + η/M per datum at every N from training at one size M ≥ 16k² + 26k + 4: no box, no number of steps J, no factor k. The m + 1 version of `theorem-1` was considered and put behind this: its approximate form is worse by m² than that for 2m.
+
+- *Statement first* (`UAT.Pairs.NoBoxStatements`, in `src/`): f, tω, data v₀ … v_k with all barycentric coordinates in [−1, 1] (the frame) and *Filling* for n = 2k + 4 as hypotheses. Then for M ≥ 4k² + 8k, f is within 2 (k + 2) δ/M of the affine function through the f vᵢ.
+- *Done* when that is proved, with an example with k = 1 (data in [0, 1], tω x = x) where both hypotheses are discharged.
+- *Read*: B30 in UAT.md; `UAT.Pairs.StableStatements` (`Defect`, `residual`, `NearlyAffine`), `UAT.Pairs.TuplesStable` (padding with copies, `HeadDefectAt`), `UAT.Pairs.AnySizeStatements`.
+- *Pitfalls*: signs of the barycentric coordinates are not decided over the abstract field (split each as λ = (λ ⊔ 0) − ((− λ) ⊔ 0)); floors need `IsArchimedean` and are approximate; the bound on G = sup ∣g∣ needs some bound first, then iteration as in `box-stable`.
+- *Then*: B30b with the certificate P, Q as a hypothesis; B30c from `uniform-loss`; *Filling* for k > 1 (Sperner); ε_k for smoother s; a hidden ψ, which B30 does not cover.
+
+## Also ready, part of B31a: κ as an excess loss, without the posterior given the pool
+
+Pushed on 2026-12-29: the bound N ε² + κ for a head trained at N, with ψ hidden and θ in any space. `Stats.Pairs.HeadAtN` (`head-loss` and the cases), `NewHead`, `HeadAtNMean*`, `NearCases` (`Near`: the hypothesis on the embedder, for each case).
 Agreed with the user: finite bounds first, parametric in the errors of the embedder, of the head trained at M and of the head trained at N; then large-M and large-N limits where needed, with empirical laws for the neural errors if need be.
 
 - *Why*: `head-loss` assumes that the posterior given the pool exists, and κ is the distance to it, which nobody can measure. What can be compared are the mean log-losses of heads.
@@ -145,5 +183,8 @@ Then the rest of B25b, in `stats/`: T of `noBasis` as an instance of `connected-
   copy went through all of qbs, 20 min), and roots like any other module. So keep every `_build` when copying, `stats/_build` included, and delete only the interfaces to be rechecked.
 - A `record` with `sixtyfour` in the type of a field exhausts the heap: use a product. `Val` is a function: write its arguments exactly as the target type does (90 s
   became 0.2 s). A proof that meets another module's private terms can take minutes: define the term again.
+- The semiring solver on a false identity ran past 300 s with no error (a variable on one side only, instantiated to `0#`: write `con 0`).
+- Exact numbers in a finite example (`UAT.Pairs.FeatureFractions`): decide them in ℕ, not with the ring solver. The heap ran out when Agda compared two mentions of one statement, not in the evaluation. What helped: `no-eta-equality` on the record of an element with its fraction,
+  finite sums defined by copatterns, and comparisons as records over the two elements, not `T (boolean)`, in the types of lemmas.
 - `touch` does not force a recheck, as Agda compares contents. Delete that module's own `.agdai`, named
   exactly: a wildcard on `Converse*` also matches `UAT/Graph/Converse`.

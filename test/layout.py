@@ -10,11 +10,12 @@ of modules is complete (`make layout`; seconds, no Agda).
      Whatever starts like a standard library module is taken for one,
      unless agda-reals has it: Agda reports the names that do not exist.
   3. `AgdaNN.Everything` imports every other module.
-  4. The modules of stats are `Stats.*`; they may also import qbs's
+  4. The modules of stats are `Stats.*`, but for `Goals` (6); they may also import qbs's
      `QBS.*` and each other.  Nothing in src may import either.
   5. `Stats.Everything`, `Stats.EverythingLikelihood` or
      `Stats.EverythingTraining` imports every other module of stats, except the guide, whose page is written on its own:
      no process may have to load the whole library.
+  6. Only `Goals` (stats/Goals.agda) contains postulates, and nothing imports it.
 
 Usage: test/layout.py   (exit 1 on failure)
 """
@@ -34,6 +35,8 @@ EVERYTHING = "AgdaNN.Everything"
 STATS_LISTS = ("Stats.Everything", "Stats.EverythingLikelihood", "Stats.EverythingTraining")
 STATS_GUIDE = "Stats.Guide"
 STATS_OWN = {"Stats", "UAT", "Upstream"}
+# The one module with postulates (docs/STYLE.md, "Goals").
+GOALS = "Goals"
 
 IMPORT = re.compile(r"(?<![^\s;(){}])import\s+([^\s;(){}]+)")
 SUFFIXES = (".agda", ".lagda.md")
@@ -69,12 +72,21 @@ def modules(src):
             for x in SUFFIXES for p in sorted(src.rglob("*" + x))}
 
 
-def imports_of(path):
-    """The modules that the code of a file imports."""
+def code_of(path):
+    """The code of a file, without comments and prose."""
     text = path.read_text()
     if path.name.endswith(".lagda.md"):
         text = "\n".join(m.group(1) or "" for m in BLOCK.finditer(text))
-    return IMPORT.findall(strip_comments(text))
+    return strip_comments(text)
+
+
+def imports_of(path):
+    """The modules that the code of a file imports."""
+    return IMPORT.findall(code_of(path))
+
+
+def postulates(path):
+    return re.search(r"(?<![^\s;(){}])postulate(?![^\s;(){}])", code_of(path)) is not None
 
 
 def under(name, prefix):
@@ -137,7 +149,7 @@ def check(root):
             errors.append(f"{mod}: not under UAT, Upstream or AgdaNN")
     stats = modules(root / "stats") if (root / "stats").is_dir() else {}
     for mod, p in stats.items():
-        if not under(mod, "Stats"):
+        if not under(mod, "Stats") and mod != GOALS:
             errors.append(f"{mod}: in stats, but not under Stats")
         for t in imports_of(p):
             why = stats_verdict(t, stats, own, reals)
@@ -145,7 +157,10 @@ def check(root):
                 errors.append(f"{mod} imports {t}: {why}")
     if stats:
         stats_imports = {m: imports_of(p) for m, p in stats.items()}
-        errors += unlisted(STATS_LISTS, stats_imports, "stats", (STATS_GUIDE,))
+        errors += unlisted(STATS_LISTS, stats_imports, "stats", (STATS_GUIDE, GOALS))
+        errors += [f"{m} imports {GOALS}: nothing may" for m, ts in stats_imports.items() if GOALS in ts]
+    errors += [f"{m}: only {GOALS} may contain postulates"
+               for m, p in {**own, **stats}.items() if m != GOALS and postulates(p)]
     return errors + unlisted((EVERYTHING,), imports, "src")
 
 
@@ -158,7 +173,7 @@ def main():
         sys.exit(1)
     print(f"ok: the imports of {len(modules(root / 'src'))} modules, "
           f"all of them in {EVERYTHING}, "
-          f"and of {len(modules(root / 'stats'))} in stats, all in "
+          f"and of {len(modules(root / 'stats'))} in stats, all but {GOALS} in "
           f"{' or '.join(STATS_LISTS)}")
 
 

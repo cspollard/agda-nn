@@ -24,6 +24,8 @@ GOOD = {
     # Only the code blocks of a literate module count.
     "stats/Stats/G.lagda.md": "Prose: import NN.MLP\n```text\nimport NN.MLP\n```\n"
                               "```agda\nimport Stats.T\n```\n",
+    # The goals are in no list, and may postulate.
+    "stats/Goals.agda": "import Stats.T\npostulate x : Set\n",
     "lib/agda-reals/src/Data/Real/Abstract/X.agda": "",
     "lib/agda-reals/src/Everything.agda": "",
     "lib/agda-reals/src/Data/Other.agda": "",
@@ -59,6 +61,11 @@ BAD = [
     ("stats/Stats/G.lagda.md", "```agda\nimport NN.MLP\n```\n", "NN.MLP"),
     ("stats/Stats/G.lagda.md", "```\nimport Stats.Gone\n```\n", "Stats.Gone"),
     ("stats/Other.lagda.md", "", "not under Stats"),
+    ("stats/Stats/S.agda", "import Goals", "nothing may"),
+    ("stats/Goals.agda", "import NN.MLP", "NN.MLP"),
+    ("stats/Stats/S.agda", "postulate y : Set", "may contain postulates"),
+    ("src/UAT/A.agda", "private postulate y : Set", "may contain postulates"),
+    ("stats/Stats/G.lagda.md", "```agda\npostulate y : Set\n```\n", "may contain postulates"),
 ]
 
 

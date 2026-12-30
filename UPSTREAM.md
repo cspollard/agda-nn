@@ -25,6 +25,7 @@ the names under "Used by" and "Proposals" are modules of agda-mlir
 - **The ledger.** Every staged lemma is one row of "Staged" below:
   name, staging module, target module, users, notes. Code that is a
   candidate but not yet separable goes under "Proposals" instead.
+- **Requests** to agda-reals and qbs that are not staged proofs are listed under "Requests".
 - **The check** (`make upstream`, `test/upstream.py`; on the
   [STYLE.md](docs/STYLE.md) checklist): the dependency rule; every
   staged name is in the ledger and every ledger row is in the code; every
@@ -114,6 +115,59 @@ Not staged: each needs a decision, or more than moving code.
 - *Not for agda-reals:* `UAT.Family` (`pick`, `drop`: ℕ-indexed
   families side by side) is about families, not reals; `¬¬-bind` and
   `¬¬-return` (`UAT.PL.Interval`) are covered by stdlib's `¬¬-Monad`.
+
+## Requests
+
+What this repository would like from the two libraries it builds on, but has not written or cannot write here: the list to
+make requests from (the user, 2026-12-30). None has been sent. Checked by a search of the pinned
+sources (agda-reals 89ab261, qbs c238297) on 2026-12-30; search again before sending. When one is sent, note the date
+and the link; when it arrives with a new pin, move it to "Arrived" at the end of this section.
+`make upstream` does not check this section.
+
+### For qbs
+
+| Request | Statement wanted | Needed for | What is there now |
+|---|---|---|---|
+| Largest entropy | for a density p on ℝ with finite variance v: ∫ p log (1/p) ≤ ½ log (2πe v) | B31h-2b: input 1 of `between`, `ceiling`, `pooled`, `reused` | `KLDiv.KL-nonneg`, `Entropy` and Gaussian densities, from which it should follow: p against the normal law with the same mean and variance |
+| Integration by parts on ℝ | ∫ f′ g = − ∫ f g′ when f g vanishes at both ends and both integrals are finite | B31h-2c (the marginal score), B11c, the next two rows | on the half-line, from a certificate (`DerivBridge.OnHalfLine.glue-D`, used in `GaussMoment`) |
+| Stam's inequality, one dimension | with J = ∫ (p′)²/p: ∫ p log (1/p) ≥ ½ log (2πe / J) | B31h-2d: input 2 of the same theorems, now a hypothesis (`sharpest`) | nothing. The largest of these |
+| Poincaré's inequality for a Gaussian | Var g ≤ v ∫ (g′)² | B11c, an example that meets the hypotheses of `free-kl` | nothing |
+| The posterior given a statistic | for a law with a density and a measurable statistic, a version of the law given the statistic, at least for data in ℝⁿ | `PoolPosterior`, a hypothesis of `split-law`, `best-head` | nothing; qbs's `plans/ExpFam.md` says that disintegration is not available for all quasi-Borel spaces, so only for a restricted class |
+| Histograms as an exponential family | items 96 to 98 of qbs's `plans/ExpFam.md` | the comparison with Barron–Sheu bases (B25, B32) | planned there |
+
+*Proofs to move there*, which are about qbs only:
+
+| Module | What it has |
+|---|---|
+| `Stats.Complete` | `signed-complete`: the signed values are Cauchy complete |
+| `Stats.Pairs.GibbsWithin`, `WithinGibbs`, `GibbsPoint` | the Gibbs variational inequality: KL (P ‖ Q) ≤ k if and only if exp (E_P f − k) ≤ E_Q (exp f) for every f with a finite mean under P and exp f under Q. Stated with this library's `Expectation`; the integrals are qbs's. Also `limit`, `cap-union`, `negExp-hp` and the bounds of `_⊓_` on cuts |
+| `Stats.Pairs.LawExpectation` | `Ex-≤`, `Ex-ext`: `Ex` is monotone in the order of signed values. Private there: `FinT-*T`, `atSg-*T`, and `norm`, a test with the same values and one part 0 at each point |
+| `Stats.Pairs.QualityIid` | `takeH`, `dropH`, `blockH`, `∫take`, `∫drop`, `∫block`: a block of n independent data from a law of mass 1 has the product law of its size. Also `recC-greatest` and `recC-scale` (1/(t a) = t⁻¹ (1/a), at 0 and ∞ too), private in `Stats.Pairs.QualityFloor` |
+| `Stats.Pairs.Processing`, `ProcessingPoint` | data processing: KL (g P ‖ g Q) ≤ KL (P ‖ Q). qbs lists it as needing disintegration; this proof does not |
+| `Stats.Pairs.AverageFreeBase` | expectations of signed tests, with (E g)² ≤ E g² |
+| `Stats.Pairs.AverageLemmas` | facts about [0, ∞]: 2 a b ≤ a² + b², log⁻ m ≤ 1/m, ∫ f = 0 ⇒ ∫ f h = 0 |
+
+*Not a lemma:* `make html` of qbs uses 2069 MiB in one process, over the cap; it should be split.
+
+### For agda-reals
+
+The staged lemmas above are the first request. Beyond them:
+
+| Request | Statement wanted | Needed for | What is there now |
+|---|---|---|---|
+| Cancel a positive factor in ≤ | 0 < c → x c ≤ y c → x ≤ y | written three times: `*-cancel` in `UAT.Pairs.LinearHead`, `Smooth`, `SizeTransferLoss` | `*-cancelʳ`, for ≈ only |
+| Add a non-negative term | 0 ≤ d → x ≤ x + d | `≤-addʳ` in `UAT.Pairs.ScalingSizes`, `UAT.Act.Smoothing` | the same, private in `Continuity.Bounded` |
+| Weighted square of a sum | r s = 1, 0 ≤ r, 0 ≤ s → (x + y)² ≤ (1 + r) x² + (1 + s) y² | `young` in `UAT.Pairs.LinearHead`, with variants in `ScalingMeans` and `SizeTransferForms` | nothing |
+| Sums over `Fin (m * n)` | Σ over pairs = double sum | `total-combine` in `UAT.Pairs.PowerLaw` | `Σ-swap`, for sums over ℕ. Only if agda-reals wants sums over `Fin` |
+| Comparing numerals by computation | for fractions (p − m)/(1 + d) in the field: ≤ and ≈ decided by a comparison in ℕ | the numbers of finite examples; `UAT.Pairs.FeatureFractions`, which needs the ordered Heyting field only and could move as it is | the ring solver, which does not decide ≤ |
+| Bounds for `erf` | −1 ≤ erf x ≤ 1, erf odd, and a bound for u (1 − erf u), u ≥ 0 | GELU as an instance of `gelu-uat` (`UAT.Act.Gated`), where Φ is a parameter | `Abstract.Erf` has the power series, with no bounds |
+| Existence for ordinary differential equations | Picard–Lindelöf for a Lipschitz field | flows (UAT.md) | nothing |
+
+*Already there, still copied here:* `0≤+` is `0≤+0≤`, `0≤*` is `0≤*0≤` and `*-monoˡ` is `*-mono-≤ˡ`. Use agda-reals' in new modules.
+
+### Arrived
+
+None yet.
 
 ## Already in agda-reals
 

@@ -35,3 +35,11 @@ import Stats.Pairs.ProcessingPoint
 import Stats.Pairs.TrainedMean
 import Stats.Pairs.TrainedMeanStatements
 import Stats.Pairs.WithTrained
+import Stats.Pairs.QualityFloor
+import Stats.Pairs.QualityIid
+import Stats.Pairs.QualityLaw
+import Stats.Pairs.GibbsPoint
+import Stats.Pairs.GibbsWithin
+import Stats.Pairs.WithinGibbs
+import Stats.Pairs.LawExpectation
+import Stats.Pairs.QualityKL

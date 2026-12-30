@@ -25,7 +25,8 @@ rules, cut down to what applies to this library.
 
 ## Agda rules
 
-- `{-# OPTIONS --without-K --safe #-}` on every module. (Not
+- `{-# OPTIONS --without-K --safe #-}` on every module but `stats/Goals.agda`
+  ("Goals", below). (Not
   `--cubical-compatible`: agda-mlir, which imports these modules, is
   `--without-K`.)
 - **No `with` clauses and no `rewrite`.** Use helper functions,
@@ -33,12 +34,30 @@ rules, cut down to what applies to this library.
 - **No instance arguments**: no `instance` blocks and no `⦃ … ⦄`,
   including the stdlib's (`NonZero` for `_/_` and `_%_`: use
   `UAT.Graph.Digits`). Pass evidence explicitly.
-- **No postulates, and no holes in committed code.**
+- **No postulates, and no holes in committed code.** The one exception for
+  postulates is `stats/Goals.agda`.
 - **Ring solving:** the reflective `RingSolver` fails on abstract rings.
   Use agda-reals' non-reflective `Data.Real.Abstract.Solver.Ring`.
 - **Names and fixity:** declare fixity for every new operator. Rename
   imports that clash (for example, `refl` of a setoid as `≈refl`)
   instead of qualifying everywhere.
+
+## Goals
+
+`stats/Goals.agda` states where the work is going. It is the only module that
+is not `--safe`; Agda lets no safe module import it, and `make layout` reports
+any other postulate and any import of it.
+
+- A goal and each of its parts is a **statement in a safe module**, as
+  elsewhere. `Goals` only postulates that the open parts hold, and **proves**
+  the main goals from them, so Agda checks that the plan is complete.
+- **Before a postulate is added**, check it by hand or with numbers, and
+  record that in UAT.md: from a false postulate everything follows.
+- **When a part is proved**, in the safe library, its postulate becomes an
+  import. **When a part is split**, its postulate becomes a proof from smaller
+  ones. A main goal with no postulates left moves into the safe library.
+- Never cite something as proved because `Goals` checks. README.md and the
+  guide list only what the safe library has.
 
 ## Resource limits
 
@@ -103,6 +122,9 @@ rules, cut down to what applies to this library.
   here too. Before writing one, search agda-reals for it (including under
   another name). `Upstream.*` imports only the standard library,
   agda-reals and `Upstream.*`.
+- **Requests to qbs and agda-reals.** When a proof lacks a lemma that belongs
+  in one of them, or proves one, add a row to "Requests" in
+  [UPSTREAM.md](../UPSTREAM.md). The user makes the requests.
 - **No downloads without explicit permission.**
 
 ## Documentation
@@ -136,6 +158,7 @@ make check                   # what changed and what imports it; none over 60 s
 make docs-check              # links, module names, make targets, layout, upstream
 make test-harness            # the checks can fail
 make check-stats             # the same for stats/ and qbs
+make goals                   # the main goals follow from the parts still open
 ```
 
 Then grep the changed Agda files for `with`, `rewrite`, `instance`,

@@ -84,6 +84,7 @@ import Stats.Pairs.PerfectExample
 import Stats.Pairs.PerfectGibbs
 import Stats.Pairs.PerfectLaw
 import Stats.Pairs.PerfectStatements
+import Stats.Pairs.QualityStatements
 import Stats.Pairs.Random
 import Stats.Pairs.RandomExample
 import Stats.Pairs.RandomFinal

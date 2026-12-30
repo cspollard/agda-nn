@@ -29,7 +29,7 @@ $(REALS):
 $(QBS):
 	git submodule update --init lib/qbs
 
-.PHONY: check check-stats live live-stop html profile layout upstream docs-check test-harness clean
+.PHONY: check check-stats goals live live-stop html profile layout upstream docs-check test-harness clean
 
 check: $(LIBS)
 	$(CHECK) src/AgdaNN/Everything.agda -- $(AGDA)
@@ -37,6 +37,13 @@ check: $(LIBS)
 # The statistical library, with the part of qbs that it imports.
 check-stats: $(LIBS) $(QBS)
 	$(CHECK) $$(find stats/Stats -name '*.agda' -o -name '*.lagda.md' | sort) -- $(AGDA)
+
+# The goals: stats/Goals.agda, the one module that may contain postulates.  It
+# proves the main goals from the open parts, so it says whether the plan is
+# complete.  The parts left are listed last.
+goals: $(LIBS) $(QBS)
+	$(CHECK) stats/Goals.agda -- $(AGDA)
+	@python3 -I scripts/open-goals.py stats/Goals.agda
 
 # One module, in an Agda process that stays alive between calls: for the
 # edits in between, not in place of the two targets above.

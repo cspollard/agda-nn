@@ -1443,6 +1443,294 @@ covariance ψ hidden, 128 outputs, trained on sets of up to 2 and then with a ne
   of [−1, 1], and φ = (0, 1, 3), which is exact on pairs and not on triples. The loss is 0 for N ≤ 2, 0.0007 at 3, 0.0027 at 10, 0.0039 at 80 and 0.0041 at 160; extrapolated in 1/√N it tends to 0.0047, against 0.0048 from the formula.
 - *Not covered*: the limit itself (a quantitative Bernstein–von Mises theorem), a head that is not the best one, and why training keeps the statistic near the span (B21). Training on pairs does not enter these statements.
 
+**Any smooth likelihood, to any precision, from one training size** (B30; asked for by the user on 2026-12-30). *A draft with a hand proof: nothing is stated or proved in Agda.* B6 and B26 give an error per datum of order k J δ/m and k m J δ, where J counts
+the steps to a box of the *trained* embedder. Nothing bounds J as k grows, and with δ ≈ 4 M ε_k the factor k remains. Here there is no box, no J and, in B30b, no k in the error. The price is M of order k².
+
+*Setting.* D is compact and path-connected (say [0, 1]ᵖ), tω : D → ℝᵏ continuous, f : D → ℝ continuous (a log-likelihood ratio s θ − s θ₀), δ the defect of f at size M: equal pools of M data give sums of f within δ. If tω D lies in an affine subspace, take its dimension for k.
+
+| Step | Statement | Error per datum |
+|---|---|---|
+| B30a | If M ≥ 4k² + 8k, f is within 2 (k + 2) δ/M of the affine function of tω that agrees with it at k + 1 data v₀, …, v_k, the same data for every f | explicit, linear in k |
+| B30b | If M ≥ 16k² + 26k + 4, f is within δ/M of some affine function of tω | at most twice the least possible, as δ ≤ 2 M × the error |
+| B30c | Let ε_k be the least ε such that some continuous T with k outputs has s `Separated` within ε, and let the defect of tω at size M be at most η above that of every such T, for all θ. Then with M as in B30b, s θ − s θ₀ is within e = 4 ε_k + η/M of affine in tω, and if 2 e ≤ 1 the mean KL at size N is at most N e², for *every* N | goes to 0 with ε_k and η/M |
+| B30d | ε_k → 0 for every s continuous on D × Θ, both compact. If the ratios have r derivatives in x, bounded for all θ, ε_k ≤ C k^{−r/p}; the same with d for p if in θ | known approximation theory; here only r = 1 is proved (`grid-rates`, `histogram-rates`; the cells of the latter are not continuous, those of `hat-network` are) |
+
+In place of near-best training, a head within η′ of the true ratio on all sets of size M gives δ ≤ 2 η′ (`HeadDefectAt`), so e = 2 η′/M.
+
+*The frame.* Choose v₀, …, v_k in D so that the simplex of the tω vᵢ has the largest volume. By Cramer's rule every tω x has all k + 1 barycentric coordinates in [−1, 1]. Use coordinates with tω v₀ = 0 and tω vᵢ = eᵢ; so ∣tω x∣ ≤ 1 in the sup norm. This is what replaces J:
+the frame is affine-invariant and is chosen after training.
+
+*Filling.* For every n, the pools of n k data contain the cube [k + 1, n − k − 1]ᵏ.
+1. Let γᵢ be a path in D from v₀ to vᵢ. For t in [0, n]ᵏ take on each axis i ⌊tᵢ⌋ copies of vᵢ, one datum at time tᵢ − ⌊tᵢ⌋ of γᵢ, and copies of v₀ up to n data. The pool Φ t is continuous in t.
+2. ∣Φ t − t∣ ≤ k + 1: in one coordinate, each of the k − 1 other axes adds at most 1 and the axis itself at most 2.
+3. For z in the cube, t ↦ z − (Φ t − t) maps [0, n]ᵏ to itself, so by Brouwer it has a fixed point, and Φ t = z.
+All of these data but k (the moving ones) are among the vᵢ.
+
+*B30a.* Let g be f minus the affine function that agrees with it at the vᵢ, G = sup ∣g∣. g has the same defect as f, and g vᵢ = 0.
+1. Take x with barycentric coordinates λᵢ. The positive ones sum to A ≤ (k + 2)/2, as they sum to 1 with the negative ones and ∣λᵢ∣ ≤ 1; the negative ones to 1 − A.
+2. Put n = 2k + 4 and L = ⌊(M − n k)/A⌋. On the left L copies of x and ⌊L ∣λᵢ∣⌋ of vᵢ for each λᵢ < 0; on the right ⌊L λᵢ⌋ of vᵢ for each λᵢ > 0. Each side has at most M − n k data.
+   The pools differ by r with ∣r∣ ≤ 1 in each coordinate, as v₀ counts for nothing.
+3. Add on the right n/2 copies of each vᵢ, i ≥ 1, with pool (n/2, …, n/2); on the left n k data with pool (n/2, …, n/2) − r, which is in the cube of *Filling* as n/2 − 1 = k + 1. Fill both sides to M with v₀.
+4. Now the pools are equal. The sums of g are L g x + (k values) and 0, so L ∣g x∣ ≤ δ + k G, and G ≤ δ/(L − k). For M ≥ 4k² + 8k = 2 n k, L ≥ M/(k + 2) − 1, and L − k ≥ M/(2 (k + 2)) as M ≥ 2 (k + 1)(k + 2).
+
+*B30b.* Now let g be f minus its *best* affine approximation, E = sup ∣g∣.
+1. By the characterisation of best uniform approximation (duality of linear programs, Carathéodory) there are probabilities P and Q on D with at most k + 2 points together, with the same mean of tω, and g = E on P, g = −E on Q.
+2. Put n = 4k + 6. On the left ⌊(M − n k) pᵢ⌋ copies of each point of P, on the right the same with Q. The pools differ by r with ∣r∣ ≤ k + 2. Correct as above: n/2 − (k + 2) = k + 1.
+3. All data but at most c = 2 n k + k + 2 = 8k² + 13k + 2, both sides together, are points of P on the left or of Q on the right. So the sums of g differ by at least 2 M E − 2 c E. Hence E ≤ δ/(2 (M − c)), which is at most δ/M if M ≥ 2c.
+The correction costs only c E, *the error that is being bounded*: that is why neither k nor J is left.
+
+*B30c.* If s is separated by T within ε, the ratios are within 2 ε of affine in T, and T has defect at most 4 M ε. So δ ≤ 4 M ε_k + η, and B30b gives e. Then b x = s θ₀ x turns the ratios into the form that `uniform-loss` assumes.
+- *Order of limits.* For a precision e₀ take k with ε_k ≤ e₀/8, then M ≥ 16k² + 26k + 4, then train until η ≤ M e₀/2. N is free. Smoothness only sets the rate; with the factor k J of B6 it would need r > p, and J bounded.
+- *Checks* (`build/scratch/no_box.py`, 2026-12-30). k = 1, exactly, with embedders that move by steps of at most 1 on a grid, so that sums of integers fill as in *Filling*: no violation of B30a or b in up to 150 random cases for each M; E M/δ was at most 0.507 at M = 46 (0.5 is the least possible), and at most 0.75 even at M = 2.
+  k = 2 and 3, 40 and 10 random curves: the data of B30a were found each time, with equal pools, and all the counts hold. B30b was tested for k = 1 only.
+- *What it does not say.* M of order k² is a proof's size: with k = 128 it is 265 476. With a curve, M ≤ k can fail (B26), so M must grow with k, but whether of order k is enough for B30b is open; better rounding of the weights would lower r. If m embeddings are known to fill a cube of half-width k + 2 in the frame, M ≥ 4m + 2k + 4 is enough.
+  η is a uniform defect, not a training loss; from a loss it needs the analogue of B9 or B11b at size M. D must be connected: counts and categories are out, and so are embedders that are not continuous.
+  With a hidden ψ the set's log-likelihood is not a sum over data, so B30 does not apply as it stands: `hidden-uniform` covers N, but not what training at M says about the embedder.
+- *For Agda.* `src/`: B30a with *Filling* and the frame as hypotheses is algebra (floors need the Archimedean property, and a cut of A ≤ (k + 2)/2 without deciding signs). Then the frame (a maximum over a compact set: up to a factor 1 + τ constructively) and *Filling* (Brouwer: not in this library, agda-reals or qbs; Sperner's lemma gives pools within any τ,
+  so a defect for nearly equal pools would avoid the exact zero). B30b besides needs the certificate P, Q: take it as a hypothesis first; for approximate ones the bound changes by a multiple of their error. `stats/`: B30c from `uniform-loss`.
+
+**The main theorem: fixed k, training at M, use at N, with ψ marginalised** (B31; agreed with the user on 2026-12-30). *The bound for one run is proved in Agda (`quality-kl`, B31c, 2026-12-30); means and variances over runs are a plan with hand proofs and numerical tests.*
+Wanted, in the style of Barron and Sheu: for any k, M and N, an upper bound on the mean KL divergence between the true and the estimated *marginal* posterior of θ, then approximate means and variances of it, in terms of the errors of training. ψ is hidden throughout, and M is not tied to k.
+Profiled versions come after (B31p). B30 is the case with no nuisance and M large; it is not needed here.
+
+*The quantities.* One run gives an embedder φ with k outputs, a head q_M trained with it on sets of size M, and a new head q_N trained on the frozen φ at size N. All means are over θ, ψ and the data.
+
+| Symbol | Meaning |
+|---|---|
+| ε_k | the least error per datum, at every (θ, ψ), of the log-likelihood against functions affine in k outputs (`Near`) |
+| D_n(φ) | what the embedder loses at size n: mean KL from the marginal posterior to the posterior given the pool |
+| e_φ | error of training the embedder: D_M(φ) less M ε_k², or 0 if that is negative |
+| e_M | error of the fixed-M head: its mean KL from the posterior given the pool, at size M |
+| e_N | error of the fixed-N head: the same for q_N at size N |
+| Δ(M, N) | the mismatch of sizes: what is lost at N by an embedder that is perfect at M |
+
+*The theorem.* For every s, s′ > 0 with s s′ = 1, and κ = D_M(φ) ≤ M ε_k² + e_φ,
+
+  **loss_N = D_N(φ) + e_N,  D_N(φ) ≤ (1 + s) Δ(M, N) + (1 + s′) (N/M) ½ (e^{2κ} − 1).**
+
+To first order, and with Δ = 0 (then s′ = 0): **loss_N ≤ N ε_k² + (N/M) e_φ + e_N**. The three terms are approximation, training of the embedder and training of the head at N.
+- *The fixed-M head.* It is thrown away, so e_M does not enter the loss at N. It enters what can be *measured*: the loss at M is D_M(φ) + e_M, so e_φ + e_M can be estimated and e_φ alone cannot; putting the sum in place of e_φ is safe. Its harm to the embedder is part of e_φ. If q_M is *used* at N, `reuse` applies, with a factor of up to (N/M)².
+- *The factor N/M* is for the worst direction of the error (B32a: only for what the embedder's error sees of ψ; with no nuisance the factor is 1). `Capacity` says that only the directions that all data share pay it, and `four-errors` that a misfit without bias costs a constant: the bound is safe, not sharp, in most cases.
+
+| Step | Statement | Re-used | New |
+|---|---|---|---|
+| B31a | *Optimal at N*: the best embedder with k outputs and the best head lose at most N ε_k², for 2 ε_k ≤ 1; with a trained head, N ε_k² + e_N. Any model, any M | `hidden-uniform`, `head-loss`, `hidden-histogram` and the other cases: *proved* | e_N as an excess log-loss over all functions of the pool, so that it can be measured and the posterior given the pool need not exist (was the next step before B30) |
+| B31b | *At M*: κ ≤ M ε_k² + e_φ, and the loss at M is κ + e_M | B31a at size M; `split-law`, `new-head` | bookkeeping |
+| B31c | *From M to N, for any model*: if D_N ≤ (1 + s) Δ + (1 + s′) c D_M holds for φ (`Carries`), then the theorem with c for N/M | `three-errors` | `Carries` as a hypothesis, to be supplied by B31d, or by `hidden-final` (M ≥ 2m, strong minimality). **Assembled** for one coordinate of θ and any head at M: `UAT.Pairs.Quality`; "The assembled theorem", below |
+| B31d | *`Carries` in the linear-Gaussian model*: **proved** (2026-12-30), for one direction of θ at a time, any number of coordinates of θ and ψ, any k; the mismatch explicit | `FloorStatements`, `FloorVariance` (`sharper`) | `UAT.Pairs.SizeTransfer`, `SizeTransferLoss`; the divergence for several directions at once is left |
+| B31e | *Mean over runs*: E loss_N ≤ (1 + s) Δ + (1 + s′)(N/M) E ½(e^{2κ} − 1) + E e_N. *Mean square*, so an upper bound for the variance, by (x + y + z)² ≤ 3 Σ | `Expectation`, `three-errors`, `Random` for high probability | short |
+| B31f | *Approximate mean and variance over runs*, small errors: the KL is a quadratic form in the errors of φ and q_N, with moments C, K₃, K₄ | `mean-law`, `variance-law`, `spread-by-mean`, `two-stages`, `remainder-mean`, `remainder-variance`; `Capacity` for the growth in N | the form for an embedder's error: H_N on the errors of φ |
+| B31g | *Over data sets, one run*, linear-Gaussian: KL = Σᵢ ½ [log (1 + yᵢ) + (χᵢ² − 1) yᵢ/(1 + yᵢ)], 1 + yᵢ the eigenvalues of the ratio of the two posterior covariances. Mean D = ½ Σ log (1 + yᵢ), variance ½ Σ (yᵢ/(1 + yᵢ))² ≤ 2 D². The total variance is the mean over runs of this plus the variance over runs of the mean | `mean-kl`, `two-stages` | fourth moment of a normal law, as a hypothesis on moments |
+| B31h | *Smooth models*, **the main goal now, with B32**: 1, remainders as parameters; 2, a two-sided bound for any smooth model at every size ("Smooth models: a two-sided bound at every size", below). `HiddenFail` shows that small training sets can hide what is lost at N, whatever the training | B31d; qbs `Entropy`, `KLDiv` | Stam's inequality, and the step from M to N |
+| B31i | *Rates*: ε_k ≤ C k^{−r/p} for r derivatives in the data | `grid-rates`, `histogram-rates` for r = 1 | splines or polynomials |
+| B31p | *Later: the profile versions of a to i.* In the linear-Gaussian model `eliminate` gives the same score and precision for the profile, so B31d carries over, and `divergence` says what the KL means there. For other models first settle which loss a head has for a profile (B17) | `eliminate`, `profile-invariant`, `sup-topical` | after B31a–h |
+
+*Order* (changed on 2026-12-30): d (done), h-1, h-2a to f, then B32 with the two-sided bound; of the linear-Gaussian steps only what those need; c, b, e, a when the theorem is assembled; g, i, p last.
+
+*When there is a mismatch.* The sufficient statistic does not depend on the size: here it is (T, U), the scores for θ and ψ. But in this model the posterior of θ from n data uses only T − K_n U, K_n = n I_θψ (n I_ψψ + Π)⁻¹, Π the prior precision of ψ; so (T, U) is not *minimal* at size M, and training there need not notice that U is lost.
+`theorem-1` assumes minimality, which excludes this: then a perfect fit at M is perfect at N, and Δ = 0. So Δ is a worst case, for likelihoods where size M is (nearly) blind to part of the statistic, not a floor for every model. Many embedders keep U anyway.
+
+*B31d in Agda* (statements `UAT.Pairs.SizeTransferStatements`, proofs `SizeTransferForms`, `SizeTransfer`, `SizeTransferLoss`, example `SizeTransferExample`). v and u are the posterior variances of ⟨c, θ⟩ from the data and from the pool, w the mean square error at N of the best estimate at M, λ = M/N.
+- `size-transfer`: u_N ≤ v_N + (1 + s)(w − v_N) + (1 + s′)(u_M − v_M), for s s′ = 1 and any prior. `risk-least`, `shrink` (λ v_M ≤ v_N), `same-size`.
+- `mismatch-prior`: w − v_N ≤ (1 − λ) × the part of v_M that is due to the prior. `mismatch-quarter`, for a flat prior on θ: **w − v_N ≤ ¼ (variance at M with a flat prior on ψ − variance at M with ψ known)**. No eigenvalues and no r; it implies Δ ≤ N t/(8M) below, direction by direction.
+- `no-mismatch`: w = v_N for a flat prior on θ, if ψ has one too or the scores are uncorrelated.
+- `carries-loss`: 2 KL_N ≤ (N/M)((1 + s) t/4 + (1 + s′)(e^{2κ} − 1)); `carries-free`: 2 KL_N ≤ (N/M)(e^{2κ} − 1) without a mismatch.
+- `example-transfer`, `example-quarter`: one θ, one ψ, one output, M = 1, N = 2: 3/2 ≤ 5/6 + 2/24 + 2/2, with a mismatch of 1/24 and an embedder that loses.
+- *Not covered*: ½ log det for several directions at once; the bound from two training sizes (5 below).
+- *Checks*: the statements on 39 742 random models (`build/scratch/size_transfer.py`), no violation beyond rounding. Each module 4 to 11 s, at most 1.0 GB resident. The proofs were written by a Sonnet agent from the hand proof, and the statements were not changed.
+
+*B31d, the first proof by hand* (that in Agda is by completing squares, without estimators or eigenvalues). θ has a flat prior. Let S_n be the best unbiased estimator of θ from n data that is linear in the scores, and V_n = P_n⁻¹ its covariance.
+1. The posterior given the pool is at least as sharp as any unbiased linear function of the pool. The best such function at M is S_M + δ with δ uncorrelated with S_M, so E δδᵀ = V_M(J) − V_M, and ½ log det (1 + P_M E δδᵀ) = κ gives tr (P_M E δδᵀ) ≤ e^{2κ} − 1.
+2. Use the same function at size N, rescaled by M/N. The mean square of δ does not grow: the part that all data share stays, the rest falls by M/N. And P_N ≤ (N/M) P_M, as N I + Π ≤ (N/M)(M I + Π). So its mean square in the norm P_N is at most (N/M)(e^{2κ} − 1).
+3. S_M at size N differs from S_N by a function with mean square 2 Δ in that norm: Δ(M, N) = ½ tr (P_N Cov (S_M − S_N)). Both parts are uncorrelated with S_N, so by the triangle inequality
+   **D_N ≤ ½ log det (1 + P_N Cov) ≤ ½ (√(2Δ) + √((N/M)(e^{2κ} − 1)))²**, and Young's inequality gives the form with s.
+4. *The mismatch.* Diagonalise Π by I_ψψ − I_ψθ I_θθ⁻¹ I_θψ: mᵢ is the number of data that tell as much about coordinate i of ψ as its prior. Then S_M − S_N has coefficients of order mᵢ (N − M)/((N + mᵢ)(M + mᵢ)), and as (M + mᵢ)² ≥ 4 M mᵢ,
+   **Δ(M, N) ≤ (N/(8M)) t**, t = tr (I_θθ⁻¹ I_θψ (I_ψψ − I_ψθ I_θθ⁻¹ I_θψ)⁻¹ I_ψθ), whatever the prior of ψ. For one θ and one ψ of correlation r, t = r²/(1 − r²), and exactly 2Δ = t m₀ (N − M)²/((M + m₀)² ((1 + t) N + m₀)) ≤ r² N/(4M).
+   Δ = 0 if the scores of θ and ψ are uncorrelated, if ψ has a flat prior or is known, or if N = M.
+5. *Two sizes remove it* (one ψ, N ≥ M′ > M): S_N = α S_M + (1 − α) S_M′ with ∣α∣ ≤ (M + m₀)/(M′ − M) and ∣1 − α∣ ≤ (M′ + m₀)/(M′ − M), so
+   D_N ≤ ½ (∣α∣ √((N/M)(e^{2κ} − 1)) + ∣1 − α∣ √((N/M′)(e^{2κ′} − 1)))². No Δ, but large weights if the sizes are close and m₀ is large.
+
+*B31f, to leading order* (from B27, not a result about any training method): if both stages are trained to the optimum on their own S_M and S_N simulated sets, with p_φ and p_N effective parameters, then E e_φ ≈ p_φ/(2 S_M), E e_N ≈ p_N/(2 S_N), with variances p_φ/(2 S_M²) and p_N/(2 S_N²), which add as the stages are independent; bad optimisation adds a bias. To be replaced by measured laws.
+- *Checks* (`build/scratch/fixed_k.py`, `hidden_sizes.py`, 2026-12-30). 29 711 random models with 1 or 2 coordinates of θ and of ψ, 1 to 4 outputs with noise, κ ≤ 5, N/M up to 100: no violation of 3, 4 or 5, all three nearly equalities in some case. The exact formula for one θ and one ψ: to 4e−13 on 100 000 models. B31g for one θ: mean 1.181 and standard deviation 0.639 by simulation against 1.183 and 0.641.
+  Not tested: B31f, B31h, and anything on a model that is not Gaussian.
+
+**Smooth models: a two-sided bound at every size** (B31h-2; the user, 2026-12-30: the realistic models and the comparison B32 are what matters, with the linear-Gaussian model as a special case, and little more work on that model for its own sake). *A hand proof from classical inequalities, and a test; in Agda from those inequalities as hypotheses (`UAT.Pairs.Sandwich`).*
+θ has one coordinate here, ψ any number. Everything is averaged over the prior, the truth and the data. For *any* likelihood that is smooth in (θ, ψ), any prior density that is smooth and falls to 0 at the ends, any statistic Z of n data:
+
+| Symbol | Meaning |
+|---|---|
+| D_n | mean KL from the posterior of θ given the data to that given Z, with ψ integrated |
+| v_n, u_n | mean square errors of the best estimates of θ (posterior means) from the data and from Z |
+| J_n, Ĵ_n | Fisher information in θ of the posterior given the data, and given Z: E (∂_θ log p(θ given ·))² |
+| S_n = ½ log (J_n v_n), Ŝ_n = ½ log (Ĵ_n u_n) | how far the two posteriors are from normal ones of one width; not negative |
+
+  **½ log (u_n/v_n) − Ŝ_n ≤ D_n ≤ ½ log (u_n/v_n) + S_n = ½ log (J_n u_n).**
+
+In the linear-Gaussian model S = Ŝ = 0 and both are equalities. u_n in the upper bound may be the error of *any* estimate from Z, so it can be shown to be small by exhibiting one.
+
+*Proof.* D_n = h(θ given Z) − h(θ given data), h the mean differential entropy, as Z is a function of the data.
+1. *Largest entropy*: a law with mean square deviation u has h ≤ ½ log (2πe u) (Gibbs against a normal law); then Jensen for the mean over the data.
+2. *Stam*: a law with Fisher information J has h ≥ ½ log (2πe/J) (the logarithmic Sobolev inequality in one dimension); then Jensen, as −log is convex.
+3. Use 1 for Z and 2 for the data: the upper bound. Use 2 for Z and 1 for the data: the lower one.
+4. *The nuisance*: ∂_ψ of the joint posterior integrates to 0 over ψ, so the marginal score is the mean over ψ of ∂_θ − K ∂_ψ for any constants K, and
+   J_n ≤ the least over K of the joint one = P_θ + n I_θθ − n² I_θψ (P_ψ + n I_ψψ)⁻¹ I_ψθ, with I averaged over the prior and P the information of the prior. That is the precision of the linear-Gaussian model with the *mean* information: no limit, no Laplace approximation, no remainder to estimate.
+   As in van Trees' inequality, also v_n ≥ 1/J_n, so S_n ≥ 0.
+
+*What S costs.* It does not go to 0 for large n if the information varies over the prior: then J v tends to E I × E I⁻¹. KL does not depend on the coordinate of θ, u, v and J do: a coordinate in which the information is constant removes that part for θ. What is left is the variation with ψ, and at small n that the posteriors are not normal. A bound within cells of the prior is another way.
+
+*What it does for the plan.*
+
+| Step | What | From what we have | New |
+|---|---|---|---|
+| B31h-1 | *Remainders as parameters*: in the linear-Gaussian model **KL_N ≤ (N/M) KL_M** with no mismatch, by 1 + r(eˣ − 1) ≤ e^{rx} for r ≥ 1. It is linear, so it can be averaged over truths, each with its own linear-Gaussian model: D_N ≤ (N/M)(D_M + rem_M) + rem_N for any model | B31d | done: `UAT.Pairs.Smooth` |
+| B31h-2a | *The sandwich from its inputs*: Jensen and the arithmetic, over an abstract field, with 1 and 2 as hypotheses for each data set | `Expectation`, `Gap` | done: `UAT.Pairs.Sandwich` |
+| B31h-2b | *Input 1*, largest entropy | qbs `Entropy`, `KLDiv`, Gaussian densities (`ExpFamilyGaussKL`) | moderate |
+| B31h-2c | *Input 4*, the marginal score | – | the projection is done (`efficient`); left: integration by parts for a density that vanishes at the ends |
+| B31h-2d | *Input 2*, Stam in one dimension | – | the largest piece; a hypothesis until then |
+| B31h-2e | *An estimate from the pool*, so a bound for u_N: from outputs that approximate the scores within ε, u_N ≤ v_N (1 + C ε²) + bias² | `every-truth`, `cells`, `fit-split` | the bias of an estimate that is not linear in θ |
+| B31h-2f | *From M to N, a head that is linear in the pool* | B31h-2a | done: `UAT.Pairs.LinearHead`; below |
+| B31h-2g | *From M to N, **any head** at M*: the goal (the user, 2026-12-30: "that's what we need in the end") | 2f | done for blocks (any head), and for one pool with a head that is smooth in the average output or near an affine one: `UAT.Pairs.AnyHead`, `SmoothHead`; below. sharper for a curved head: B31h-2g′ |
+| B31h-2g′ | *A curved head, sharply*: the noise at M replaced by the curvature | `SmoothHead` | done: `UAT.Pairs.CurvedHead`; below |
+
+- *B31h-2a in Agda* (2026-12-30; `UAT.Pairs.SandwichStatements`, `Sandwich`, `SandwichExample`; 7 s for `Sandwich` and its example). For any mean over data sets: `jensen`; `upper`, exp (2D) ≤ J u; `lower`, exp (−2D) ≤ Ĵ v; `excess-nonneg`, S ≥ 0; `between`, the two-sided bound;
+  `better`, one summary with its head's error beats another if (g₁ + S) + e₁ < (g₂ − Ŝ₂) + e₂, g = ½ log (u/v), which is what B32 needs; `efficient`, the projection in step 4.
+  Hypotheses: inputs 1 and 2 for each data set, D as the difference of the mean entropies, and for `efficient` that the marginal score is the mean of ∂_θ − K ∂_ψ over ψ. The example: with the same entropy for all data the two bounds meet.
+- *B31h-2f, a linear head* (2026-12-30; in Agda: `UAT.Pairs.LinearHeadStatements`, `LinearHead`, `LinearHeadExample`). Let f be one linear combination of the outputs, as fitted at size M, with mean m(θ, ψ) and variance s²(θ, ψ) for one datum, scaled so that E mθ = E θ² = σ² (θ centred). With
+  **b = E (m − θ)²** (what is not linear in θ, and what f sees of ψ) and **w = E s²**, the best linear estimate from n data has mean square error u_n with 1/u_n = 1/σ² + 1/(b + w/n), *exactly*, for any model (`drawn-sum`, `precision`). With P + n I a bound for the information of the posterior (step 4 with one K), and D_n the loss of the best head at n:
+  **exp (2 D_n) ≤ P σ² · max (1, I (w + n b))** (`ceiling`; `at-size` is the sharper form (P + n I) u_n). So only b pays for a larger n; with b = 0 there is one ceiling for all n, though the model is not linear-Gaussian. From M to N the bound grows by (N − M) I b (`from-size`).
+  *The converse* (`grows`): with a normal head linear in f, σ² b ≤ exp (2 D_n) v_n (σ² + b), so the loss grows without bound if b > 0 and v_n → 0.
+  *The head at n* may be any head as good as this one. It is f that must come from a fit linear in the pool.
+  *What b is*: KL does not depend on the coordinate of θ but b does, so one may choose the coordinate in which E f is linear. What f sees of ψ cannot be removed that way. b can be measured with simulated data at size M or 1, as the truths are known. `bias`: b ≤ (1 + r) (that of any other estimate) + (1 + 1/r) (the distance to it).
+  *Why not D_M alone*: b/(w/M) may be of order 1 while D_M is small, so the loss at M bounds N b only up to the factor N/M; with b known apart, that factor is on b only.
+  *Checks* (`build/scratch/linear_head.py`, `linear_head2.py`): the two models and 6 embedders below. `at-size` with K and f from M = 2, 4, 8 holds in all 72 cases with M < N ≤ 16, at most 0.29 above the true loss (0.07 for the mixture); `ceiling` holds in all 90 with n = 1 to 16, but is loose while the prior matters, by over 1 where the data say little about θ. A first version that charged N/M for the shrinkage by the prior as well held too, but was looser (0.29 to 1.07 for the mixture).
+- *B31h-2g, any head* (2026-12-30; in Agda: `UAT.Pairs.PowerLaw`, `AnyHeadStatements`, `AnyHead`, `AnyHeadExample`, `SmoothHeadStatements`, `SmoothHead`). q is the estimate that the head at M makes, any function of M data, u = E (q − θ)² its mean square error and b = E (E [q | θ, ψ] − θ)². θ has one coordinate and the data of one truth a finite law; largest entropy, Stam and a bound for the information are hypotheses, as in 2f. In 1 and 2, q is scaled so that E qθ = E θ².
+  1. *Blocks* (`blocks`, `coarse`). A head at N = (1 + n) M that sees the pool of each block of M data: with P + (1 + n) I a bound for the information, **exp (2 D_N) ≤ P σ² max (1, I (u + n b))**, for *any* head at M. As b ≤ u, not knowing b costs at most ½ log (N/M).
+  2. *One pool, nearly affine* (`close`, `pooled`). If the average of a function g of one datum (a linear combination of outputs, `through`) is within δ in mean square of q, the head at N = M + j needs only the pool of all N data, and I (u + n b) becomes I ((1 + r) (M u + j b) + (1 + 1/r) N δ), I per datum.
+  3. *One pool, smooth* (`settles`, `forward`, `backward`, `reused`, `transferred`). The head is h of the *average* output, with (h x − h y)² ≤ Λ |x − y|²; it need not be nearly affine. With V = E Σⱼ var φⱼ and b₀ = E (h (E φ | θ, ψ) − θ)², the error with infinitely many data: √u_N ≤ √b₀ + √(Λ V/N) and √b₀ ≤ √u_M + √(Λ V/M) (in Agda with weights r and 1/r in place of the roots), and exp (2 D_N) ≤ J_N u_N, J_N the information. So only b₀ pays for a larger N.
+  *Not true*: that a small loss at M is enough, with no condition on the head. The outputs 0, 1, 3, 9 on four bins tell all sets of 2 data apart, so D₂ = 0, but D₁₆ = 0.47 in the exponential family. Λ is what sees this: at M = 2, Λ V/M is 4 there, and 0.2 to 0.5 for the ordinary embedders with one output. Nor is a small δ or Λ needed: with 0, 1, 17, 289 nothing is lost up to N = 16, though both are large.
+  *Checks* (`build/scratch/any_head.py`, `smooth_head.py`; the two models, 8 embedders, M = 1 to 8, N ≤ 16; for 1 and 2 without (0, 1, 1, 2) in the mixture, where no affine function of the pool sees θ; for 3 with one output and M ≥ 2). The bounds of 1 and 2 hold in all 150 cases, that of 3 in all 84. 1 is 0.05 to 1.1 above the loss of the head it is for. 2 is as good as 1 where δ is small, and up to 3 nats too large where it is not. 3 is 0.12 to 0.68 above the loss of a normal head with the same h, with b₀ known, and 0.3 to 1.2 with u_M alone, for the ordinary embedders; up to 5 nats for the two that encode the data.
+- *B31h-2g′, a curved head, sharply* (2026-12-30; in Agda: `UAT.Pairs.CurvedHeadStatements`, `CurvedHead`, `CurvedHeadExample`). As in 3, and at each truth h is within K |x − c|² of its tangent at the centre c. Averaging over data removes the linear part, so the mean of h (average of n) is within K V(ω)/n of h(c) (`shift`). With bias_n = E (E [h (average of n) | ω] − θ)² ≤ u_n and W = E (Σⱼ var φⱼ)²: bias_n ≤ u_n ≤ bias_n + Λ V/n (`split`), √b₀ ≤ √bias_M + K √W/M (`to-limit`), and
+  **u_N ≤ (√bias_M + K √W/M + K √W/N)² + Λ V/N** (`from-limit`, `sharp`; in Agda with weights in place of the roots). The noise at M is gone, and the noise at N has the factor 1.
+  The example is the average sign clipped at ½, with K = Λ = 1.
+  *Checks* (`build/scratch/curved_head.py`; h a cubic spline through the best estimates at M; K and Λ the least that do at the pools attained at M and N). It holds in all 84 cases. For the 5 ordinary embedders it is 0.04 to 2.0 above the loss of a normal head with the same h, against 0.3 to 1.3 for `transferred`, and is the better of the two in 54 of 60 cases. For the two that encode the data it is worse in all 24.
+  *Why not always better*: K and Λ are worst cases over all pools, the unlikely ones included, and both grow with M when h is fitted at M: K = 0.5, 2.2, 8.2 at M = 2, 4, 8 for (0, 0, 1, 0) in the exponential family, which cancels 1/M². Yet b₀ and bias_M differ by at most 0.054 for the ordinary embedders, in both models, where they are 0.26 to 0.98. So a mean-square curvature in place of K would be the next gain; both b₀ and bias_M can also be measured on simulated data, and then only `from-limit` or `forward` is needed.
+- *B31c, **The assembled theorem*** (2026-12-30; in Agda: `UAT.Pairs.Joint`, `QualityStatements`, `Quality`, `QualityExample`). One coordinate of θ, any hidden ψ, data with finitely many values, any head at M with estimate q, N = B·M. centre_n is the posterior mean from n data and v_n its mean square error.
+  1. `excessM`: x = E (q − centre_M)² ≤ v_M (exp (2κ) − 1), κ the loss at M of a normal head with mean q (for another head, its loss plus what its log-loss lacks of ½ log (2πe · error)).
+  2. `averaged`: over B blocks the mean square of the average error is x/B + (1 − 1/B) d ≤ x, d the part that the blocks of one truth share.
+  3. `quality`, `from-loss`: **exp (2 D_N) ≤ J_N (v_N + (√mismatch + α √x + √gap)²)**, with mismatch = E (α · average of centre_M + c − centre_N)², the model's alone, and gap = E (g − (α · average of q + c))², g the estimate at N (weights r, p in place of the roots).
+  4. `main`: loss_N ≤ S_N + ½ y + e_N if (…)² ≤ y v_N, with κ ≤ floor + e_φ + e_M. The floor is not derived here (`Stats.Pairs.HeadAtN`: M ε_k²).
+  With perfect training, no mismatch and no gap only S_N is left. Hypotheses: largest entropy and Stam for each data set, centre_n the posterior mean. *Not shown*: that the gap is small; it is what an embedder that encodes each block loses. e_N is measured against the normal head with mean g.
+  The example (two truths, one sign for each block, B = 2) meets every hypothesis of `quality` and `from-loss` but for the loss D, which is any number below its bound; it does not apply `main`.
+  *Checks* (`build/scratch/quality.py`): all 480 cases hold (two models, 8 embedders, M = 1 to 8, N ≤ 16, heads at M with noise); 0.01 to 0.57 nats above the loss of that head in the sharp form, 0.01 to 0.95 from the loss at M alone.
+  *Pitfall*: with a concrete `joint` over a `power` law each use of a `Posterior` took about 47 s; making the expectation over truths abstract brought the example from about 400 s to 12 s.
+- *Next, **any dimension and any head*** (the user, 2026-12-30: "we want all heads, with normal perhaps a simple or limiting case"). *Now in Agda over abstract expectations; see "The parts of the goal" below.* θ in any space, T(θ) a vector of features, Δ the difference between the posterior means of T and those of the head.
+  1. *At M, any head*, for each data set, from the Gibbs variational inequality: ½ Δᵀ C⁻¹ Δ ≤ KL (posterior ‖ head), C a sub-Gaussian proxy of the head. Equality for a normal head of the same covariance. No largest entropy, no Stam.
+  2. *At N*, the best head of any kind is at least as good as one that we exhibit. With a normal one of fixed covariance: **loss_N ≤ S_N + ½ (√mismatch + √(2λ D_M) + √gap)² + e_N**, S_N the mean KL from the posterior to the ideal normal head, D_M the loss at M of the best head for the embedder, λ the price of going from M to N, at least about N/M. S_N is slack of the proof, not a loss.
+  3. *Refinement*: choosing the covariance gives (p/2) log (1 + y/p) in place of y/2, p the number of coordinates of θ. The two agree for small errors.
+  *Checks* (`build/scratch/any_family.py`): 2 coordinates of θ, one ψ, 192 cases with best heads and tilted, bimodal ones; 1 and the bound with 3 hold in all. With the best head at M the bound from D_M is 0.03 to 0.73 above the true loss in the median, by embedder, and at most 1.7; with a badly tilted head it is 2 to 4 more. With a fixed covariance up to 11 above. Not tested: other reference families, more than 2 coordinates, trained networks.
+- *The goal in Agda, and **The parts of the goal*** (2026-12-30; the user asked for the goals to be stated first and split step by step). *Reached the same day*: `quality-kl` in `Stats.Pairs.QualityKL`, safe, with no postulate; `stats/Goals.agda` only imports it. The abstract parts, and `quality` from them, are proved in `UAT.Pairs.Feature` (11 s; written by a Sonnet agent from the hand proofs, statements unchanged); `law-mass`, `iid` and `floor-at` in `Stats.Pairs.QualityFloor`, `QualityIid` and `QualityLaw`, `kl-within` and `within-kl` in `GibbsWithin`, `WithinGibbs` and `GibbsPoint` and `exists` and `products-of` in `LawExpectation` (the same way). Statements: `UAT.Pairs.FeatureStatements` (abstract scalars and expectations) and `Stats.Pairs.QualityStatements` (the KL of qbs, ψ integrated out, heads that see the pool only, any head at M). So `quality-kl` says: k outputs, an embedder trained at M and frozen, a new head at N = B·M,
+  **KL (truth ‖ head at N) ≤ S + ½ (√mismatch + √(2λ (M ε² + e_φ)) + √gap)² + e_N**. The errors e_φ and e_N are excesses in KL over every head of a class: on any embedder with k outputs at M, on the trained embedder at N. The covariance at N and the rescaling from M to N are absorbed in the features: T at N is scaled so that the exhibited head has covariance 1, and U at M includes the rescaling, so one number λ says how wide the tails of the head at M are.
+  KL (P ‖ Q) ≤ k is said without densities (`Within`): exp (E_P f − k) ≤ E_Q exp f for every f.
+
+  | Part | Why it is true |
+  |---|---|
+  | `loosen`, **proved** | exp is monotone |
+  | `transport`, **proved** | with Δ = est − centre take f = a·(U − est) − ½ λ ∣a∣², a = −Δ/λ. Under the head E exp f ≤ 1; under the truth E f = E ∣Δ∣²/(2λ), as centre is the posterior mean. So E ∣Δ∣² ≤ 2 λ k |
+  | `average-square`, `averages`, **proved** | each block has the law of size M; the square of an average is at most the average of the squares |
+  | `triangle`, **proved** | Cauchy–Schwarz: E (u v) ≤ (p + δ)(q + δ) for every δ > 0, by the weighted square, then δ → 0 |
+  | `regret-normal`, **proved** | the log-density of the head with mean s by that with mean c is l = (s − c)·(T − c) − ½ ∣s − c∣², and E_P l = −½ dist². Use f + l as the test for the head with mean c. Not used by the main goal, which takes the regret as a hypothesis; it supplies it for normal heads |
+  | `exists`, `products-of`, **proved** | the expectation of a probability measure, taken to be 0 where the function is not integrable; ∣f g∣ ≤ f² + g², on parts only after both functions are normalised so that one part is 0 at each point |
+  | `kl-within`, **proved** | w log w − w log u + u − w ≥ 0 (`point` in `ProcessingPoint`) at w = the density and u = e^(f − c), c = E_P f − k. Integrated over Q: KL − (E_P f − c) + e^(−c) E_Q e^f ≥ 1. As KL ≤ k, e^c ≤ E_Q e^f |
+  | `within-kl`, **proved** | with t the density and f = log t cut off at ±n, e^f ≤ t + e^(−n), so E_Q e^f ≤ 1 + e^(−n) ≤ exp (e^(−n)) and E_P f ≤ k + e^(−n). Then n → ∞ by monotone convergence, as E_P log⁻ t is finite |
+  | `law-mass`, **proved** | at each (θ, ψ) the product of n laws of mass 1 has mass 1, and so has the prior |
+  | `iid`, **proved** | the data are independent given (θ, ψ), and the unused ones integrate to 1 |
+  | `floor-at`, **proved** | the law U of the surrogate q of B29c has KL ≤ n ε² from the truth. Its density by the prior and the law of the data is ∫ qⁿ dρ(ψ given θ) / ∫∫ qⁿ, and qⁿ = e^(Σ b xᵢ) e^(n c + ⟨w, pool⟩): the first factor cancels, so it is a function of the pool |
+  *An example that meets every hypothesis* of the abstract `quality` (2026-12-30): `exists-example` in `UAT.Pairs.FeatureExample`, stated in `FeatureExampleStatements` (proofs by a Sonnet agent, statements unchanged). θ and ψ are fair signs, ψ hidden. A datum is a sign, strong or weak with probability ½: a strong sign is that of θ with probability 5/8 or 7/8, by ψ, and a weak one is noise.
+  The embedder keeps the sign and drops the strength. M = 1, N = 2, T(θ) = ±1. The heads give θ = + the probability ½ + c · pool, and every class of heads has two members, the trained one and a better one. floor = 1/15, e_φ = 1/128, e_N = 27/2048, mismatch = 457/10752, gap = 0 (the head at M is affine in the pool), S = 1/16, λ = 64/9.
+  *What it shows*: the hypotheses can hold together, with every error but the gap positive. *What it does not*: that the bound is sharp. It is 1755/2048 ≈ 0.86, the loss is 0.064, and a head that ignores the data loses 0.12. λ is 4 times what Hoeffding's lemma would give (`tails` uses exp x ≥ 1 + x only), and two data say little about θ. Numbers in exact fractions: `build/scratch/feature_example.py`.
+  General lemmas on the way: `jensen`, `change` (a head against another whose density is at least 1/(1 + l) of it) and `tails` (a bounded function has sub-Gaussian tails) in `UAT.Pairs.FeatureTools`; `UAT.Pairs.FeatureFractions`, elements of the field with their fractions, compared by computing in ℕ.
+  At most 16 s and 819 MiB for each module. *No example yet* for `quality-kl` itself, with qbs's measures.
+  *Not covered by the goal*: that mismatch, gap, S or λ is small, e_M (the head at M is any head; its own error can be counted in e_φ), and the log form.
+- *Why g is hard.* The best estimate at size M is any function of the pool, and only its nearly affine part carries over to N. For M = 1 an embedder that is one to one on the data has D₁ = 0 whatever it does at N, so Ŝ₁ hides everything. Either the head is restricted (linear in the pool, as in `loss-sizes`, or smooth), or M ≥ 2m makes it nearly affine (Theorem 1's argument, approximately).
+- *For B32* this gives what was missing: a lower bound outside the linear-Gaussian model. Method 2 is worse than method 1 if ½ log (u₂/v) − Ŝ₂ + h₂ > ½ log (u₁/v) + S + h₁, h their heads' errors. It holds for any summary, so for P, E, L′, R and H; L has no pool, and its loss is bounded through the error of its likelihood.
+- *Several coordinates of θ*: 1 and 2 hold with determinants, h ≤ ½ log det (2πe u) and h ≥ −½ log det (J/(2πe)).
+- *Checks* (`build/scratch/realistic_upper.py`, `realistic.py`, 2026-12-30). Data in 4 bins, one ψ, normal priors, all sums exact but for the grids in θ and ψ; an exponential family with correlated scores and a mixture that is not one; 6 embedders, n = 1 to 16. The sandwich holds in all 60 cases (tolerance 10⁻³); S is 0.001 to 0.057, or 0.006 to 0.110 with the efficient information of 4 in place of J_n. D is near the middle of the two bounds.
+  Against the linear-Gaussian value averaged over truths, n = 2 to 28: D is at most 0.018 above it and 0.069 below. D_N ≤ (N/M) D_M with no remainder fails by a factor of up to 1.7 at M = 2, 1.5 at M = 4, 1.13 at M = 8, and holds at M = 16; these models have correlated scores, so part of it is the mismatch.
+  Not tested: larger n, continuous data, more than one θ, trained networks.
+
+**When are the rivals of PAIRS better?** (B32; asked for by the user on 2026-12-30.) *A plan with hand proofs and small numerical tests; nothing here is stated in Agda yet but what is marked as proved.*
+Wanted: for each alternative, exactly when it beats PAIRS, in bounds, means and variances of the KL divergence at size N, with ψ marginalised. Errors of training stay parameters, as in B31, so that anyone can put in a model of error against cost.
+"Exactly when" needs lower bounds as well as upper ones. In the linear-Gaussian model we have equalities; for other models only the upper bounds of B29 and B31, which can show that a method is good, but not that a rival is worse.
+
+*The methods.* S sets or data are simulated, p is a number of effective parameters.
+
+| | Method | What is trained | Sees ψ in training |
+|---|---|---|---|
+| P | PAIRS | φ at size M, then a new head at N | no |
+| E | end to end | φ and head together, at N | no |
+| L | per-datum likelihood or ratio in (θ, ψ), summed over the data, then ψ integrated | one function of (x, θ, ψ) | yes |
+| L′ | the same outputs, summed, then a head trained at N | as L, and a head | yes, in the first stage |
+| R | regression of the scores for θ and ψ at a reference point t₀, summed, then a head at N | k + n outputs | yes, and the scores of the simulator |
+| H | fixed summary: a histogram or a classifier's output, with templates; ψ profiled or integrated | templates | yes |
+
+*One form for all.* In the linear-Gaussian model, to second order in the errors, **mean KL at N = A + N B + h**: A from what averages out over the data or is lost in the pool, B from an error that all data share and that nothing corrects, h from the head trained at N.
+
+| | A | B | h |
+|---|---|---|---|
+| P | D_N(φ): (N/M) × leak + the rest once (B32a), and at most −½ log (1 − ρ) at every N | 0 | e_N |
+| E | D_N(φ_E), at most −½ log (1 − ρ) | 0 | its head's error; e_E for both together |
+| L | ½ tr (J V) | ½ ⟨b, J b⟩ | 0 |
+| L′ | −½ log (1 − ρ) at most, no mismatch of sizes | 0 | e_N |
+| R | as L′, with ρ growing with the distance from t₀ | 0 | e_N |
+| H | the share lost by binning | from the finite templates and from ψ-dependence left out | 0, or e_N |
+
+b and V are the mean and the covariance over data of the error of the per-datum score, J the inverse information, ρ the largest share of a score that is not linear in the outputs.
+
+*The steps.*
+
+| Step | What | From what we have | New |
+|---|---|---|---|
+| B32a | *The growth of the embedder's loss, split*: u_M − v_M = data + leak, data = M E δ², leak = the prior form of what δ sees of ψ. Then with λ = M/N: **u_N ≤ v_N + (1 + s)(w − v_N) + (1 + s′)(λ data + leak)**. So relative to v_N ≈ λ v_M only the leak pays N/M. With no nuisance, or a flat prior on θ and ψ, **D_N(φ) = D_M(φ) exactly** | step D of B31d; `floor-constant` for the ceiling | done but for the ceiling: `UAT.Pairs.SizeSplit` |
+| B32b | *Two-sided loss of L*: n/(n + π) × ½(n⟨b, J b⟩ + tr (J V)) ≤ loss ≤ ½(n⟨b, J b⟩ + tr (J V)) | `size-mean`, `growth` (both directions): *proved* for a linear error in θ; `Processing` (marginal ≤ joint), `eliminate` for the marginal score b_θ − K_Nᵀ b_ψ | the lower bound for the marginal when ψ has a proper prior, as K_N depends on N |
+| B32c | *P against L*: P is better at every N with ½ N² ⟨b, J b⟩/(N + π) > −½ log (1 − ρ) + e_N. L is better if ½(N ⟨b, J b⟩ + tr (J V)) < D_N(φ) + e_N. So b ≠ 0 means a crossing at N* ≈ 2(A_P + e_N)/⟨b, J b⟩, and with b = 0 (the class of functions contains the truth, and enough data) L can stay better for ever | B32b, `floor-constant`, `gap-bound` | the crossing |
+| B32d | *E against P, at the optimum*: E's best loss is never above P's, for any model, as (φ_P, q_N) is one of E's candidates. So P can only win through the errors of training: exactly when D_N(φ_P) + e_N < D_N(φ_E) + e_{N,E} | `split-law`, `new-head` | one line; and E started from P's result is no worse than P, if training does not raise the loss |
+| B32e | *E against P, mean and variance at one budget* of B simulated data (below) | `mean-law`, `variance-law`, `capacity`, `transfer`, `two-stages` | the budget lemma |
+| B32f | *P against L′ and R*: the ceiling −½ log (1 − ρ) holds for each. L′ and R need outputs for ψ too (k + n in place of k), P pays the mismatch (B31d). For R, ρ ≤ (ε² + Λ² ∣t − t₀∣²)/ι, Λ how fast the scores change with t | `share`, `every-truth`, `floor-constant`, `cells`; `mismatch-quarter` once proved | `Close` at t from `Close` at t₀; a lower bound for the share, so that R can be shown to lose |
+| B32g | *H*: binning costs a share (`cells`, `histogram-mean`); templates of S_T data per point act as L with one parameter per bin. In the linear-Gaussian model profiling and integrating ψ agree | `cells`, `histogram-mean`, `eliminate`, B32b | the templates' b and V |
+| B32h | *The probability that one beats the other*: with means m₁ < m₂ and variances V₁, V₂ of independent runs, method 1 is better with probability at least 1 − (V₁ + V₂)/(m₂ − m₁)² | qbs `WeakLawCheb` (Chebyshev), `Expectation` | short |
+| B32i | *A cost model as a parameter*: errors a function of cost (e.g. e = a/cost + floor), a budget split over stages; which method has the smaller mean | the budget lemma | the user's model goes in here |
+| B32j | *The price of integrating ψ explicitly, for L* (raised by the user): a cost for each observed data set, and an error of its own, e_int (below). L's loss is A + N B + e_int, and its cost has a part D × N × T, D the number of data sets analysed and T the evaluations per datum | B32i | the error of prior draws in the linear-Gaussian model |
+
+*Order* (changed on 2026-12-30): a (it is in proof), d (any model), then the comparisons through the two-sided bound of B31h-2, h, i and j, which do not depend on the model; e as the approximate means and variances. b, c, f and g in the linear-Gaussian model only as far as those need them.
+
+*B32a and B31h-1 in Agda* (2026-12-30; proofs by a Sonnet agent, statements unchanged; 7 s for each pair of modules, at most 0.7 GB resident).
+- `UAT.Pairs.SizeSplit`: `split-loss`, `split-transfer`, `no-leak`, `same-loss` (flat priors on θ and ψ: u_N v_M = u_M v_N).
+- `UAT.Pairs.Smooth`: `bernoulli`; `linear-free` (flat prior on θ, no mismatch: KL_N ≤ (N/M) KL_M); `linear-loss` (with the mismatch); `any-model` and `any-model-loss`, the averages over truths, with rem_M and rem_N as hypotheses. No bound on the remainders is proved.
+- `split-transfer` repeats some 40 lines of `size-transfer`, whose steps are local; a shared lemma would remove them.
+
+*B32a, by hand.* In the notation of B31d, [a] = λ M E(Ŝp − S z_M)² + P[p − z_M], and the two terms at size M, without λ, add up to u_M − v_M. B31d used λ ≤ 1 on the first. With no nuisance and a flat prior on θ, every variance is proportional to 1/n, so u_N/v_N = u_M/v_M.
+
+*B32e, to leading order.* For a head and embedder that contain the truth and are trained to the optimum, E loss = p/(2S) and variance p/(2S²), S the number of *sets*. This is an assumption on training (moments C ≤ H⁻¹/S), as in B31f.
+A set costs M or N data, so with B data in all and a part β for the embedder:
+- P: mean g M p_φ/(2βB) + N p_N/(2(1 − β)B), at least (√(g M p_φ) + √(N p_N))²/(2B), reached at the best β. Here g = tr (H_N H_M⁻¹)/p_φ is the growth of the embedder's loss: 1 with no leak, at most N/M.
+- E: mean N (p_φ + p_N)/(2B).
+- So with r² = g M/N and q² = p_N/p_φ: **P is better exactly when r² + 2 r q < 1.** With no leak and a small head that is nearly any M < N, by a factor of up to N/M. With a full leak, r = 1, E is always better.
+- Variances: with the budget split, P has M² tr ((H_N H_M⁻¹)²)/(2β²B²) + N² p_N/(2(1 − β)²B²), E has N² (p_φ + p_N)/(2B²).
+- L: about (p_L − p_b + N p_b)/(2B) with the class containing the truth, p_b the number of directions in which all data share the error; plus ½ N ⟨b, J b⟩ if it does not. So for a well-specified class L is about as good as P or better, before the integral over ψ is paid for.
+- The budget lemma: x²/β + y²/(1 − β) ≥ (x + y)² for 0 < β < 1, as the difference is ((1 − β) x − β y)²/(β(1 − β)).
+- This counts each datum once. N-sets that are simulated anyway can be cut into M-sets to train P's embedder, which only helps P; the pieces of one set share (θ, ψ), so they are not independent and count for less than N/M sets. If a new θ costs more than a new datum, small sets lose part of their advantage.
+
+*B32j, by hand.* P integrates ψ once, in training, by drawing it in the simulations; then a data set costs N embeddings and one head. L costs N T evaluations of its network for each data set, T the number of points (θ, ψ) visited: Gᵏ⁺ⁿ on a grid with G points a side, or the steps of a Markov chain, whose samples give the marginal of θ by dropping ψ.
+- Draws of ψ from its prior: with one coordinate and m data's worth of prior information, the relative variance of one draw's weight is at least (m + N)/√(m (m + 2N)) − 1, so the number of draws for a fixed error grows as √(N/m) for each coordinate of ψ. A chain or a Laplace approximation around the best fit avoids that growth.
+- If L's network is linear in k′ outputs of the datum, log r = ⟨w(θ, ψ), f x⟩ + a(θ, ψ), the data enter through Σ f x only: N evaluations of f, then T of w and a, whatever N is. So the factor N T is for a general network, not for every L.
+- In exchange L can change the prior of ψ, and N, with no new training. P needs a new head for each.
+
+*What this says about PAIRS.* It should win where N is large, the embedder is large and the head small, the leak is small, and either ψ cannot be shown to a network or has too many coordinates to integrate, or the class of functions misses the truth. It should lose to E when the leak is large or simulation and compute are cheap; to L when the class is well specified or N is small and ψ is easy to integrate; to R near a known reference point when the scores are available.
+
+- *Checks* (`build/scratch/rivals.py`, 2026-12-30). B32a: 18 761 random models with 0 to 2 nuisances, no violation; data + leak = u_M − v_M to 3e−11; with no nuisance D_N = D_M to 4e−13.
+  B32e, one θ, no nuisance, x in 20 dimensions, linear embedder, N = 100, M = 2, B = 20 000 data, 60 runs, mean KL (predicted): E 0.068 (0.053; only 200 sets for 21 parameters), P 0.0127 (0.0119) with half the data for each stage, its embedder alone 0.0020 (0.0019), L 0.0036 (0.0025), L with a 2 % error of scale that training cannot remove 0.49 (0.5). Standard errors are about 0.003, 0.0015, 0.0001, 0.0006 and 0.011.
+  Not tested: the variances against their formulas, B32f, B32g, any growth g with a nuisance, networks, models that are not Gaussian.
+
 **Models that are only nearly exponential families** (B25; agreed with the user on 2026-12-28, after B24 and before B15; B25a is proved, and B25b in `src/`; the rest is not).
 The question: how well does PAIRS do on a generic likelihood, compared with a histogram or a Barron–Sheu basis? Known without a nuisance: if
 log p(x given θ) is within ε of a(θ) + b(x) + ⟨w(θ), T x⟩ for some T with k outputs, the best posterior from T has KL ≤ (N ε)², and a trained embedder
@@ -1556,6 +1844,9 @@ the bound holds there, is sharp for k = 1, and may be improvable to about k − 
 | B18, done (`not-sufficient`, `sufficient-small`) | *Pairs can fail for k larger than the dimension of the data*: tω x = (x, eˣ) is sufficient at sizes 1 and 2 for N(μ, σ²) and at no size N ≥ 3 (by hand, below) | the exponential and logarithm in agda-reals or qbs | `stats/` |
 | B19, done (`box-sizes`, `here⇒sufficient`) | *Likelihood ratios*: the main theorems with no excluded middle, measures or priors (above) | `UAT.Pairs.*` | `src/`, a bridge in `stats/` |
 | B20, done but for measurable heads (B20e) | *The categorical view*: sufficiency as a factorisation through the pool, the minimal pool as a terminal object, and PAIRS as a congruence generated in degree 2 (above) | `UAT.Exchange.*` | `src/UAT/Exchange/`; measurable heads in `stats/` |
+| B30, drafted with a hand proof (2026-12-30) | *Any continuous likelihood to any precision*: from sets of one size M of order k², s is within 4 ε_k + η/M per datum of affine in tω, with no box and no factor k (above) | Brouwer or Sperner; duality of best approximation; `uniform-loss` | `src/`, then `stats/` |
+| B31, the bound for one run done (`quality-kl`, 2026-12-30), means and variances over runs planned; **the main line now** | *Fixed k, training at M, use at N, ψ marginalised*: loss_N ≤ N ε_k² + (N/M) e_φ + e_N to first order, plus a mismatch of sizes that is 0 under minimality; then means and variances over runs and data. Steps B31a to B31i, profiles later (above) | `hidden-uniform`, `head-loss`, B27, B28 | both |
+| B32, planned (2026-12-30), after B31d | *When the rivals of PAIRS are better*: end-to-end training at N, per-datum likelihoods, score regression, histograms; bounds, means and variances with the training errors and the cost model as parameters (above) | `growth`, `floor-constant`, `every-truth`, `mean-law`, `variance-law`, `capacity`, B31d | both |
 | B21, possible later, not planned | *Why more outputs than data dimensions often work*: a wide random embedder has the statistic within ε of the span of its outputs with high probability, so `linear-head` gives a bound at every N (below) | random features and a concentration bound; `linear-head` | `stats/`, perhaps qbs |
 
 **Order.** B2, B3, B4, B1, B5 is the core, and needs nothing new from the other
@@ -2784,7 +3075,7 @@ parameters F, L and the structure named; "arch" is `IsArchimedean`:
   (`gated-like`; the sign split is a ¬¬ split inside the ≤ goal). `SymGate C g`
   (g respects ≈, 0 ≤ g, g x + g (− x) ≈ 1, u g (− u) ≤ C) implies `Gated`, and
   `gelu-uat : arch → SymGate C Φ → ∀ d l u → Shallow-UAT (λ x → x * Φ x) d l u`:
-  GELU is stated for any Φ with those properties (agda-reals has no erf; the
+  GELU is stated for any Φ with those properties (agda-reals had no erf, and now has its power series but no bounds; the
   standard normal distribution function has them with C = φ(0)). The brief's
   condition `0 ≤ g` became part of `SymGate`; `Gated` itself does not need it.
 - `UAT.Act.SiLU` (`IsNaturalExp`): `logistic-symGate : SymGate 1 logistic`,

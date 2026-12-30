@@ -106,9 +106,9 @@ the same form, if `t⋆` is minimal in a stronger sense. For random training bot
 
 *Holds for* any number of outputs, with no box, and also with a hidden nuisance `ψ` whose scores are uncorrelated with those of `θ`, as for the mean and covariance of a normal law. Then an embedder that has the
 statistic for `θ` exactly loses nothing, however badly it describes `ψ`. For imperfect heads there are bounds at every `N` and `M`: the loss of a head trained at `M` and used at `N` can grow like `N/M`; that of a new head at `N` does not grow,
-but for the head's own error. No sufficient statistic of fixed size is needed: it is enough that the outputs approximate the scores at every truth. For any real likelihood whose logarithm is within `ε ≤ ½` per datum of a linear function of the outputs, some pooled surrogate has a mean KL divergence of at most `N ε²`, for any prior and every `N`; with a hidden nuisance the same holds for the marginal posterior of `θ`, if the outputs serve the likelihood in `(θ, ψ)`. That a smooth model behaves like a linear-Gaussian one at large `N` is *not* proved.
+but for the head's own error. No sufficient statistic of fixed size is needed: it is enough that the outputs approximate the scores at every truth. For any real likelihood whose logarithm is within `ε ≤ ½` per datum of a linear function of the outputs, some pooled surrogate has a mean KL divergence of at most `N ε²`, for any prior and every `N`; with a hidden nuisance the same holds for the marginal posterior of `θ`, if the outputs serve the likelihood in `(θ, ψ)`. A head trained at `N` that is within `κ` of the posterior given the pool, in mean KL, is then within `N ε² + κ` of the true posterior of `θ`. The errors of both trainings can also be put into one bound for any real likelihood, any `k`, `M` and `N`, with `ψ` hidden ([below](#one-bound-with-the-errors-of-both-trainings)). That a smooth model behaves like a linear-Gaussian one at large `N` is *not* proved.
 
-→ [Details](#headline-5-an-error-that-does-not-grow-with-n). Agda: [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-share`](UAT.Pairs.FloorVariance.html#hidden-share), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free), [`every-truth`](UAT.Pairs.MisfitShare.html#every-truth), [`uniform-loss`](Stats.Pairs.NearLinear.html#uniform-loss).
+→ [Details](#headline-5-an-error-that-does-not-grow-with-n). Agda: [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-share`](UAT.Pairs.FloorVariance.html#hidden-share), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free), [`every-truth`](UAT.Pairs.MisfitShare.html#every-truth), [`uniform-loss`](Stats.Pairs.NearLinear.html#uniform-loss), [`hidden-uniform`](Stats.Pairs.AnyEmbedderHidden.html#hidden-uniform), [`head-loss`](Stats.Pairs.HeadAtN.html#head-loss), [`quality-kl`](Stats.Pairs.QualityKL.html#quality-kl).
 
 ### 6. Networks meet the conditions on the embedder
 
@@ -605,6 +605,8 @@ pair of sums is not minimal
 ([`identifiable-not-enough`](Stats.Pairs.MinimalExample.html#identifiable-not-enough)).
 Conversely, spanning is needed whenever the sums contain a box
 ([`spanning-needed`](Stats.Pairs.Minimal.html#spanning-needed)).
+A Gaussian family with unbounded means and two rates spans, with `(x , x²)` as statistic and embedder
+([`gauss-parabola-example`](Stats.Pairs.MinimalExample.html#gauss-parabola-example)).
 
 With a nuisance integrated out under a fixed prior, suppose the **marginal**
 likelihood of `N` data is `h · exp (η′ θ · Σ s − A′ θ)`, where `h` depends on
@@ -842,7 +844,7 @@ exists is a hypothesis, [`PoolPosterior`](Stats.Pairs.SplitStatements.html#PoolP
 allows, if those outputs can describe the log-likelihood of each datum within `ε`: the condition is `64 ((2 ε)² + κ) < c η² b`.
 [`grid-final`](Stats.Pairs.FinalRates.html#grid-final) has `ε = L / (1 + g)` with `(1 + g)ᵈ` outputs, for `d` coordinates of the
 parameters, and [`histogram-final`](Stats.Pairs.FinalRates.html#histogram-final) the same for the data.
-[`grid-net-final`](Stats.Pairs.NetworkFinal.html#grid-net-final) compares the loss with that of networks only. The trained embedder
+[`grid-net-final`](Stats.Pairs.NetworkFinal.html#grid-net-final) compares the loss with that of networks only, and [`hat-net-final`](Stats.Pairs.NetworkFinal.html#hat-net-final) does so for ReLU networks and data in `[0, 1]ᵖ`. The trained embedder
 itself may have any number `k` of outputs, and that `k` is the one in `C`.
 [`FinalExample`](Stats.Pairs.FinalExample.html) meets all the hypotheses at every `N`, with a sufficient embedder: there the
 first term is far larger than the true error. That training makes `κ` and `κN` small is not proved. Nor can they be read off from the
@@ -858,6 +860,12 @@ the statistic is from an affine function of the embedder. The new hypothesis is
 likelihood ratios of `θ`, their sums of the statistic are within `w`. Some such hypothesis is needed:
 [`HiddenFail`](UAT.Pairs.HiddenFail.html) has an embedder that is right for `θ` on up to 2 data and wrong on 3.
 [`HiddenExample`](Stats.Pairs.HiddenExample.html) meets all the hypotheses at every `N`, with the statistic as embedder and an exact head.
+
+The proof has three steps, each a theorem of its own:
+
+1. [`set-loss`](Stats.Pairs.HiddenLoss.html#set-loss): a small mean loss on sets of size `M` makes the head right within some `e` on *every* such set, as `small-loss` does for pairs.
+2. [`head-near`](Stats.Pairs.HiddenNear.html#head-near): if also `M ≥ 2 m` and `StrongMinimal` holds, the statistic is within `ζ` of an affine function of the embedder.
+3. [`near-final`](Stats.Pairs.Hidden.html#near-final): from that alone, the bound `(N H ζ)² + κN` at every `N`. It does not ask how the embedder was trained.
 
 **A model that is only nearly an exponential family.** Let the log-likelihood of each datum be within `ε`, at every `(θ , ψ)`, of that of the
 family plus a function of the datum. [`nearly-hidden-final`](Stats.Pairs.Nearly.html#nearly-hidden-final) then gives `(N (H ζ + ε))² + κN`.
@@ -924,6 +932,10 @@ Take one coordinate `⟨c , θ⟩` with posterior variance `v` from the data and
 The mean KL divergence from the posterior given the data to that given the pool is `½ log (u / v)` ([`mean-kl`](UAT.Pairs.FloorGap.html#mean-kl)). So it is at most `−½ log (1 − ρ)` in the first case
 ([`gap-bound`](UAT.Pairs.FloorGap.html#gap-bound)), and `ρ / (1 − ρ′)` replaces `ρ` in the second. In the third it is 0.
 
+**From training at `M` to use at `N`.** The bounds above need the share `ρ`. If only the mean KL `κ` that the embedder loses at the training size `M` is known, then in the same model, with a flat prior on `θ` and for `N ≥ M`, the mean KL at `N` is at most `(N/M) · ½ (exp (2κ) − 1)`,
+if `ψ` has a flat prior too or its scores are uncorrelated with those of `θ` ([`carries-free`](UAT.Pairs.SizeTransferLoss.html#carries-free)). Otherwise there is a second term: even an embedder that is perfect at `M` can lose something at `N`, but at most a quarter of what not knowing `ψ` adds to the variance at `M`
+([`mismatch-quarter`](UAT.Pairs.SizeTransferLoss.html#mismatch-quarter), [`carries-loss`](UAT.Pairs.SizeTransferLoss.html#carries-loss)). The inequality behind both holds for any prior ([`size-transfer`](UAT.Pairs.SizeTransfer.html#size-transfer)).
+
 **How this explains the figure.** For a normal law the scores of the mean and the covariance are uncorrelated, and the score of the mean is linear in `x`. So it is enough that `x` is a linear function of the 128
 outputs; or nearly one, if `ρ` is small beside `1 − ρ′`, that is, if the outputs also describe `ψ` a little.
 
@@ -987,6 +999,30 @@ with `|e| ≤ ε` and `2 ε ≤ 1`, and let the prior have mass 1.
 
 These bounds still grow with `N`, unlike the one for linear-Gaussian models.
 
+### One bound with the errors of both trainings
+
+Train an embedder with `k` outputs on sets of `M` data, freeze it, and train a new head on sets of `N = B·M` data. The nuisance `ψ` is integrated out and never shown to a network. For any real likelihood and
+`θ` in any space, the mean KL divergence from the true marginal posterior of `θ` to the head is at most
+([`quality-kl`](Stats.Pairs.QualityKL.html#quality-kl))
+
+    S + ½ (√mismatch + √(2λ (M ε² + e_φ)) + √gap)² + e_N
+
+* **`M ε²`** is what `k` outputs can do: *some* embedder, not the trained one, has the log-likelihood within `ε` per datum of a linear function of its outputs.
+* **`e_φ`** is how much worse the trained embedder and its head at `M` are than the best with `k` outputs, and **`e_N`** how much worse the final head is than the best on the frozen embedder.
+* **`λ`** is the price of going from `M` to `N`, typically at least about `N/M`. It says how wide the tails of the head at `M` are, which must be no wider than those of a normal law.
+* **`mismatch`** compares the ideal estimate of the features of `θ` from all `N` data with the average of the ideal estimates from the blocks of `M`. Each block integrates `ψ` out by itself and uses the prior once.
+* **`gap`** compares the average of the head's estimates over the blocks with the estimate that some head at `N` uses, which sees the total pool only. It is 0 if the head's estimate at `M` is affine in the pool.
+* **`S`** is the loss of that head at `N` with ideal estimates: slack of the proof, not a loss that must occur.
+
+*Why it holds.* A small KL divergence at `M` forces the head's estimates to be near the ideal ones ([`transport`](UAT.Pairs.Feature.html#transport)). Averages over blocks are no worse. So the frozen pool holds a good
+estimate at `N`, some head uses it, and the best head is at least as good.
+
+*Not proved:* that `mismatch`, `gap`, `S` or the errors of training are small.
+
+*An example.* One finite model meets every hypothesis of the abstract form of the theorem at once
+([`exists-example`](UAT.Pairs.FeatureExample.html#exists-example)): `θ` and a hidden `ψ` are signs, `M = 1`, `N = 2`, and the embedder drops part of what a datum says about `θ`. So the hypotheses are consistent. The bound is not sharp there: it is 0.86,
+the loss is 0.064, and a head that ignores the data loses 0.12. There is no example yet for `quality-kl` itself, with real measures.
+
 ## Headline 6: networks
 
 Here the data are the inputs in a box `[ a , b ]`, the embedder is a deep
@@ -1034,7 +1070,8 @@ network such that, for every family with this statistic whose natural
 parameter is bounded by `H` in the sum of absolute values, the posterior from
 the pooled outputs of `N` data is within KL `2 N H / (n+1)` of the true one,
 in both directions. The prior must give a positive finite evidence. The
-bound grows with `N`.
+bound grows with `N`. Behind it is [`continuous-pooled`](UAT.Pairs.Pooled.html#continuous-pooled): the *mean* of one network's outputs over a data set is within
+`1/(n+1)` of the mean of the target, in each component, for data sets of every size at once.
 
 ## Headline 7: what cannot be dropped
 
@@ -1088,6 +1125,24 @@ posterior is **congruent** up to size `d` (sets of size up to `d` with the same
 posterior keep it when the same data are added to both), the embedder is
 sufficient up to size `d`, and data sets of size `n` with equal pools are
 linked, then it is sufficient at `n`.
+
+**When exchanges of pairs link everything.** Then sets of size 2 are enough. This holds
+
+* if the embeddings form a submonoid ([`submonoid-linked`](UAT.Exchange.Linked.html#submonoid-linked));
+* if the pool is idempotent and the embeddings are closed under it ([`idempotent-linked`](UAT.Exchange.Linked.html#idempotent-linked)), and for
+  every maximum on a total order ([`selective-linked`](UAT.Exchange.Linked.html#selective-linked));
+* for two such pools side by side, such as two maxima ([`product-linked`](UAT.Exchange.Product.html#product-linked)).
+
+For sums whose embeddings cover a box, with the data joined to it, they are stably linked
+([`box-sufficient`](UAT.Exchange.Box.html#box-sufficient)). That is enough if common data can be cancelled, as for independent data.
+
+**Which training sizes are enough?** Call a size `N` enough for an embedder if, for every congruent posterior, being sufficient up to `N` makes it
+sufficient at every size. This is so *exactly if* any two data sets of equal size and pool are linked by exchanges of at most `N` data
+([`criterion`](UAT.Exchange.SizeCriterion.html#criterion), with versions for posteriors that allow cancelling).
+
+* `N = 1` is enough exactly if the pool determines the embeddings up to order ([`size-one`](UAT.Exchange.SizeCriterion.html#size-one)).
+* With finitely many kinds of data some `N` is enough ([`finite-data`](UAT.Exchange.SizeFinite.html#finite-data)).
+* With infinitely many there may be none ([`no-size`](UAT.Exchange.SizeExamples.html#no-size)).
 
 A marginal or profile answer is not congruent. But equal sums, or pools, of a
 minimal statistic are.
@@ -1171,6 +1226,8 @@ parameters. No prior, measure or exponential family is mentioned.
   [`one-size`](UAT.Pairs.Ratio.html#one-size) and [`tuple-sizes`](UAT.Pairs.Ratio.html#tuple-sizes) start from one larger size.
 * [`trained-pairs`](UAT.Pairs.RatioStable.html#trained-pairs) is the approximate form, and
   [`trained-tuples`](UAT.Pairs.TuplesRatio.html#trained-tuples) starts from sets of size `M ≥ 2 m`.
+  Both rest on a fact about functions: if the sums of a function over pairs with equal pools agree within `δ`, and it is bounded on the box, the function is within a multiple
+  of `δ` of an affine function of the embedding ([`box-stable`](UAT.Pairs.StableBox.html#box-stable), [`pairs-stable`](UAT.Pairs.StableChain.html#pairs-stable)).
 * [`exp-large-sizes`](UAT.Pairs.RatioFail.html#exp-large-sizes) is the case `(x , eˣ)` where pairs fail.
 * [`active-sizes`](UAT.Pairs.Active.html#active-sizes): for a ReLU network, biases that keep every unit
   active are enough, if the product of the weights has a right inverse.
@@ -1318,7 +1375,7 @@ posterior. Calibration tests at the sizes `N` of interest remain necessary.
 
 ## All results at a glance
 
-"Sufficient" is short for: data sets with equal pools have the same posterior. Each name links to the
+The main results. The sections above also have lemmas, special cases and examples. "Sufficient" is short for: data sets with equal pools have the same posterior. Each name links to the
 statement and its proof.
 
 **Exact theorems**
@@ -1331,7 +1388,10 @@ statement and its proof.
 | Pairs are not special: training at any one size of 2 or more, under one suitable prior, gives every size and every prior. | [`one-size-one-prior`](Stats.Pairs.Corollaries.html#one-size-one-prior) |
 | The head need only be right for almost every pair, if it is continuous. | [`almost-pairs`](Stats.Pairs.AlmostNull.html#almost-pairs) |
 | If the mean KL divergence on pairs is exactly 0 and the head is continuous, the embedder is sufficient at every size. | [`perfect-pairs`](Stats.Pairs.Perfect.html#perfect-pairs) |
+| The same for pairs drawn from the prior and the likelihood. | [`law-pairs`](Stats.Pairs.PerfectLaw.html#law-pairs) |
+| Two embedders, each sufficient at its own size, both determine the statistic of a minimal family by an affine function, if it is uniformly continuous in each embedding. | [`same-class`](Stats.Pairs.Corollaries.html#same-class) |
 | If the embedder has more outputs than the data have dimensions, train on sets of `2 m` instead of pairs, where sums of `m` embeddings contain a box. | [`tuple-pairs`](Stats.Pairs.Tuples.html#tuple-pairs) |
+| Sets of `m + 1` are enough if small moves of the sum can be made one datum at a time. | [`one-more-exact`](UAT.Pairs.AnySizeExact.html#one-more-exact) |
 | Without that change pairs can fail: an embedder that is sufficient on pairs and at no size of 3 or more. | [`not-sufficient`](Stats.Pairs.PairsFail.html#not-sufficient) |
 
 **When training is not perfect**
@@ -1346,9 +1406,19 @@ statement and its proof.
 | The same when only networks are considered. | [`grid-net-rates`](Stats.Pairs.NetworkRates.html#grid-net-rates), [`hat-net-rates`](Stats.Pairs.NetworkRates.html#hat-net-rates) |
 | If the mean *square* error on pairs is small, so is the mean KL at size `N`, and it grows like `N`, not `N²`. For surrogates that are densities. | [`average-bound`](Stats.Pairs.AverageKL.html#average-bound) |
 | A small mean KL on pairs gives a small mean KL at size `N`, for heads linear in the pool. | [`loss-sizes`](Stats.Pairs.LossTheorem.html#loss-sizes) |
+| A small mean square error on pairs, for a head of any form. Conditional: no law of the embedding is shown to meet its hypothesis `Regular`. | [`free-kl`](Stats.Pairs.AverageFreeKLAffine.html#free-kl) |
 | A small mean KL on pairs gives the bound of `trained-pairs`, for any head and finitely many parameters. | [`small-loss-pairs`](Stats.Pairs.Small.html#small-loss-pairs) |
 | The error at size `N` is what the embedder loses plus what the head loses, and the best head is the posterior given the pool. | [`split-law`](Stats.Pairs.Split.html#split-law), [`best-head`](Stats.Pairs.Split.html#best-head) |
-| In a linear-Gaussian model the best head's error does not grow with `N`: it is set by the share of the statistic that is not linear in the outputs. A hidden nuisance costs nothing if the statistic for `θ` is linear in them. | [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free) |
+| In a linear-Gaussian model the best head's error does not grow with `N`: it is set by the share of the statistic that is not linear in the outputs. A hidden nuisance costs nothing if the statistic for `θ` is linear in them, and little if it nearly is. | [`floor-constant`](UAT.Pairs.FloorVariance.html#floor-constant), [`hidden-share`](UAT.Pairs.FloorVariance.html#hidden-share), [`hidden-free`](UAT.Pairs.FloorVariance.html#hidden-free) |
+| In a linear-Gaussian model, an embedder that loses `κ` in mean KL at size `M` loses at most `(N/M) · ½ (exp (2κ) − 1)` at `N ≥ M`, for a hidden nuisance with a flat prior or uncorrelated scores and a flat prior on `θ`; otherwise with a bounded extra term. One direction of `θ` at a time. | [`carries-free`](UAT.Pairs.SizeTransferLoss.html#carries-free), [`carries-loss`](UAT.Pairs.SizeTransferLoss.html#carries-loss), [`size-transfer`](UAT.Pairs.SizeTransfer.html#size-transfer) |
+| In the same model with a flat prior on `θ` and no mismatch of the sizes, the mean KL at `N` is at most `N/M` times that at `M`; with flat priors on `θ` and `ψ` it is the same at every size. For any model, averaged over truths, `D_N ≤ (N/M)(D_M + rem_M) + rem_N`, with the remainders as hypotheses. | [`linear-free`](UAT.Pairs.Smooth.html#linear-free), [`same-loss`](UAT.Pairs.SizeSplit.html#same-loss), [`any-model`](UAT.Pairs.Smooth.html#any-model) |
+| For any model, any summary and any number of data, with a hidden nuisance and one coordinate of `θ`: the mean KL from the summary lies between `½ log (u/v) − Ŝ` and `½ log (u/v) + S`, with `v` and `u` the mean square errors from the data and from the summary, and `S`, `Ŝ` the distance from normal posteriors of one width. Hypotheses: the largest entropy of a normal law, Stam's inequality, and the mean KL as a difference of entropies. | [`between`](UAT.Pairs.Sandwich.html#between), [`better`](UAT.Pairs.Sandwich.html#better) |
+| For any model with a hidden nuisance and one coordinate of `θ`, and outputs fitted with a head linear in the pool: twice the mean KL at any size `n` is at most `log (P σ²) + log max (1, I (w + n b))`. Only `b` grows with `n`: what the mean output has that is not linear in `θ`, the part that sees `ψ` included. If `b > 0`, a normal head linear in the pool loses more and more as the data become precise. Stam's inequality, the largest entropy and a bound for the information are hypotheses. | [`ceiling`](UAT.Pairs.LinearHead.html#ceiling), [`precision`](UAT.Pairs.LinearHead.html#precision), [`grows`](UAT.Pairs.LinearHead.html#grows) |
+| The same with *any* head at `M`, for data with finitely many values: if `u` is the mean square error of its estimate at `M` and `b` that of the estimate's mean given the truth, a head at `N = (1 + n) M` that sees the pool of each block of `M` data has twice the mean KL at most `log (P σ²) + log max (1, I (u + n b))`. A head that sees *one* pool has a bound of this kind if the head at `M` is close to an affine one. If it is only Lipschitz in the average output, its error at `N` is bounded through its error at `M`, up to terms in `1/M` and `1/N`. A small loss at `M` alone is not enough. Hypotheses as in the row above. | [`blocks`](UAT.Pairs.AnyHead.html#blocks), [`pooled`](UAT.Pairs.AnyHead.html#pooled), [`transferred`](UAT.Pairs.SmoothHead.html#transferred) |
+| Sharper, for a head of bounded curvature `K` in the average output: of the error at `M` only the *bias* carries over to `N`, the part that averaging over data does not remove, plus terms of order `K/M` and `K/N` in its root, and the noise at `N`. Better than the last bound of the row above if `K` is moderate. | [`sharp`](UAT.Pairs.CurvedHead.html#sharp), [`split`](UAT.Pairs.CurvedHead.html#split) |
+| The pieces put together, for one coordinate of `θ`, a hidden nuisance and any head at `M`: the loss at `N = B·M` is at most `S + ½ log (1 + (√mismatch + α √x + √gap)²/v)` plus the error of the head trained at `N`, with `x ≤ v_M (exp (2κ) − 1)` and `κ` the loss at `M`, itself at most what `k` outputs cannot do plus the errors of training at `M`. The mismatch and the gap are quantities of the model and of the embedder, not shown to be small. Hypotheses: the largest entropy, Stam's inequality, and that the ideal estimates are posterior means. | [`main`](UAT.Pairs.Quality.html#main), [`quality`](UAT.Pairs.Quality.html#quality), [`from-loss`](UAT.Pairs.Quality.html#from-loss) |
+| The same for *any* head and `θ` in any space, over abstract expectations: the loss at `N` is at most `S + ½ (√mismatch + √(2λ (floor + e_φ)) + √gap)² + e_N`, with `floor` what `k` outputs attain at `M`, and `e_φ`, `e_N` the errors of training. The head at `M` must have tails no wider than those of a normal law. Neither the largest entropy nor Stam's inequality is needed. For real likelihoods with a hidden `ψ` two parts are proved: each block of `M` data has the law of size `M`, and `floor = M ε²` for an embedder within `ε` per datum. The loss is said by the Gibbs variational inequality, `exp (E_P f − k) ≤ E_Q (exp f)` for every `f`, which is proved to be the same as `KL (P ‖ Q) ≤ k`. | [`kl-within`](Stats.Pairs.GibbsWithin.html#kl-within), [`within-kl`](Stats.Pairs.WithinGibbs.html#within-kl), [`floor-at`](Stats.Pairs.QualityFloor.html#floor-at), [`iid`](Stats.Pairs.QualityIid.html#iid), [`quality`](UAT.Pairs.Feature.html#quality), [`transport`](UAT.Pairs.Feature.html#transport), [`regret-normal`](UAT.Pairs.Feature.html#regret-normal) |
+| **For any real likelihood with a hidden `ψ`, any `k`, `M` and `N = B·M`**: the mean KL divergence from the true marginal posterior of `θ` to a head trained at `N` on the embedder trained at `M` is at most `S + ½ (√mismatch + √(2λ (M ε² + e_φ)) + √gap)² + e_N`. A finite example meets every hypothesis of the abstract form; there the bound is far from sharp. | [`quality-kl`](Stats.Pairs.QualityKL.html#quality-kl), [`exists-example`](UAT.Pairs.FeatureExample.html#exists-example) |
 | With no sufficient statistic, in a model that is linear-Gaussian at each truth: outputs that approximate the scores at every truth to `ε²` lose at most `−½ log(1 − ε²/ι)` for one coordinate, at every `N`. Over runs, the misfit is a fourth error, at most `½ κ (N β² + ε²)`. | [`every-truth`](UAT.Pairs.MisfitShare.html#every-truth), [`cells`](UAT.Pairs.MisfitShare.html#cells), [`four-errors`](UAT.Pairs.MisfitRuns.html#four-errors) |
 | For any real likelihood and any embedder: if the log-likelihood of a datum is within `ε ≤ ½` of a linear function of the outputs, a pooled surrogate has mean KL at most `N ε²` at every `N`. Histograms, grids and embedders trained on pairs are cases. | [`uniform-loss`](Stats.Pairs.NearLinear.html#uniform-loss), [`embedder-loss`](Stats.Pairs.NearLinear.html#embedder-loss), [`histogram-mean`](Stats.Pairs.AnyEmbedder.html#histogram-mean), [`grid-mean`](Stats.Pairs.AnyEmbedder.html#grid-mean), [`trained-mean`](Stats.Pairs.AnyEmbedder.html#trained-mean) |
 | The same for the marginal posterior of `θ` with a hidden nuisance `ψ`, if the log-likelihood is within `ε` at every `(θ, ψ)`. | [`hidden-uniform`](Stats.Pairs.AnyEmbedderHidden.html#hidden-uniform), [`marginal-mean`](Stats.Pairs.AnyEmbedderHidden.html#marginal-mean), [`processing`](Stats.Pairs.Processing.html#processing) |
@@ -1357,13 +1427,19 @@ statement and its proof.
 | The mean and the variance over runs of a quadratic loss, exactly, for any law of the runs; which directions pay for a larger `N`. | [`mean-law`](UAT.Pairs.ScalingQuadratic.html#mean-law), [`variance-law`](UAT.Pairs.ScalingQuadratic.html#variance-law), [`capacity`](UAT.Pairs.ScalingSizes.html#capacity) |
 | In a linear-Gaussian model, with heads off by a function linear in `θ`: the law of the loss for large `N`, with its rate; the price of using a head trained at `M` for sets of `N`; a new head at `N` has a loss that does not grow but for its own error. | [`growth`](UAT.Pairs.GaussianSizes.html#growth), [`reuse`](UAT.Pairs.GaussianSizes.html#reuse), [`retrained`](UAT.Pairs.GaussianRuns.html#retrained) |
 | No fixed set of `k` functions of a datum in `[0, 1]ᵈ` serves every model: for some 1-Lipschitz statistic, every head linear in their pool is off by at least a multiple of `N` on some data set of size `N`. | [`noBasis`](UAT.Pairs.Basis.html#noBasis) |
-| The whole chain, from the two training losses and the number of outputs to the error at size `N`. | [`grid-final`](Stats.Pairs.FinalRates.html#grid-final), [`grid-net-final`](Stats.Pairs.NetworkFinal.html#grid-net-final) |
+| The whole chain, from the two training losses and the number of outputs to the error at size `N`: `(2 N C η)² + κN`, for finitely many `θ`. | [`joined-final`](Stats.Pairs.FinalRates.html#joined-final), [`grid-final`](Stats.Pairs.FinalRates.html#grid-final), [`grid-net-final`](Stats.Pairs.NetworkFinal.html#grid-net-final) |
+| The same with a nuisance that no head sees, if the statistic is strongly minimal: `(N H ζ)² + κN`. | [`hidden-final`](Stats.Pairs.Hidden.html#hidden-final), [`near-final`](Stats.Pairs.Hidden.html#near-final) |
+| The same for a likelihood within `ε` per datum of an exponential family: `(N (H ζ + ε))² + κN`. | [`nearly-hidden-final`](Stats.Pairs.Nearly.html#nearly-hidden-final), [`distance-final`](Stats.Pairs.DistanceFinal.html#distance-final) |
+| Random training without a nuisance: the whole chain with high probability, and on average over runs, from the mean losses. | [`joined-high-probability`](Stats.Pairs.RandomJoined.html#joined-high-probability), [`joined-mean`](Stats.Pairs.RandomJoined.html#joined-mean) |
+| Random training with a hidden nuisance: the same. | [`hidden-high-probability`](Stats.Pairs.RandomHiddenFinal.html#hidden-high-probability), [`hidden-mean`](Stats.Pairs.RandomHiddenFinal.html#hidden-mean) |
 
 **Networks**
 
 | What it says | Theorem |
 |---|---|
 | A given network meets the box and connectedness hypotheses if its Jacobian has a right inverse at one input. So it has no more outputs than inputs. | [`jacobian-pairs`](Stats.Pairs.Network.html#jacobian-pairs) |
+| So does a network with suitable biases, if its activation is differentiable and not a polynomial, or only continuous and not constant (such as ReLU), under conditions on the weights. | [`nonpoly-pairs`](Stats.Pairs.Network.html#nonpoly-pairs), [`continuous-pairs`](Stats.Pairs.Network.html#continuous-pairs), [`relu-pairs`](Stats.Pairs.ReLU.html#relu-pairs) |
+| With more outputs than inputs: one training size `M ≥ 2 m` gives every size, if the Jacobians at `m` inputs side by side have a right inverse. | [`network-tuple-pairs`](Stats.Pairs.Tuples.html#network-tuple-pairs) |
 | Large enough networks are nearly sufficient: for a fixed `N` and a bounded natural parameter, some network gives posteriors as close to the true ones as one likes. | [`network-posteriors`](Stats.Pairs.Universal.html#network-posteriors) |
 
 **Nuisance parameters**
@@ -1371,17 +1447,25 @@ statement and its proof.
 | What it says | Theorem |
 |---|---|
 | If the head learns the posterior with the nuisance integrated out, one large enough training size still makes the pool determine the sum of a statistic at every size, if that statistic is minimal for this posterior. | [`marginal-sums`](Stats.Pairs.Marginal.html#marginal-sums) |
+| If that statistic is the family's own, the embedder is then sufficient for `(θ , ψ)` at every size; integrated out, or profiled. | [`marginal-joint`](Stats.Pairs.Marginal.html#marginal-joint), [`profile-joint`](Stats.Pairs.Profile.html#profile-joint) |
 | For that posterior too, the head need only be right for almost every training set, if it is continuous and the model keeps the nuisance under control. | [`almost-marginal-pairs`](Stats.Pairs.AlmostMarginalNull.html#almost-marginal-pairs) |
 | The paper's Theorem 1, for any likelihood with a hidden nuisance: a mean excess loss of 0 at one size and a continuous head make the embedder sufficient at every size, and the statistic is an affine function of it. | [`theorem-1`](Stats.Pairs.TheoremOne.html#theorem-1), [explained above](#headline-2-the-papers-theorem-1-with-a-nuisance) |
+| For an exponential family in `(θ , ψ)`, with `ψ` unbounded: a finiteness condition replaces the continuity of the marginal likelihood. | [`theorem-1-unbounded`](Stats.Pairs.UnboundedTheorem.html#theorem-1-unbounded) |
+| For a Gaussian mean with unknown precision: of the model it asks only for unbounded means, a continuous `x` and conditions on the law of the precision. | [`theorem-1-gauss`](Stats.Pairs.GaussTheorem.html#theorem-1-gauss) |
 | That theorem fails if the head is only measurable. | [`continuity-needed`](Stats.Pairs.MeasurableFail.html#continuity-needed) |
 | The same as the first line with the nuisance maximised over (the profile likelihood). | [`profile-sums`](Stats.Pairs.Profile.html#profile-sums) |
 | When the statistic is minimal: if the differences of the natural parameter span the whole space. | [`corollary-2-if`](Stats.Pairs.Minimal.html#corollary-2-if) |
+| With a nuisance, `(x , x²)` is minimal for a Gaussian mean, with the variance integrated out or profiled. | [`gauss-minimal`](Stats.Pairs.GaussNuisance.html#gauss-minimal), [`gauss-profile-minimal`](Stats.Pairs.GaussProfile.html#gauss-profile-minimal) |
+| If the marginal likelihood is itself an exponential family, one training size gives every size. | [`family-every-size`](Stats.Pairs.MarginalFamily.html#family-every-size) |
+| It need not be one: with a nuisance integrated out, the "only if" of Corollary 2 is false. | [`counterexample`](Stats.Pairs.ConverseExample.html#counterexample) |
 
 **More general forms**
 
 | What it says | Theorem |
 |---|---|
-| Pools other than sums, such as the maximum. | [`one-size-minimal`](UAT.Exchange.Minimal.html#one-size-minimal) |
+| Pools other than sums, such as the maximum. | [`one-size-minimal`](UAT.Exchange.Minimal.html#one-size-minimal), [`linked-theorem`](UAT.Exchange.Theorem.html#linked-theorem) |
+| Which training sizes are enough for a given embedder: exactly those whose exchanges link all data sets with equal pools. For some embedders there is none. | [`criterion`](UAT.Exchange.SizeCriterion.html#criterion), [`no-size`](UAT.Exchange.SizeExamples.html#no-size) |
+| A nuisance without a minimal statistic: it is enough that data sets with the same answer keep it when data are added. | [`marginal-small-settled`](Stats.NuisanceSettled.html#marginal-small-settled), [`profile-small-settled`](Stats.NuisanceSettled.html#profile-small-settled) |
 | Exact on pairs means exact at every size, for likelihood ratios, with no priors and no excluded middle. | [`box-sizes`](UAT.Pairs.Ratio.html#box-sizes) |
 | Every problem has a smallest sufficient embedder, and every other sufficient one maps to it. | [`terminal`](UAT.Exchange.Syntactic.html#terminal) |
 | A head that is exact at one large enough size gives posteriors, marginal posteriors, profiles and a factorisation of the likelihood at every size. | [`join`](Stats.Join.html#join) |
@@ -1407,8 +1491,9 @@ statement and its proof.
 * **How wide a network must be, or better rates for smooth models.** `grid-net-rates` and `hat-net-rates` do not bound the
   width, and nothing is proved on how few outputs could do.
 * **Imperfect training with a nuisance, in general.** PAIRS shows `ψ` to neither head. `hidden-final` covers this for finitely many `θ` and a statistic that is
-  strongly minimal; that a model is so is proved only for `HiddenExample`. The other bounds for imperfect training are for models with no nuisance, and
-  nothing is proved for a nuisance that is profiled out.
+  strongly minimal; that a model is so is proved only for `HiddenExample`. `hidden-uniform` and `head-loss` need no minimal statistic and allow any `θ`, but ask for outputs that
+  serve `(θ, ψ)`, and training on `θ` alone is not shown to find them. The bounds of [headline 3](#headline-3-nearly-exact-at-one-size-nearly-exact-at-every-size) are for models with no nuisance, and
+  for a nuisance that is profiled out no bound on a KL divergence is proved.
 * **An example for `trained-any`** with `m > 1`: that small moves of the sum can be made one datum at a time is not derived for any
   such embedder yet.
 * **The paper's Figure 1 for the real model.** [Headline 5](#headline-5-an-error-that-does-not-grow-with-n) explains it for a linear-Gaussian model. That a smooth model is close to such a
