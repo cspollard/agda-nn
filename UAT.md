@@ -1706,6 +1706,7 @@ Wanted: for each alternative, exactly when it beats PAIRS, in bounds, means and 
 | L′ | the same outputs, summed, then a head trained at N | as L, and a head | yes, in the first stage |
 | R | regression of the scores for θ and ψ at a reference point t₀, summed, then a head at N | k + n outputs | yes, and the scores of the simulator |
 | H | fixed summary: a histogram or a classifier's output, with templates; ψ profiled or integrated | templates | yes |
+| C | H for a classifier trained at one nominal point (θ₀, ψ₀), the standard in high energy physics (B32k, below) | a classifier, then templates in (θ, ψ) | not by the classifier; by the templates |
 
 *One form for all.* In the linear-Gaussian model, to second order in the errors, **mean KL at N = A + N B + h**: A from what averages out over the data or is lost in the pool, B from an error that all data share and that nothing corrects, h from the head trained at N.
 
@@ -1734,6 +1735,8 @@ b and V are the mean and the covariance over data of the error of the per-datum 
 | B32h, **proved** (`chance`, `apart`) | *The probability that one beats the other*: with means m₁ < m₂ and variances V₁, V₂ of independent runs, method 1 is better with probability at least 1 − (V₁ + V₂)/(m₂ − m₁)² | qbs `WeakLawCheb` (Chebyshev), `Expectation` | short |
 | B32i, **proved** for errors x²/cost (`budget`, `best-split`, `crossing`) | *A cost model as a parameter*: errors a function of cost (e.g. e = a/cost + floor), a budget split over stages; which method has the smaller mean | the budget lemma | the user's model goes in here |
 | B32j | *The price of integrating ψ explicitly, for L* (raised by the user): a cost for each observed data set, and an error of its own, e_int (below). L's loss is A + N B + e_int, and its cost has a part D × N × T, D the number of data sets analysed and T the evaluations per datum | B32i | the error of prior draws in the linear-Gaussian model |
+| B32k | *C against P*: what a histogram of a classifier trained at a nominal point loses, and when that is more than PAIRS loses (asked for by the user on 2026-12-30; below) | `cells`, `floor-constant`, `new-head`, `eliminate`, `chance`, `crossing` | `ratio`, `nominal` and `append`, below |
+| B32l | *Beyond the linear-Gaussian model*: what a method with a fixed reference loses because the score changes with (θ, ψ), for several θ and ψ (the user, 2026-12-30; below) | `Better`, `Efficient`, `every-truth`, `floor-constant`, `cells` | `lost`, `marginal-lost`, `curved`, `chain`, `better-each`, below |
 
 *Order* (changed on 2026-12-30): a (it is in proof), d (any model), then the comparisons through the two-sided bound of B31h-2, h, i and j, which do not depend on the model; e as the approximate means and variances. b, c, f and g in the linear-Gaussian model only as far as those need them.
 
@@ -1758,6 +1761,77 @@ A set costs M or N data, so with B data in all and a part β for the embedder:
 - Draws of ψ from its prior: with one coordinate and m data's worth of prior information, the relative variance of one draw's weight is at least (m + N)/√(m (m + 2N)) − 1, so the number of draws for a fixed error grows as √(N/m) for each coordinate of ψ. A chain or a Laplace approximation around the best fit avoids that growth.
 - If L's network is linear in k′ outputs of the datum, log r = ⟨w(θ, ψ), f x⟩ + a(θ, ψ), the data enter through Σ f x only: N evaluations of f, then T of w and a, whatever N is. So the factor N T is for a general network, not for every L.
 - In exchange L can change the prior of ψ, and N, with no new training. P needs a new head for each.
+
+*B32k, a histogram of a classifier trained at a nominal point, by hand* (2026-12-30; nothing in Agda). The classifier separates (θ₀, ψ₀) from (θ₁, ψ₀), or signal from background at ψ₀. Its output t is cut into K bins, and templates simulated over (θ, ψ) give the likelihood of the counts, from which ψ is integrated out (in practice often profiled).
+The counts are a pool of K − 1 fixed outputs. So C is PAIRS with another embedder: one that never saw ψ vary, needs no size M, and has templates for a head.
+
+1. *What does no harm*: a badly calibrated classifier. Any one-to-one function of t gives the same bins, and a wrong t only loses information, as long as the templates are right.
+2. *`ratio`: where nominal training is enough.* If p = f S + (1 − f) B with S and B fixed, then for every f and f₀ the ratio p_f/p_f₀ is a function of S/B. So the ideal classifier is sufficient at every signal strength, and C loses only by binning. This is why C works so well for one signal strength with few systematic errors; PAIRS can then at best be equal, and pays e_φ and e_N.
+3. *`nominal`: what is lost once ψ matters.* Let I be the information of one datum on (θ, ψ), at the nominal point, with t a function of the score s_θ and fine bins. As s_θ depends on t only, the histogram keeps I_θθ **and** I_θψ, and of I_ψψ only Ĩ_ψψ = Var E[s_ψ given t] ≤ I_ψψ. With prior precisions π_θ and π_ψ,
+   J_C = π_θ + N I_θθ − (N I_θψ)²/(π_ψ + N Ĩ_ψψ), J the same with I_ψψ, and **the loss is ½ log (J/J_C)** to leading order.
+   It is 0 if I_θψ = 0, if s_ψ is a function of t, or in the limit of a strong prior (auxiliary measurements) on ψ. Otherwise finer bins do not remove it. It grows with N to a constant: lost information costs a factor in the variance, not a bias. (For p > 1 parameters of interest one classifier also loses part of I_θθ.)
+4. *Away from the nominal point* s_θ changes with ψ, and with θ unless 2 applies, so I_θθ is lost too: as for R (B32f), a share of order Λ² ∣(θ, ψ) − (θ₀, ψ₀)∣².
+5. *Templates*: with S_T simulated data in each, the errors are shared by all N data, so unlike 3 their cost grows with N, as N/S_T; their number grows with the coordinates of (θ, ψ), unless ψ is interpolated one coordinate at a time, which is an error of its own. If their uncertainty is put in the likelihood it becomes a loss of information. e_C stands for all of this.
+
+*When PAIRS is better*: exactly when best_P + e_N < best_C + e_C, with best_C from 3 and 4 and best_P at most the budget of `quality-runs` without E e_N. So, as a guess:
+
+| C is better or equal | PAIRS is better |
+|---|---|
+| one signal strength, S and B known (2) | ψ changes shapes in directions that t does not see, and s_ψ correlates with s_θ |
+| strong auxiliary measurements of ψ, N π_ψ⁻¹ I_ψψ small | N large enough that the data constrain ψ themselves |
+| the truth is near (θ₀, ψ₀) | wide priors, or shapes that change much with ψ |
+| M small and the mismatch large; little simulation for training | several parameters of interest, many coordinates of ψ (templates) |
+| N changes from one analysis to the next (C needs no new head) | N fixed |
+
+*`append`: both at once.* Give the head at N the K − 1 counts of C **and** k outputs trained by PAIRS. A head may ignore the latter, so its best loss is at most best_C, for any model and any M: with e_N small enough this is never worse than C. That is the safest claim for users of C, and needs no smallness of mismatch or gap. PAIRS alone has no such guarantee.
+Stronger rivals than C, to be compared later: classifiers with the parameters as inputs (L), a second classifier for ψ or control regions (both raise Ĩ_ψψ), and training on the expected error after profiling (E in this table).
+
+- *To prove*: `append` (from `new-head` or the infimum over heads, any model); `ratio` (algebra); `nominal` for finitely many values of the data (I_θψ is kept, Ĩ_ψψ ≤ I_ψψ, so J_C ≤ J, with equality conditions). Then a lower bound for C beyond leading order, through the two-sided bound of B31h-2: that is what "PAIRS beats C" needs.
+- *Checks* (`build/scratch/nominal_classifier.py`, 2026-12-30). 20 000 random finite models: I_θψ is kept to 4e−16, and I_ψψ never grows. Then x = (u, v) with 10 % signal, a bump in u, and ψ that tilts the background; K = 20 bins of equal probability at the truth, the exact ratio S/B at ψ = 0, priors of variance 1 on f and ψ, information only (leading order). Loss ½ log (J/J_C) at N = 10, 100, 1000, 10⁵:
+
+  | ψ tilts along | truth ψ = 0 | truth ψ = 1.5 |
+  |---|---|---|
+  | u + v | 0.073, 0.298, 0.379, 0.390 | 0.363, 0.740, 0.891, 0.913 |
+  | u | 0.026, 0.088, 0.106, 0.108 | 0.205, 0.511, 0.606, 0.619 |
+  | v, which signal and background share | 0.002, 0.002, 0.002, 0.002 | 0.174, 0.166, 0.165, 0.165 |
+
+  With ψ known, at ψ = 0 and with 200 bins, the loss is at most 10⁻⁴. With ψ hidden and tilting along u + v, 200 bins still lose 0.17 at N = 1000. (0.39 is a posterior 1.5 times as wide.)
+  *Not computed*: the loss of PAIRS in the same model, exact posteriors, finite templates, trained classifiers.
+
+*B32l, beyond the linear-Gaussian model, by hand* (2026-12-30; nothing in Agda, not begun, not checked numerically). The user's points:
+- PAIRS is meant for (a) measuring one parameter, (b) measuring several, (c) cases where nuisances matter. So θ and ψ both have several coordinates.
+- In (a) the optimal function of an event changes with θ in general, so a classifier or score at a reference is right only near it. The rivals other than histograms are not amortised, and histogram fits can be costly too.
+- In a linear-Gaussian model nobody needs a histogram: the score at one point is sufficient everywhere. So at least the first term beyond it must be kept. And proofs are preferred to numerical comparisons.
+
+*Notation.* t = (θ, ψ), t₀ the reference, δ = t − t₀; s_t the score of one event at t, s = s_{t₀}, h the second derivative of its log-likelihood at t₀, so s_t = s + h δ + r, r of order δ². I(t) = Cov_t s_t.
+
+*Two corrections, not one.*
+1. The score changes with t. This costs a share of the information of order δ² (curvature), which does **not** fall with N. It is 0 if h is constant, as in the linear-Gaussian model.
+2. The posterior is not normal at finite N. For smooth models this should cost about 1/N in KL. Hard with explicit constants (Laplace, Bernstein–von Mises).
+
+| Step | Statement | Route | Difficulty |
+|---|---|---|---|
+| `lost` | At each truth t, a summary T of single events (a bin) keeps Cov_t E_t[s_t given T], so it loses **Lost(t) = E_t Cov_t (s_t given T)** ≥ 0. For a *pool* of outputs φ, the mean given T becomes the best *linear* fit of s_t by φ, which loses at least as much. The two agree for counts of bins | law of total covariance, finitely many values; for the pool as in `every-truth` | moderate |
+| `marginal-lost` | With prior precision Π, J = Π + N I and J̃ = J − N Lost: the information on θ after ψ is integrated out, min over K of (1, −K)ᵀ J (1, −K), is never larger for J̃. More generally, if Lost₁ ≤ Lost₂ as matrices, summary 1 is at least as good at every N | the minimum over K, so no inverses | moderate |
+| `curved` | If T determines s, then Lost(t) = E_t Cov_t (h δ + r given T): the form δᵀ Γ δ to leading order, Γ from the part of h that T does not determine. Wanted: a lower bound with an explicit remainder from a bound for r | weighted squares | moderate |
+| `chain` | *Several θ*: the loss is the sum over j of the mean loss for θⱼ given θ₁ … θⱼ₋₁, with the later ones and ψ as nuisances | chain rule for KL; no determinants. Each term is a problem in one coordinate, as `Better` needs | moderate |
+| `better-each` | `Better` for each draw ω: loss ≥ −½ E log (info Z · spread X), and the same from above | `widest` and `sharpest` hold for each ω already, so leave out Jensen; needs a log or its values as a hypothesis | short |
+| `remainder` | For each truth, info and spread are those of the matrices above up to a factor 1 + O(1/N) | first a hypothesis, then one smooth class | hard, the only large piece |
+
+*Why `better-each`*: `Better` averages the information over truths first. If it varies with t, as here, the slack ½ log (E info · E spread) does not vanish at large N.
+
+*What the first five give*: with `remainder` as a hypothesis, a method with a fixed reference is worse than PAIRS when its curvature loss exceeds what PAIRS's own Lost, its training errors and the remainder cost. Training errors stay parameters: the model does not determine them, so the theorem is a threshold on them.
+
+*Examples to fit in.* One signal strength with S and B fixed: every s_t is a function of S/B, so Γ = 0 for a fine histogram of S/B (`ratio`), but not for a pool of the score at t₀ alone. A classifier for θ at the nominal point does not see s_ψ: then Lost(t₀) is not 0 already (`nominal`), and there are terms of first order in δ.
+
+*What this says about PAIRS.*
+- In the linear-Gaussian model with one training size M and a proper prior on ψ, p outputs can be perfect at M and still lose at N: the best combination of scores is s_θ − K_Mᵀ s_ψ, K_n = (π_ψ + n I_ψψ)⁻¹ n I_ψθ, which depends on n unless the prior of ψ is flat or I_ψθ = 0. So a small loss at M alone does not decide.
+- *How weakly pairs reward ψ* (`pairs-weak`, linear-Gaussian, θ and ψ with one coordinate each). A summary that keeps I_θθ and I_θψ but loses Δ of I_ψψ per event has, for little information per event, D_M ≈ M³ I_θψ² Δ/(2 π_ψ² π_θ). With precisions 1 and informations 0.01 that is 4e−6 at M = 2 and 5e−4 at M = 10. An embedder with an excess loss of that size at M may be no better than such a summary. At small M the expansion should be redone in moments around the prior, as the posterior is not near a normal law at the truth.
+- Within that family only, D_n falls strictly in what is kept of I_ψψ at every n (if I_θψ ≠ 0), so the better summary at M is the better one at every N. In general the order can change with N (`order-fails`, a counterexample to write down).
+- To keep s and all of h takes up to d + d (d + 1)/2 outputs, d the number of coordinates of t. Only directions with curvature count.
+
+*Cost, for the claim that PAIRS comes close to the best loss at a lower total cost.* D data sets (toys for coverage, expected limits), T points or evaluations per fit: PAIRS needs D N embeddings and D heads; a ratio in (θ, ψ) is amortised in training but needs about D N T evaluations, or D (N + T) if it is linear in features of the event; a classifier or score at a reference is retrained when θ moves; a histogram needs templates over t and a fit for each data set. `lines` has the crossing in D. Against PAIRS: its head must be accurate over the whole prior while the posterior narrows as 1/√N, and it depends on N.
+Not covered anywhere: profiled ψ, a Poisson number of events.
 
 *What this says about PAIRS.* It should win where N is large, the embedder is large and the head small, the leak is small, and either ψ cannot be shown to a network or has too many coordinates to integrate, or the class of functions misses the truth. It should lose to E when the leak is large or simulation and compute are cheap; to L when the class is well specified or N is small and ψ is easy to integrate; to R near a known reference point when the scores are available.
 

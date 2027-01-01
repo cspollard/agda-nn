@@ -5,7 +5,8 @@ Last written 2026-12-30.
 
 ## Where things stand
 
-- Goals 1, 2 and 3 are proved in the safe library, committed and pushed on `main` (2026-12-30): `quality-kl`, `quality-runs`, `rivals`. Nothing is in progress.
+- Goals 1, 2 and 3 are proved in the safe library, committed and pushed on `main` (2026-12-30): `quality-kl`, `quality-runs`, `rivals`. No proof is in progress.
+  *Not committed*: the plans B32k (a histogram of a nominal classifier against PAIRS) and B32l (fixed references beyond the linear-Gaussian model) in UAT.md, and this file; no Agda changed.
   All local checks passed. GitHub had not started the workflows of `c5ab75e` (goal 1) 90 minutes after that push, so look at CI first: neither it nor the commit after it was seen to pass there.
 - `main` pins agda-reals 89ab261 and qbs c238297. `lit/` is the user's: leave it alone.
 - Of the plan "Approximation quality under PAIRS training" (UAT.md), steps B1–B14, B18–B20, B22–B24, B25a, the `src/` part of B25b, B26 for M ≥ m + 1 and B28 are done but for B11c and B20e, some for finitely many θ only.
@@ -63,15 +64,36 @@ In B25a the example took 83 % of the tokens. Loading imports takes 16–21 s of 
 4. Not agreed: a record for the model in place of `η A-stat finη finA ρ α t`; a kit for examples with two values of θ and of ψ; models as kernels, by qbs's monad (`QBS.CommMonad`), which `stats/` does not use.
    The length of `DistanceFinal` is in the measurability of the head's log-weight and the coordinates of the pool, so a better `log-marginal` would help more than more metric.
 
-## Next step: how large are mismatch, gap, S and Λ in realistic models?
+## Next step: fixed references against PAIRS, beyond the linear-Gaussian model (B32l)
+
+Written down on 2026-12-30 and **not begun**, as the user asked. The user prefers proofs to numerical comparisons. Everything is by hand so far; the plan is UAT.md, "B32l".
+
+- *Why*: PAIRS is for one or several θ with nuisances that matter. `rivals` and `Better` say when one method beats another, but nothing bounds a rival's loss from below for a real model. In a linear-Gaussian model a fixed reference loses nothing by a change of the score, so that model cannot show the difference.
+- *First*: statements in Agda, with hand proofs, of `lost`, `marginal-lost`, `curved`, `chain` and `better-each`, for several θ and ψ and finitely many data values. Start with `lost`: at each truth t, a summary T of single events loses E_t Cov_t (s_t given T) of the information.
+- *Done* when the statements type-check, each has a hand proof in UAT.md, and `lost` and `marginal-lost` are proved with an example whose curvature is not 0.
+- *Read*: UAT.md, "B32l"; `UAT.Pairs.SandwichStatements` (`Better`, `Efficient`); `every-truth` in `UAT.Pairs.MisfitShare`; `floor-constant` in `UAT.Pairs.FloorVariance`.
+- *Pitfalls*: for a pool, the conditional mean becomes the best linear fit in the outputs; only for counts of bins are they the same. `Better` averages the information over truths, a slack that stays at large N: use `better-each`. Order at M gives order at N only if one lost matrix is below the other.
+- *Then*: `remainder` (from the matrices to the loss at finite N) as a hypothesis, later for one smooth class: the only large piece. `pairs-weak` and `order-fails`; then `ratio`, `nominal` and `append` of B32k.
+
+### Put behind it, numerical: how large are mismatch, gap, S and Λ in realistic models?
 
 The goal (the user): k fixed, an embedder trained at M with ψ hidden, frozen, and a new head trained at N. *All three goals are reached* (`stats/Goals.agda` has no postulate): the mean KL between the true and the estimated marginal posterior (`quality-kl`), its mean and variance over runs (`quality-runs`), and when end-to-end training is better (`rivals`). Profiled versions later. Little more work on the linear-Gaussian model.
 
 - *Why*: the budget is E S + ½ (1 + w) E (√mismatch + √gap)² + (1 + 1/w) Λ (M ε² + E e_φ), and all three goals are only as good as it is small. Nothing proved bounds mismatch, gap, S or Λ outside the linear-Gaussian model, and in `FeatureExample` the bound is 0.86 against a loss of 0.064.
 - *First, numbers, no Agda*: compute each term, for the best normal head and features T, U, in the models of `build/scratch/realistic.py` and `realistic_upper.py` (bins, one ψ, exact sums; scratch files, not in git), for M = 1 to 16 and N/M up to 8. Which term dominates, and how does each fall with M?
 - *Then state* a bound for the dominant one as goal 4 in `Goals`. *Done* when the table is in UAT.md and the statement type-checks with a hand proof.
+- *In the same run, the comparison with high energy physics* (B32k, asked for by the user): the loss of a histogram of a classifier trained at a nominal (θ₀, ψ₀) in the same models, beside that of PAIRS. See the next section.
 - *Read*: UAT.md, "The parts of the goal" and "Goals 2 and 3"; `UAT.Pairs.FeatureStatements` (`Setting`); `mismatch-quarter` in `UAT.Pairs.SizeTransfer`, the bound in the linear-Gaussian model; "Checks" under B31h-2.
 - *Pitfall*: a record with fields such as `C.Pre (XW (At n))` or `Head …` exhausts the heap, whatever its length: use a telescope, with the plain numbers in a record over the abstract field (`Terms` in `RunsStatements`). Pass the `k` of `Head` explicitly.
+
+### PAIRS against a histogram of a classifier trained at a nominal point (B32k)
+
+The current standard in high energy physics, C. The hand analysis, a table of who should win, and first numbers are in UAT.md, "B32k"; nothing is in Agda.
+
+- *The guess*: C is as good as anything for one signal strength with known shapes. Once a nuisance ψ changes shapes in directions that the classifier does not see, and correlates with θ, C loses ½ log (J/J_C), which finer bins do not remove and which grows with N to a constant (0.39 in one toy model, 0.91 with the truth away from nominal). PAIRS wins if its own mismatch, e_φ and e_N cost less than that. PAIRS's loss there has **not** been computed.
+- *Numbers, only if wanted* (the user prefers proofs): PAIRS with k = 1, 2, 3 outputs against C with K = 5 and 20 bins, exact posteriors, ψ hidden, truth at and away from nominal, N = 10 to 100. Start from `build/scratch/nominal_classifier.py` (not in git). *Done* when UAT.md has the table.
+- *In Agda, after B32l*, easiest first: `append` (a head that sees C's counts and also PAIRS's outputs has a best loss at most C's: any model, any M), `ratio` (S/B is sufficient at every signal strength), `nominal` (finite data: the histogram keeps I_θθ and I_θψ, and loses only in I_ψψ).
+- *Pitfall*: to say that PAIRS beats C needs a *lower* bound for C, so the two-sided bound of B31h-2 (`lower` in `UAT.Pairs.Sandwich`); `append` needs none.
 
 ### Other steps that could come next
 
