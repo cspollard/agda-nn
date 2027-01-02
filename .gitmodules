@@ -4,3 +4,6 @@
 [submodule "lib/qbs"]
 	path = lib/qbs
 	url = https://github.com/cspollard/qbs.git
+[submodule "lib/agda-build"]
+	path = lib/agda-build
+	url = https://github.com/cspollard/agda-build.git
