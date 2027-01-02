@@ -105,6 +105,7 @@ None needs the numbers above. The user has not chosen among them.
 4. *The spread over data sets in one run* (B31g): the goals speak of the mean over data sets.
 5. *Profiled versions* of the three goals (B31p): settle first which loss a profile head is compared by.
 6. *Measured training errors*: small networks, to see how e_φ, e_N and e_E fall with cost, and so which side of `crossing` they are on. No Agda.
+7. *Higher-order differentiation and Taylor expansions*: separate the algebraic layer (differential algebras, truncated polynomial / jet rings $R[\varepsilon]/(\varepsilon^{n+1})$, and optionally Cartesian differential / tangent categories for the chain rule without explicit $n$-tensors or Faà di Bruno) from the analytic layer (uniform `o(‖h‖ⁿ)` remainder moduli, 1D `IsDerivative` → Taylor bridge via MVT/FTC, and convergence). Prototype first in a self-contained namespace with **no** `agda-reals` imports (so the interface can settle without repo overhead); once stable, extract the algebraic layer into a lightweight library depending only on `agda-logic` (plus stdlib, optionally `agda-categories`) for both `agda-reals` and `agda-nn` to consume, and keep the analytic remainder theorems in `agda-reals` (and `Deep` jet propagation / polarization in `agda-nn`).
 
 ### Later: largest entropy, in `stats/` (B31h-2b)
 

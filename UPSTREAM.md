@@ -112,6 +112,14 @@ Not staged: each needs a decision, or more than moving code.
 - **Lattice hypotheses** behind `LawfulDeriv` / `LawfulTies`
   (pseudo-ordered `_∨_`/`_∧_`; agda-reals states `∣x∣` with different
   hypotheses): an issue rather than code.
+- **Higher-order differentiation / Taylor jets** (planned, two-stage):
+  prototype the algebraic layer (differential algebras, truncated
+  polynomial / jet rings, optionally Cartesian differential / tangent
+  categories) in a self-contained namespace with no `agda-reals` imports;
+  once settled, extract it to a lightweight library depending only on
+  `agda-logic` (plus stdlib, optionally `agda-categories`), while the
+  analytic layer (uniform `o(‖h‖ⁿ)` remainders, 1D `IsDerivative` → Taylor
+  via MVT/FTC, convergence) belongs in `agda-reals`.
 - *Not for agda-reals:* `UAT.Family` (`pick`, `drop`: ℕ-indexed
   families side by side) is about families, not reals; `¬¬-bind` and
   `¬¬-return` (`UAT.PL.Interval`) are covered by stdlib's `¬¬-Monad`.
