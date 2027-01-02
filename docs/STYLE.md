@@ -64,8 +64,10 @@ any other postulate and any import of it.
 - Type-checking must fit in **2 GB of heap**. The Makefile passes
   `+RTS -M2G -c`; pass both to every `agda` that you call yourself
   (`-c`, the compacting collector, needs no second copy of the live
-  data). The make targets check one module per Agda process
-  (`scripts/check-each.py`), because one process keeps the memory of
+  data). `make check` (agda-build, `agda-build.conf`) passes them
+  too. The make targets check one module per Agda process
+  (agda-build for `check`, `scripts/check-each.py` for the rest), because
+  one process keeps the memory of
   every module it has checked; do the same rather than checking
   `AgdaNN.Everything` from cold.
 - **While working on a module**, check it with `make -s live F=FILE`: one
@@ -151,15 +153,16 @@ git config core.hooksPath .githooks
 ```
 
 All of these must pass, and the results go in the commit message or
-in UAT.md:
+in UAT.md.  CI runs each of them on a pull request:
 
 ```
 make check                   # what changed and what imports it; none over 60 s
-make docs-check              # links, module names, make targets, layout, upstream
+make docs-check              # links, module names, make targets, layout, style, upstream
 make test-harness            # the checks can fail
 make check-stats             # the same for stats/ and qbs
-make goals                   # the main goals follow from the parts still open
 ```
 
-Then grep the changed Agda files for `with`, `rewrite`, `instance`,
-`postulate` and holes (`{!`, `?`).
+`docs-check` includes `make style`, which rejects `with`, `rewrite`,
+`instance`, `postulate`, holes (`{!`, `?`) and a module that is not
+`--safe`.  Agda itself refuses holes and unsolved metas in a `--safe`
+module.

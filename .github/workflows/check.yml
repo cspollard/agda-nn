@@ -22,10 +22,11 @@ jobs:
       AGDA_VERSION: 2.7.0.1
       STDLIB_VERSION: v2.3
       CATEGORIES_COMMIT: c2e7c13edfeb3536244777f760265f4cfe960960
-      # Agda's interface files, and check-each.py's records of what it checked.
+      # Agda's interface files, agda-build's record of what it checked, and its binary.
       CACHE_PATHS: |
         _build
         lib/agda-reals/_build
+        ~/.cache/agda-build
         ~/agda-stdlib/_build
         ~/agda-categories/_build
     steps:
@@ -67,7 +68,7 @@ jobs:
           restore-keys: agda-${{ runner.os }}-${{ env.AGDA_VERSION }}-${{ env.STDLIB_VERSION }}-${{ env.CATEGORIES_COMMIT }}-
 
       - id: restored
-        run: echo "records=${{ hashFiles('_build/check-each.json', 'lib/agda-reals/_build/check-each.json') }}" >> "$GITHUB_OUTPUT"
+        run: echo "records=${{ hashFiles('_build/agda-build/record') }}" >> "$GITHUB_OUTPUT"
 
       # The whole tree, one Agda process per module (2 GB heap cap).
       - name: Typecheck
@@ -78,7 +79,7 @@ jobs:
       - name: Save Agda interfaces
         if: >-
           always() && steps.restored.outcome == 'success'
-          && hashFiles('_build/check-each.json', 'lib/agda-reals/_build/check-each.json') != steps.restored.outputs.records
+          && hashFiles('_build/agda-build/record') != steps.restored.outputs.records
         uses: actions/cache/save@v4
         with:
           path: ${{ env.CACHE_PATHS }}

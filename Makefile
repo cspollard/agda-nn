@@ -10,6 +10,9 @@ REALS := lib/agda-reals/agda-reals.agda-lib
 # qbs, for the statistical library stats/ only (agda-nn-stats.agda-lib).
 # Its own submodule lib/agda-reals stays empty: the one above is used.
 QBS := lib/qbs/qbs.agda-lib
+# agda-build, which `make check` uses (agda-build.conf).  The other targets
+# still use scripts/check-each.py.
+AGDA_BUILD := lib/agda-build/bootstrap.sh
 
 # Type-checking must fit in 2 GB of heap; each module should check in
 # under a minute (check-each.py lists those that do not).
@@ -29,10 +32,13 @@ $(REALS):
 $(QBS):
 	git submodule update --init lib/qbs
 
-.PHONY: check check-stats goals live live-stop html profile layout upstream docs-check test-harness clean
+$(AGDA_BUILD):
+	git submodule update --init lib/agda-build
 
-check: $(LIBS)
-	$(CHECK) src/AgdaNN/Everything.agda -- $(AGDA)
+.PHONY: check check-stats goals live live-stop html profile layout style upstream docs-check test-harness clean
+
+check: $(AGDA_BUILD)
+	bin=$$($(AGDA_BUILD)) && $$bin setup && $$bin check
 
 # The statistical library, with the part of qbs that it imports.
 check-stats: $(LIBS) $(QBS)
@@ -93,15 +99,20 @@ layout: $(REALS)
 upstream: $(REALS)
 	python3 test/upstream.py
 
-# The documents' links, module names and make targets, the layout and the
-# upstream ledger.  Seconds, no Agda; .githooks/pre-commit runs it.
-docs-check: layout upstream
+# No `with`, `rewrite`, `instance`, `postulate` or holes, and all --safe.
+style:
+	python3 -I test/style.py
+
+# The documents' links, module names and make targets, the layout, the style
+# rules and the upstream ledger.  Seconds, no Agda; .githooks/pre-commit runs it.
+docs-check: layout style upstream
 	python3 -I test/docs_check.py
 
 # The checks reject what they should.
 test-harness:
 	python3 -I test/docs_check_test.py
 	python3 -I test/layout_test.py
+	python3 -I test/style_test.py
 	python3 -I test/guide_links_test.py
 	python3 -I test/check_each_test.py
 	python3 -I test/live_test.py
